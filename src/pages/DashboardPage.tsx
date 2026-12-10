@@ -1,4 +1,5 @@
-import { Download } from 'lucide-react'
+import { Download04Icon } from '@hugeicons/core-free-icons'
+import { Icon } from '@/components/ui/Icon'
 import { KpiCard, KpiCardSkeleton, TableBlock, TableEmptyState, type Column } from '@/components/blocks'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { Button, SeverityBadge, StatusBadge } from '@/components/ui'
@@ -26,7 +27,7 @@ export function DashboardPage() {
       <PageHeader
         title="Security overview"
         description="Today’s posture across alerts and cases."
-        actions={<Button variant="secondary" leftIcon={<Download className="size-4" />}>Export</Button>}
+        actions={<Button variant="secondary" leftIcon={<Icon icon={Download04Icon} size={16} />}>Export</Button>}
       />
 
       <section aria-label="Key figures" className="grid grid-cols-4 gap-6">

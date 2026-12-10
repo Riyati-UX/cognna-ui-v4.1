@@ -6,9 +6,9 @@
  *   ?state=loading | empty | error      (applies to all requests on the page)
  *   ?delay=1500                          (ms, default 400)
  */
-import { alerts } from './data/alerts'
 import { cases } from './data/cases'
 import { kpis } from './data/kpis'
+import { organizations } from './data/organizations'
 import { users } from './data/users'
 
 export type MockState = 'loading' | 'empty' | 'error' | null
@@ -36,7 +36,7 @@ function respond<T>(data: T, emptyValue: T): Promise<T> {
 
 export const api = {
   getKpis: () => respond(kpis, []),
-  getAlerts: () => respond(alerts, []),
   getCases: () => respond(cases, []),
   getUsers: () => respond(users, []),
+  getOrganizations: () => respond(organizations, []),
 }

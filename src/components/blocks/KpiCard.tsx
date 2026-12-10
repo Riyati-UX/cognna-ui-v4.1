@@ -1,4 +1,5 @@
-import { TrendingDown, TrendingUp } from 'lucide-react'
+import { ChartDecreaseIcon, ChartIncreaseIcon } from '@hugeicons/core-free-icons'
+import { Icon } from '@/components/ui/Icon'
 import { formatNumber } from '@/lib/format'
 import type { Kpi } from '@/mocks/types'
 
@@ -6,7 +7,6 @@ import type { Kpi } from '@/mocks/types'
 export function KpiCard({ kpi, goodWhenDown }: { kpi: Kpi; goodWhenDown?: boolean }) {
   const up = kpi.delta >= 0
   const good = goodWhenDown ? !up : up
-  const Icon = up ? TrendingUp : TrendingDown
   return (
     <div className="flex flex-col gap-3 rounded-2xl border border-line bg-card p-5">
       <span className="text-sm text-fg-muted">{kpi.label}</span>
@@ -15,7 +15,7 @@ export function KpiCard({ kpi, goodWhenDown }: { kpi: Kpi; goodWhenDown?: boolea
         {kpi.unit && <span className="ml-1 text-sm font-normal text-fg-muted">{kpi.unit}</span>}
       </span>
       <span className="flex items-center gap-1 text-xs" style={{ color: good ? 'var(--tone-green-fg)' : 'var(--tone-red-fg)' }}>
-        <Icon className="size-4" aria-hidden />
+        <Icon icon={up ? ChartIncreaseIcon : ChartDecreaseIcon} size={16} />
         {up ? '+' : ''}{kpi.delta}% <span className="text-fg-muted">vs last week</span>
       </span>
     </div>

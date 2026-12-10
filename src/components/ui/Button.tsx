@@ -1,5 +1,6 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
-import { Loader2 } from 'lucide-react'
+import { Loading03Icon } from '@hugeicons/core-free-icons'
+import { Icon } from './Icon'
 import { cn } from '@/lib/cn'
 
 /** Figma: "Default Buttons - Dark Mode" (2531:8778). One primary per area. */
@@ -38,7 +39,7 @@ export function Button({ variant = 'primary', size = 'md', loading, leftIcon, ri
       aria-busy={loading || undefined}
       {...rest}
     >
-      {loading ? <Loader2 className="size-4 animate-spin" aria-hidden /> : leftIcon}
+      {loading ? <Icon icon={Loading03Icon} size={16} className="animate-spin" /> : leftIcon}
       {children}
       {!loading && rightIcon}
     </button>

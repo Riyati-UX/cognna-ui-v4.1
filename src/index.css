@@ -20,6 +20,8 @@
   --color-selected: var(--surface-selected);
   --color-scrim: var(--surface-scrim);
   --color-alpha-50: var(--ui-alpha-50);
+  --color-alpha-70: var(--ui-alpha-70);
+  --color-selected-wash: var(--ui-selected-wash);
   --color-control: var(--ui-control);
   --color-control-hover: var(--ui-control-hover);
 
@@ -44,6 +46,8 @@
 
   --color-error: var(--feedback-error-fg);
   --color-error-bg: var(--feedback-error-bg);
+  --color-destructive-fg: var(--destructive);
+  --color-warning: var(--tone-yellow-solid);
 
   --font-sans: var(--font-family-primary);
 

@@ -1,5 +1,6 @@
 import { useMemo, useState, type ReactNode } from 'react'
-import { ChevronLeft, ChevronRight, Search } from 'lucide-react'
+import { ArrowLeft01Icon, ArrowRight01Icon, Search01Icon } from '@hugeicons/core-free-icons'
+import { Icon } from '@/components/ui/Icon'
 import { cn } from '@/lib/cn'
 import { TableEmptyState } from './TableEmptyState'
 
@@ -47,7 +48,7 @@ export function TableBlock<T>({ columns, rows, rowKey, status, onRetry, pageSize
     <div className="overflow-hidden rounded-2xl border border-[var(--table-border)] bg-alpha-50">
       <div className="flex items-center gap-3 p-4">
         <label className="flex h-[var(--control-height-md)] w-80 items-center gap-2 rounded-[var(--input-radius)] border border-line-control px-[var(--input-px)] text-fg-muted focus-within:border-line-focus">
-          <Search className="size-4" aria-hidden />
+          <Icon icon={Search01Icon} size={16} />
           <input
             value={query}
             onChange={(e) => { setQuery(e.target.value); setPage(0) }}
@@ -105,11 +106,11 @@ export function TableBlock<T>({ columns, rows, rowKey, status, onRetry, pageSize
           </span>
           <div className="flex items-center gap-1">
             <button aria-label="Previous page" disabled={current === 0} onClick={() => setPage(current - 1)} className="grid size-8 place-items-center rounded-md hover:bg-control-hover disabled:opacity-40">
-              <ChevronLeft className="size-4" />
+              <Icon icon={ArrowLeft01Icon} size={16} />
             </button>
             <span className="px-2">Page {current + 1} of {pages}</span>
             <button aria-label="Next page" disabled={current >= pages - 1} onClick={() => setPage(current + 1)} className="grid size-8 place-items-center rounded-md hover:bg-control-hover disabled:opacity-40">
-              <ChevronRight className="size-4" />
+              <Icon icon={ArrowRight01Icon} size={16} />
             </button>
           </div>
         </div>

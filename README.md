@@ -2,7 +2,7 @@
 
 Frontend implementation of the Cognna platform screens from Figma, built on **Cognna DS v4** and running on **dummy data** (no backend yet).
 
-- **Stack:** Vite · React 19 · TypeScript · Tailwind CSS v4 (wired to DS tokens only) · React Router · lucide-react (outline icons)
+- **Stack:** Vite · React 19 · TypeScript · Tailwind CSS v4 (wired to DS tokens only) · React Router · Hugeicons (outline icons, DS names)
 - **Theme:** dark only (DS rule). Desktop only, designed at **1728 × 1117**.
 - **Design source:** [Cognna DS - v4](https://www.figma.com/design/fMWYKKg4zLy0CFTKBR9Xeh/Cognna-DS---v4)
 
@@ -33,11 +33,13 @@ Every screen gets its data from `src/mocks/api.ts`. Add a query string to force 
 
 | URL | Shows |
 | --- | --- |
-| `/alerts` | Default (data) |
-| `/alerts?state=loading` | Loading skeletons (never resolves) |
-| `/alerts?state=empty` | Empty state |
-| `/alerts?state=error` | Error state with retry |
-| `/alerts?delay=2000` | Slow network (2 s) |
+| `/settings/organizations` | Default (data) |
+| `/settings/organizations?state=loading` | Loading skeletons (never resolves) |
+| `/settings/organizations?state=empty` | Empty state |
+| `/settings/organizations?state=error` | Error state with retry |
+| `/settings/organizations?delay=2000` | Slow network (2 s) |
+| `?role=super\|mssp\|client` | Switch the signed-in role (settings nav, profile) |
+| `/patterns` | Product Patterns gallery: every implemented pattern and variant |
 
 ## Project structure
 
@@ -49,7 +51,7 @@ src/
     ui/                   Single DS components: Button, Badge, StatusBadge, SeverityBadge, Card
     layout/               Main Platform Layout, Main navigation, Page header, Inner navigation
     blocks/               DS blocks: TableBlock (+ states), KpiCard, TableEmptyState
-  pages/                  One file per screen (Dashboard, Alerts, Settings › Users …)
+  pages/                  One file per screen (Dashboard, Settings › Users / Organizations, /patterns gallery …)
   mocks/
     types.ts              Domain types (Alert, Case, User, Kpi …)
     data/                 Deterministic dummy data

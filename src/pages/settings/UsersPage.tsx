@@ -1,4 +1,5 @@
-import { UserPlus } from 'lucide-react'
+import { UserAdd01Icon } from '@hugeicons/core-free-icons'
+import { Icon } from '@/components/ui/Icon'
 import { TableBlock, type Column } from '@/components/blocks'
 import { Badge, Button } from '@/components/ui'
 import { useMockQuery } from '@/hooks/useMockQuery'
@@ -20,7 +21,7 @@ export function UsersPage() {
     <>
       <div className="flex items-center justify-between">
         <h2 className="text-lg font-medium">Users & roles</h2>
-        <Button leftIcon={<UserPlus className="size-4" />}>Invite user</Button>
+        <Button leftIcon={<Icon icon={UserAdd01Icon} size={16} />}>Invite user</Button>
       </div>
       <TableBlock columns={columns} rows={q.data} rowKey={(r) => r.id} status={q.status} onRetry={q.refetch} />
     </>

@@ -44,7 +44,9 @@
   --surface-tooltip: #1b243a;       /* TODO verify */
   --ui-alpha-10: #0a11221a;
   --ui-alpha-50: #0a112280;
+  --ui-alpha-70: #0a1122b3;      /* Overlay / Surface glass fill */
   --ui-alpha-95: #0a1122f2;
+  --ui-selected-wash: #1152ba1a;  /* filter chips, active main-nav item */
   --ui-control: #ffffff0d;
   --ui-control-hover: #ffffff26;
   --ui-track-strong: #ffffff24;
@@ -122,7 +124,23 @@
   --tabs-height-md: 52px;
   --icon-size-sm: 16px; --icon-size-md: 20px; --icon-size-lg: 24px;
 
+  --card-radius: 12px;
+  --popover-radius: 8px;
+  --checkbox-radius: 4px;
+  --dropdown-menu-item-px: 8px;
+  --dropdown-menu-item-radius: 4px;
+  --dropdown-menu-label-px: 8px;
+  --inner-nav-width: 300px;
+  --main-nav-px: 32px;
+  --destructive: #f66868;
+  --menu-separator: linear-gradient(to bottom, #1152ba33 9.25%, #026dff33);
+
+  /* Paint styles (Figma "tone/Surface/*") */
+  /* tone/Surface/Diamond — blue diamond glow at 30% (Inner navigation, Summary sections) */
+  --surface-diamond: url("data:image/svg+xml;utf8,<svg viewBox='0 0 300 931' xmlns='http://www.w3.org/2000/svg' preserveAspectRatio='none'><g transform='matrix(26.732 87.681 -24.775 65.25 8.3267e-15 0)' opacity='0.30000001192092896'><rect height='67.162' width='108.87' fill='url(%23grad)' id='quad' shape-rendering='crispEdges'/><use href='%23quad' transform='scale(1 -1)'/><use href='%23quad' transform='scale(-1 1)'/><use href='%23quad' transform='scale(-1 -1)'/></g><defs><linearGradient id='grad' gradientUnits='userSpaceOnUse' x2='5' y2='5'><stop stop-color='rgba(2,109,255,0.8)' offset='0'/><stop stop-color='rgba(9,88,201,0.65074)' offset='0.17623'/><stop stop-color='rgba(16,67,146,0.50148)' offset='0.35246'/><stop stop-color='rgba(26,39,73,0.3)' offset='1'/></linearGradient></defs></svg>");
+
   /* Effects */
+  --blur-2xl: 40px;
   --shadow-dark-05: 0 20px 25px -5px #00000073, 0 8px 10px -6px #00000052;
 
   /* Typography */

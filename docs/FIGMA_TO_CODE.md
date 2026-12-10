@@ -33,7 +33,7 @@ Not built yet (build them when the first screen needs them, named after the mast
 5. **Type:** Gotham Pro, sizes 10/12/14/16/18/20/24 (`text-2xs` … `text-2xl`), weights regular/medium/bold.
 6. **Colour meaning:** green = success / Low severity · cyan = Beta + data series only · red = errors / critical / destructive · one primary button per area.
 7. **Tables have no background:** `ui/alpha-50` fill, `table/border` 1 px, radius 20. Use `TableBlock`.
-8. **Icons are outline** (lucide, `strokeWidth 1.75`). Active inner-nav icon = `tone/yellow/solid`.
+8. **Icons are outline** (Hugeicons via `<Icon>`, `currentColor`). Active inner-nav icon = `tone/yellow/solid`.
 9. **Every screen ships its states.** Use `?state=loading|empty|error` to check them.
 10. **Overlays** (modal / drawer) render over the full page with a `surface/scrim` backdrop.
 

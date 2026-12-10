@@ -17,4 +17,6 @@ Frontend for Cognna platform screens, implemented from Figma on Cognna DS v4 wit
 - Tables: use `TableBlock` (no card background, alpha-50 fill, radius 20).
 - Pages get data only through `src/mocks/api.ts` + `useMockQuery`; every screen handles loading / empty / error.
 - Status badge colours: Open/In progress = blue, Pending = yellow, On hold = orange, Completed/Active = green, Closed/Inactive = gray.
-- Icons: lucide-react, outline, `strokeWidth={1.75}`.
+- Icons: Hugeicons (`@hugeicons/core-free-icons`, same names as the DS icons) through `<Icon icon={…} />` in `src/components/ui/Icon.tsx`; outline, `currentColor`.
+- Product Patterns (Dashboard UI v4 `J8gvzZsFFuaZpV9HwAeO6V`, page 41:2) live in `src/patterns/<area>/`. Build patterns before the final screens that use them. Track progress in `src/pages/patterns/patternStatus.ts` and show every variant on `/patterns`; see `docs/PATTERNS.md`.
+- Roles: `?role=super|mssp|client` (`src/mocks/session.ts`) switches the settings nav and the profile label.
