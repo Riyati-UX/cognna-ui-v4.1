@@ -1,3 +1,4 @@
+import { asset } from '@/lib/asset'
 /**
  * Figma: "Platform Pages Background" (locked inside Main Platform Layout).
  * 1440×1021 artwork centred in the page: blue gradient glow (color-dodge) + dotted pattern at 40%.
@@ -10,7 +11,7 @@ export function PlatformBackground() {
         <div className="absolute top-[304.5px] left-[346px] h-[529px] w-[747px] mix-blend-color-dodge">
           <div className="absolute inset-[-48.39%_-34.27%]">
             <img
-              src="/brand/platform-bg-gradient.svg"
+              src={asset('brand/platform-bg-gradient.svg')}
               alt=""
               className="block size-full max-w-none"
             />
@@ -19,7 +20,7 @@ export function PlatformBackground() {
         <div
           className="absolute top-[170px] left-[120px] h-[792px] w-[1200px] rotate-180 rounded-[10px] opacity-40"
           style={{
-            backgroundImage: 'url(/brand/platform-bg-pattern.png)',
+            backgroundImage: `url(${asset('brand/platform-bg-pattern.png')})`,
             backgroundSize: '400px 300px',
           }}
         />

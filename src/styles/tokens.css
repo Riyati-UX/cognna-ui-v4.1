@@ -144,6 +144,10 @@
   --feedback-error-bg: #f3333329;
   --feedback-error-border: #f3333352;
   --feedback-success-solid: #00c950;
+  --feedback-error-solid: #f33333;
+  --feedback-success-fg: #00c950;
+  --feedback-success-bg: #00c95029;
+  --feedback-success-border: #00c95052;
 
   /* AI */
   --ai-fg: #6b86ce;

@@ -10,6 +10,7 @@ import {
 import { Icon, type IconSvgElement } from '@/components/ui/Icon'
 import { cn } from '@/lib/cn'
 import { currentRole, currentUser, roleLabel } from '@/mocks/session'
+import { asset } from '@/lib/asset'
 
 /**
  * Figma: "Main navigation" (248:290221) — single horizontal top bar, never a sidebar.
@@ -60,7 +61,7 @@ export function MainNavigation() {
   return (
     <header className="relative z-10 flex h-[var(--layout-header-height)] shrink-0 items-center justify-between border-b border-line bg-page px-[var(--main-nav-px)]">
       <Link to="/" aria-label="Cognna - go to home" className="shrink-0">
-        <img src="/brand/cognna-logo.svg" alt="Cognna" width={131} height={31} />
+        <img src={asset('brand/cognna-logo.svg')} alt="Cognna" width={131} height={31} />
       </Link>
 
       <nav aria-label="Main" className="flex items-center">

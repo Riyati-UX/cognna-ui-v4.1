@@ -1,5 +1,11 @@
-import { createBrowserRouter } from 'react-router-dom'
+import { createBrowserRouter, createHashRouter, type RouteObject } from 'react-router-dom'
 import { MainPlatformLayout } from '@/components/layout/MainPlatformLayout'
+import { CheckEmailPage } from '@/pages/auth/CheckEmailPage'
+import { ForgotPasswordPage } from '@/pages/auth/ForgotPasswordPage'
+import { GettingStartedIndex } from '@/pages/auth/GettingStartedIndex'
+import { ResetPasswordPage } from '@/pages/auth/ResetPasswordPage'
+import { PasswordSavedPage, SetPasswordPage } from '@/pages/auth/SetPasswordPage'
+import { SignInPage } from '@/pages/auth/SignInPage'
 import { DashboardPage } from '@/pages/DashboardPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 import { PlaceholderPage } from '@/pages/PlaceholderPage'
@@ -25,7 +31,15 @@ const pendingSettings = [
   'api',
 ]
 
-export const router = createBrowserRouter([
+const routes: RouteObject[] = [
+  // Getting started (no platform chrome)
+  { path: 'getting-started', element: <GettingStartedIndex /> },
+  { path: 'sign-in', element: <SignInPage /> },
+  { path: 'forgot-password', element: <ForgotPasswordPage /> },
+  { path: 'forgot-password/sent', element: <CheckEmailPage /> },
+  { path: 'reset-password', element: <ResetPasswordPage /> },
+  { path: 'activate', element: <SetPasswordPage /> },
+  { path: 'activate/done', element: <PasswordSavedPage /> },
   {
     element: <MainPlatformLayout />,
     children: [
@@ -47,4 +61,10 @@ export const router = createBrowserRouter([
       { path: '*', element: <NotFoundPage /> },
     ],
   },
-])
+]
+
+/** `vite build --mode preview-artifact` → hash routing + relative assets, opening on /getting-started. */
+const hashPreview = import.meta.env.MODE === 'preview-artifact'
+if (hashPreview && !window.location.hash) window.location.hash = '#/getting-started'
+
+export const router = hashPreview ? createHashRouter(routes) : createBrowserRouter(routes)

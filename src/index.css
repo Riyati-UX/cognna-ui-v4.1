@@ -46,6 +46,12 @@
 
   --color-error: var(--feedback-error-fg);
   --color-error-bg: var(--feedback-error-bg);
+  --color-error-solid: var(--feedback-error-solid);
+  --color-error-border: var(--feedback-error-border);
+  --color-success: var(--feedback-success-fg);
+  --color-success-bg: var(--feedback-success-bg);
+  --color-success-border: var(--feedback-success-border);
+  --color-required: var(--severity-critical-fg);
   --color-destructive-fg: var(--destructive);
   --color-warning: var(--tone-yellow-solid);
 
@@ -66,6 +72,8 @@
   --text-xl--line-height: 28px;
   --text-2xl: 24px;
   --text-2xl--line-height: 36px;
+  --text-3xl: 30px; /* Heading/H3 */
+  --text-3xl--line-height: 40px;
 
   --radius-xs: 2px;
   --radius-sm: 4px;

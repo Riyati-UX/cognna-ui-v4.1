@@ -41,6 +41,20 @@ Every screen gets its data from `src/mocks/api.ts`. Add a query string to force 
 | `?role=super\|mssp\|client` | Switch the signed-in role (settings nav, profile) |
 | `/patterns` | Product Patterns gallery: every implemented pattern and variant |
 
+## Getting started flows (sign in, forgot password, activation)
+
+Open `/getting-started` for a list of every screen and state with direct links.
+
+| Account | Password | Result |
+| --- | --- | --- |
+| `ahmed.s@cognna.com` | `Cognna@2026` | Signs in → Home |
+| `deactivated@cognna.com` | `Cognna@2026` | "Account deactivated" banner |
+| `removed@cognna.com` or anything else | any | "Incorrect email or password" |
+| `limit@cognna.com` (forgot password) | — | "Too many requests" |
+
+Email links: `/reset-password?token=demo`, `/activate?token=demo&email=user@email.com`; use `token=expired` for "Link is inactive!".
+`npm run build:preview` makes a hash-routed static build in `dist-preview/` (opens on `#/getting-started`) for hosting as a single preview link.
+
 ## Project structure
 
 ```

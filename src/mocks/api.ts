@@ -6,6 +6,7 @@
  *   ?state=loading | empty | error      (applies to all requests on the page)
  *   ?delay=1500                          (ms, default 400)
  */
+import { auth } from './auth'
 import { cases } from './data/cases'
 import { kpis } from './data/kpis'
 import { organizations } from './data/organizations'
@@ -35,6 +36,8 @@ function respond<T>(data: T, emptyValue: T): Promise<T> {
 }
 
 export const api = {
+  /** Getting-started flows (sign in, forgot / reset password, activation). See mocks/auth.ts. */
+  auth,
   getKpis: () => respond(kpis, []),
   getCases: () => respond(cases, []),
   getUsers: () => respond(users, []),
