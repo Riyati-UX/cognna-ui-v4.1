@@ -12,6 +12,12 @@ import {
 } from '@/patterns/organizations/OrganizationsFilterMenu'
 import { addedByUsers, organizations, sectors, tags } from '@/mocks/data/organizations'
 import { patternStatus } from './patternStatus'
+import { HealthRadar, HealthRadarEmpty, HealthRadarLoading } from '@/components/charts/HealthRadar'
+import { HomeKpiCard, HomeKpiCardError, HomeKpiCardSkeleton } from '@/patterns/home/HomeKpiCard'
+import { InsightCard, InsightCardSkeleton, InsightViewAllCard } from '@/patterns/home/InsightCard'
+import { AskAiBar } from '@/patterns/home/AskAiBar'
+import { OrgRiskChart } from '@/patterns/home/OrgRiskChart'
+import { homeKpis, insights, orgRisk } from '@/mocks/data/home'
 
 /**
  * Pattern gallery — every implemented Product Pattern with its variants, side by side,
@@ -244,6 +250,67 @@ export function PatternsPage() {
               <RowActionsMenu variant={v} />
             </Variant>
           ))}
+        </div>
+      </Section>
+
+      <Section title="Pattern / Home / Overview" node="220:2">
+        <div className="flex flex-col gap-8">
+          <Variant name="Ask AI bar">
+            <AskAiBar placeholder="Ask COGNNA AI …" onAsk={() => {}} onOpen={() => {}} />
+          </Variant>
+          <div className="flex flex-wrap items-start gap-6">
+            <Variant name="KPI card · default">
+              <div className="w-[360px]">
+                <HomeKpiCard kpi={homeKpis[0]} index={0} open={false} onToggle={() => {}} />
+              </div>
+            </Variant>
+            <Variant name="KPI card · open">
+              <div className="w-[360px]">
+                <HomeKpiCard kpi={homeKpis[1]} index={1} open onToggle={() => {}} />
+              </div>
+            </Variant>
+            <Variant name="KPI card · loading">
+              <div className="w-[360px]">
+                <HomeKpiCardSkeleton kpi={homeKpis[2]} />
+              </div>
+            </Variant>
+            <Variant name="KPI card · error">
+              <div className="w-[360px]">
+                <HomeKpiCardError kpi={homeKpis[3]} />
+              </div>
+            </Variant>
+          </div>
+          <div className="flex flex-wrap items-start gap-6">
+            {(['low', 'medium', 'high', 'critical'] as const).map((l, i) => (
+              <Variant key={l} name={`Cognna score · ${l}`}>
+                <HealthRadar score={[9, 30, 60, 82][i]} delta={-5.14} />
+              </Variant>
+            ))}
+            <Variant name="Cognna score · empty">
+              <HealthRadarEmpty />
+            </Variant>
+            <Variant name="Cognna score · loading">
+              <HealthRadarLoading />
+            </Variant>
+            <Variant name="Organizations risk (MSSP)">
+              <div className="w-[455px]">
+                <OrgRiskChart data={orgRisk} period="last 7 days" animateKey="patterns" />
+              </div>
+            </Variant>
+          </div>
+          <div className="grid grid-cols-3 gap-6">
+            {insights.slice(0, 4).map((ins, i) => (
+              <Variant key={ins.id} name={`Insight card · ${ins.impact}`}>
+                <InsightCard insight={ins} index={i} />
+              </Variant>
+            ))}
+            <Variant name="Insight card · view all">
+              <InsightViewAllCard onViewAll={() => {}} />
+            </Variant>
+            <Variant name="Insight card · loading">
+              <InsightCardSkeleton />
+            </Variant>
+          </div>
         </div>
       </Section>
 

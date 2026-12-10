@@ -149,11 +149,25 @@
   --feedback-success-bg: #00c95029;
   --feedback-success-border: #00c95052;
 
+  /* Chart palette (Figma "chart/1–8", read from Dashboard UI v4 220:10985) */
+  --chart-1: #476bc4;
+  --chart-2: #43dad5;
+  --chart-3: #957dce;
+  --chart-4: #fbbf24;
+  --chart-5: #00c950; /* TODO verify */
+  --chart-6: #ff7c1a; /* TODO verify */
+  --chart-7: #f66868; /* TODO verify */
+  --chart-8: #90a1b9; /* "Other" / Custom — TODO verify */
+  --ui-control-wash: #ffffff0a; /* chart tracks */
+
   /* AI */
   --ai-fg: #6b86ce;
   --ai-bg: #1152ba14;
   --ai-border: #1152ba52;
   --ai-solid: #476bc4;
+  /* AI avatar conic sweep stops (Figma AI avatar 212:25493: #A3BDE8 → #1152BA transparent) */
+  --ai-sweep-strong: #a3bde8;
+  --ai-sweep-weak: #5a88d180;
 
   /* ---------- 5. Semantic – Components ---------- */
   --button-default-bg: var(--primary);
@@ -200,8 +214,17 @@
   /* tone/Surface/Diamond — blue diamond glow at 30% (Inner navigation, Summary sections) */
   --surface-diamond: url("data:image/svg+xml;utf8,<svg viewBox='0 0 300 931' xmlns='http://www.w3.org/2000/svg' preserveAspectRatio='none'><g transform='matrix(26.732 87.681 -24.775 65.25 8.3267e-15 0)' opacity='0.30000001192092896'><rect height='67.162' width='108.87' fill='url(%23grad)' id='quad' shape-rendering='crispEdges'/><use href='%23quad' transform='scale(1 -1)'/><use href='%23quad' transform='scale(-1 1)'/><use href='%23quad' transform='scale(-1 -1)'/></g><defs><linearGradient id='grad' gradientUnits='userSpaceOnUse' x2='5' y2='5'><stop stop-color='rgba(2,109,255,0.8)' offset='0'/><stop stop-color='rgba(9,88,201,0.65074)' offset='0.17623'/><stop stop-color='rgba(16,67,146,0.50148)' offset='0.35246'/><stop stop-color='rgba(26,39,73,0.3)' offset='1'/></linearGradient></defs></svg>");
 
+  /* tone/Surface/Diamond on wide cards (Ask AI bar, Insight cards) — same paint, card aspect */
+  --surface-diamond-card: url("data:image/svg+xml;utf8,<svg viewBox='0 0 533 164' xmlns='http://www.w3.org/2000/svg' preserveAspectRatio='none'><g transform='matrix(47.494 15.446 -44.017 11.494 1.4794e-14 0)' opacity='0.30000001192092896'><rect height='67.162' width='108.87' fill='url(%23grad)' id='quad' shape-rendering='crispEdges'/><use href='%23quad' transform='scale(1 -1)'/><use href='%23quad' transform='scale(-1 1)'/><use href='%23quad' transform='scale(-1 -1)'/></g><defs><linearGradient id='grad' gradientUnits='userSpaceOnUse' x2='5' y2='5'><stop stop-color='rgba(2,109,255,0.8)' offset='0'/><stop stop-color='rgba(9,88,201,0.65074)' offset='0.17623'/><stop stop-color='rgba(16,67,146,0.50148)' offset='0.35246'/><stop stop-color='rgba(26,39,73,0.3)' offset='1'/></linearGradient></defs></svg>");
+  --surface-diamond-bar: url("data:image/svg+xml;utf8,<svg viewBox='0 0 720 64' xmlns='http://www.w3.org/2000/svg' preserveAspectRatio='none'><g transform='matrix(64.156 6.0275 -59.461 4.4855 1.9984e-14 0)' opacity='0.30000001192092896'><rect height='67.162' width='108.87' fill='url(%23grad)' id='quad' shape-rendering='crispEdges'/><use href='%23quad' transform='scale(1 -1)'/><use href='%23quad' transform='scale(-1 1)'/><use href='%23quad' transform='scale(-1 -1)'/></g><defs><linearGradient id='grad' gradientUnits='userSpaceOnUse' x2='5' y2='5'><stop stop-color='rgba(2,109,255,0.8)' offset='0'/><stop stop-color='rgba(9,88,201,0.65074)' offset='0.17623'/><stop stop-color='rgba(16,67,146,0.50148)' offset='0.35246'/><stop stop-color='rgba(26,39,73,0.3)' offset='1'/></linearGradient></defs></svg>");
+  /* KPI card bottom accent: tone-blue-solid fading at both ends */
+  --kpi-accent: linear-gradient(to right, #476bc400, #476bc480 50%, #476bc400);
+
   /* Effects */
+  --blur-md: 12px;
   --blur-2xl: 40px;
+  --shadow-dark-03: 0 4px 6px -1px #0000005c, 0 2px 4px -2px #00000047;
+  --shadow-dark-04: 0 10px 15px -3px #00000066, 0 4px 6px -4px #0000004d;
   --shadow-dark-05: 0 20px 25px -5px #00000073, 0 8px 10px -6px #00000052;
 
   /* Typography */

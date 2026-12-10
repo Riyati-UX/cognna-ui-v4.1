@@ -6,7 +6,7 @@ import { GettingStartedIndex } from '@/pages/auth/GettingStartedIndex'
 import { ResetPasswordPage } from '@/pages/auth/ResetPasswordPage'
 import { PasswordSavedPage, SetPasswordPage } from '@/pages/auth/SetPasswordPage'
 import { SignInPage } from '@/pages/auth/SignInPage'
-import { DashboardPage } from '@/pages/DashboardPage'
+import { HomePage } from '@/pages/HomePage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 import { PlaceholderPage } from '@/pages/PlaceholderPage'
 import { PatternsPage } from '@/pages/patterns/PatternsPage'
@@ -43,7 +43,7 @@ const routes: RouteObject[] = [
   {
     element: <MainPlatformLayout />,
     children: [
-      { index: true, element: <DashboardPage /> },
+      { index: true, element: <HomePage /> },
       ...['Discover', 'Detect', 'Investigate', 'Respond'].map((t) => ({
         path: t.toLowerCase(),
         element: <PlaceholderPage title={t} />,

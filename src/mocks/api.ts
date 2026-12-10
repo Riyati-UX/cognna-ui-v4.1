@@ -8,6 +8,21 @@
  */
 import { auth } from './auth'
 import { cases } from './data/cases'
+import {
+  aiAnswers,
+  aiFallback,
+  chatHistory,
+  clientScore,
+  homeKpis,
+  insights,
+  kpiDetails,
+  orgRisk,
+  rangeScale,
+  riskPreview,
+  type DateRange,
+  type HomeKpiId,
+  type KpiDetail,
+} from './data/home'
 import { kpis } from './data/kpis'
 import { organizations } from './data/organizations'
 import { users } from './data/users'
@@ -35,6 +50,29 @@ function respond<T>(data: T, emptyValue: T): Promise<T> {
   })
 }
 
+function param(name: string) {
+  return new URLSearchParams(window.location.search).get(name)
+}
+
+const scaleKpi = (v: number, range: DateRange) => (v < 1000 ? Math.round(v * rangeScale[range]) : v * rangeScale[range])
+
+function scaleDetail(d: KpiDetail, range: DateRange): KpiDetail {
+  const k = rangeScale[range]
+  const n = (v: number) => (v < 1000 ? Math.round(v * k) : v * k)
+  if (d.kind === 'table') return { ...d, total: n(d.total) }
+  return { ...d, total: n(d.total), segments: d.segments.map((s) => ({ ...s, value: n(s.value) })) }
+}
+
+/** Cognna AI: ?ai=error makes every answer fail (Figma [4.3] Error). Thinking takes ~1.6 s. */
+function askAi(question: string): Promise<string> {
+  return new Promise((resolve, reject) => {
+    setTimeout(() => {
+      if (param('ai') === 'error') return reject(new Error('Unable to generate. There was an error while generating a response.'))
+      resolve(aiAnswers.find((a) => a.match.test(question))?.answer ?? aiFallback)
+    }, 1600)
+  })
+}
+
 export const api = {
   /** Getting-started flows (sign in, forgot / reset password, activation). See mocks/auth.ts. */
   auth,
@@ -42,4 +80,27 @@ export const api = {
   getCases: () => respond(cases, []),
   getUsers: () => respond(users, []),
   getOrganizations: () => respond(organizations, []),
+
+  /* Home / Overview — each block loads and retries on its own. */
+  getHomeKpis: (range: DateRange) =>
+    respond(
+      homeKpis.map((k) => ({ ...k, value: scaleKpi(k.value, range) })),
+      homeKpis.map((k) => ({ ...k, value: 0 })),
+    ),
+  getKpiDetail: (id: HomeKpiId, range: DateRange) => respond(scaleDetail(kpiDetails[id], range), null),
+  /** Client: Cognna Score. ?risk=low|medium|high|critical previews the Figma levels. */
+  getCognnaScore: (range: DateRange) => {
+    const preview = riskPreview[param('risk') ?? '']
+    const score = preview ?? Math.min(100, clientScore.score + (range === '7d' ? 0 : Math.round(rangeScale[range])))
+    return respond<{ score: number; delta: number } | null>({ score, delta: clientScore.delta }, null)
+  },
+  /** MSSP: average risk of all organizations. */
+  getOrgRisk: (range: DateRange) =>
+    respond<typeof orgRisk | null>(
+      { ...orgRisk, delta: range === '7d' ? orgRisk.delta : orgRisk.delta / rangeScale[range] },
+      null,
+    ),
+  getInsights: () => respond(insights, []),
+  getChatHistory: () => respond(chatHistory, []),
+  askAi,
 }
