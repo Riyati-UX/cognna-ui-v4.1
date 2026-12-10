@@ -22,7 +22,11 @@ import { cn } from '@/lib/cn'
  * - footer: 'apply' (Clear + Apply, batch) | 'reset' (red Reset) | 'none' (commits on click)
  * - creatable: no match → "Recent looking for" + "Did not find…? + Create" (Tags · Create)
  */
-export interface Option { value: string; label: string; description?: string }
+export interface Option {
+  value: string
+  label: string
+  description?: string
+}
 
 interface Props {
   options: Option[]
@@ -39,14 +43,30 @@ interface Props {
   label?: string
 }
 
-export function MultiSelectMenu({ options, value, onChange, onApply, width = 232, search = false, selectAll, footer = 'none', footerLayout = 'hug', creatable, onCreate, label }: Props) {
+export function MultiSelectMenu({
+  options,
+  value,
+  onChange,
+  onApply,
+  width = 232,
+  search = false,
+  selectAll,
+  footer = 'none',
+  footerLayout = 'hug',
+  creatable,
+  onCreate,
+  label,
+}: Props) {
   const [q, setQ] = useState('')
   const visible = useMemo(() => {
     const t = q.trim().toLowerCase()
-    return t ? options.filter((o) => `${o.label} ${o.description ?? ''}`.toLowerCase().includes(t)) : options
+    return t
+      ? options.filter((o) => `${o.label} ${o.description ?? ''}`.toLowerCase().includes(t))
+      : options
   }, [options, q])
 
-  const toggle = (v: string) => onChange(value.includes(v) ? value.filter((x) => x !== v) : [...value, v])
+  const toggle = (v: string) =>
+    onChange(value.includes(v) ? value.filter((x) => x !== v) : [...value, v])
   const allChecked = options.length > 0 && options.every((o) => value.includes(o.value))
   const noMatch = creatable && q.trim() !== '' && visible.length === 0
 
@@ -76,10 +96,22 @@ export function MultiSelectMenu({ options, value, onChange, onApply, width = 232
       ) : (
         <div className="max-h-[320px] overflow-y-auto">
           {selectAll && !q && (
-            <DropListItem selection="checkbox" label="All" checked={allChecked} onSelect={() => onChange(allChecked ? [] : options.map((o) => o.value))} />
+            <DropListItem
+              selection="checkbox"
+              label="All"
+              checked={allChecked}
+              onSelect={() => onChange(allChecked ? [] : options.map((o) => o.value))}
+            />
           )}
           {visible.map((o) => (
-            <DropListItem key={o.value} selection="checkbox" label={o.label} description={o.description} checked={value.includes(o.value)} onSelect={() => toggle(o.value)} />
+            <DropListItem
+              key={o.value}
+              selection="checkbox"
+              label={o.label}
+              description={o.description}
+              checked={value.includes(o.value)}
+              onSelect={() => toggle(o.value)}
+            />
           ))}
           {visible.length === 0 && <p className="px-2 py-3 text-sm text-fg-muted">No matches</p>}
         </div>
@@ -87,20 +119,43 @@ export function MultiSelectMenu({ options, value, onChange, onApply, width = 232
 
       {footer === 'reset' && (
         <DropListFooter>
-          <DropListFooterButton variant="reset" onClick={() => onChange([])}>Reset</DropListFooterButton>
+          <DropListFooterButton variant="reset" onClick={() => onChange([])}>
+            Reset
+          </DropListFooterButton>
         </DropListFooter>
       )}
       {footer === 'apply' && (
-        <div className={cn('flex items-center gap-2 border-t border-primary px-2 pt-2 pb-1', footerLayout === 'hug' && 'justify-start')}>
+        <div
+          className={cn(
+            'flex items-center gap-2 border-t border-primary px-2 pt-2 pb-1',
+            footerLayout === 'hug' && 'justify-start',
+          )}
+        >
           {footerLayout === 'fill' ? (
             <>
-              <DropListFooterButton variant="secondary" onClick={() => onChange([])}>Clear</DropListFooterButton>
-              <DropListFooterButton variant="primary" onClick={() => onApply?.(value)}>Apply</DropListFooterButton>
+              <DropListFooterButton variant="secondary" onClick={() => onChange([])}>
+                Clear
+              </DropListFooterButton>
+              <DropListFooterButton variant="primary" onClick={() => onApply?.(value)}>
+                Apply
+              </DropListFooterButton>
             </>
           ) : (
             <>
-              <button type="button" onClick={() => onChange([])} className="h-10 rounded-md border border-primary px-4 text-sm font-medium text-fg hover:bg-control-hover">Clear</button>
-              <button type="button" onClick={() => onApply?.(value)} className="h-10 rounded-md bg-primary px-4 text-sm font-medium text-fg hover:bg-primary-hover">Apply</button>
+              <button
+                type="button"
+                onClick={() => onChange([])}
+                className="h-10 rounded-md border border-primary px-4 text-sm font-medium text-fg hover:bg-control-hover"
+              >
+                Clear
+              </button>
+              <button
+                type="button"
+                onClick={() => onApply?.(value)}
+                className="h-10 rounded-md bg-primary px-4 text-sm font-medium text-fg hover:bg-primary-hover"
+              >
+                Apply
+              </button>
             </>
           )}
         </div>

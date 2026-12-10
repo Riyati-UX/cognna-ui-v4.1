@@ -4,7 +4,11 @@
  */
 export type Role = 'super' | 'mssp' | 'client'
 
-export const roleLabel: Record<Role, string> = { super: 'Super User', mssp: 'MSSP', client: 'Client' }
+export const roleLabel: Record<Role, string> = {
+  super: 'Super User',
+  mssp: 'MSSP',
+  client: 'Client',
+}
 
 export function currentRole(): Role {
   const r = new URLSearchParams(window.location.search).get('role')

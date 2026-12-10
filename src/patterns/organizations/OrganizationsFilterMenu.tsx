@@ -1,5 +1,11 @@
 import { useState } from 'react'
-import { DropListFooter, DropListFooterButton, DropListGroupLabel, DropListItem, DropListPanel } from '@/components/ui/DropList'
+import {
+  DropListFooter,
+  DropListFooterButton,
+  DropListGroupLabel,
+  DropListItem,
+  DropListPanel,
+} from '@/components/ui/DropList'
 import { MultiSelectMenu, type Option } from '@/patterns/menus/MultiSelectMenu'
 
 /**
@@ -7,7 +13,11 @@ import { MultiSelectMenu, type Option } from '@/patterns/menus/MultiSelectMenu'
  * Menu=Filter by: Sector / Added by / Tags (checkbox = that filter has values, chevron opens submenu to the right) + Reset.
  * Submenus: Sector (search + All), Added by (search + All, name + email), Tags (search, Reset, Create on no match).
  */
-export interface OrgFilters { sector: string[]; addedBy: string[]; tags: string[] }
+export interface OrgFilters {
+  sector: string[]
+  addedBy: string[]
+  tags: string[]
+}
 
 type Key = keyof OrgFilters
 const labels: Record<Key, string> = { sector: 'Sector', addedBy: 'Added by', tags: 'Tags' }
@@ -30,10 +40,39 @@ export function OrganizationsFilterMenu({
     <div className="flex items-start gap-1">
       {open && (
         <div className="order-first">
-          {open === 'sector' && <MultiSelectMenu label="Sector" options={options.sector} value={value.sector} onChange={set('sector')} search="Search" selectAll />}
-          {open === 'addedBy' && <MultiSelectMenu label="Added by" width={260} options={options.addedBy} value={value.addedBy} onChange={set('addedBy')} search="Search" selectAll />}
+          {open === 'sector' && (
+            <MultiSelectMenu
+              label="Sector"
+              options={options.sector}
+              value={value.sector}
+              onChange={set('sector')}
+              search="Search"
+              selectAll
+            />
+          )}
+          {open === 'addedBy' && (
+            <MultiSelectMenu
+              label="Added by"
+              width={260}
+              options={options.addedBy}
+              value={value.addedBy}
+              onChange={set('addedBy')}
+              search="Search"
+              selectAll
+            />
+          )}
           {open === 'tags' && (
-            <MultiSelectMenu label="Tags" width={260} options={options.tags} value={value.tags} onChange={set('tags')} search="Search ..." footer="reset" creatable onCreate={onCreateTag} />
+            <MultiSelectMenu
+              label="Tags"
+              width={260}
+              options={options.tags}
+              value={value.tags}
+              onChange={set('tags')}
+              search="Search ..."
+              footer="reset"
+              creatable
+              onCreate={onCreateTag}
+            />
           )}
         </div>
       )}
@@ -51,7 +90,15 @@ export function OrganizationsFilterMenu({
           />
         ))}
         <DropListFooter>
-          <DropListFooterButton variant="reset" onClick={() => { onChange({ sector: [], addedBy: [], tags: [] }); setOpen(null) }}>Reset</DropListFooterButton>
+          <DropListFooterButton
+            variant="reset"
+            onClick={() => {
+              onChange({ sector: [], addedBy: [], tags: [] })
+              setOpen(null)
+            }}
+          >
+            Reset
+          </DropListFooterButton>
         </DropListFooter>
       </DropListPanel>
     </div>

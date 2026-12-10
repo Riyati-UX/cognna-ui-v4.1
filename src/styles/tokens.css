@@ -24,29 +24,45 @@
   --cognna-blue-alpha-16: #1152ba29;
 
   /* ---------- 2. Primitives – Dimensions ---------- */
-  --space-0: 0px; --space-1: 4px; --space-2: 8px; --space-2-5: 10px; --space-3: 12px;
-  --space-4: 16px; --space-5: 20px; --space-6: 24px; --space-8: 32px; --space-10: 40px;
-  --space-12: 48px; --space-16: 64px;
-  --radius-xs: 2px; --radius-sm: 4px; --radius-md: 8px; --radius-lg: 12px; --radius-xl: 16px;
-  --radius-2xl: 20px; --radius-3xl: 24px; --radius-4xl: 28px; --radius-full: 9999px;
+  --space-0: 0px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-2-5: 10px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 20px;
+  --radius-3xl: 24px;
+  --radius-4xl: 28px;
+  --radius-full: 9999px;
   --border-width-default: 1px;
 
   /* ---------- 4. Semantic – Theme ---------- */
   /* Surfaces */
   --surface-page: #0a1122;
-  --surface-card: #0d162c;      /* sections & cards */
-  --surface-inset: #131e38;     /* table headers, muted containers */
-  --surface-raised: #1b243a;    /* menus, popovers, modals, drawers */
-  --surface-hover: #ffffff26;        /* TODO verify in Figma (from ui/control-hover) */
-  --surface-hover-wash: #131e3880;   /* TODO verify (from accent) */
-  --surface-selected: #1152ba29;     /* TODO verify */
+  --surface-card: #0d162c; /* sections & cards */
+  --surface-inset: #131e38; /* table headers, muted containers */
+  --surface-raised: #1b243a; /* menus, popovers, modals, drawers */
+  --surface-hover: #ffffff26; /* TODO verify in Figma (from ui/control-hover) */
+  --surface-hover-wash: #131e3880; /* TODO verify (from accent) */
+  --surface-selected: #1152ba29; /* TODO verify */
   --surface-scrim: #0a112299;
-  --surface-tooltip: #1b243a;       /* TODO verify */
+  --surface-tooltip: #1b243a; /* TODO verify */
   --ui-alpha-10: #0a11221a;
   --ui-alpha-50: #0a112280;
-  --ui-alpha-70: #0a1122b3;      /* Overlay / Surface glass fill */
+  --ui-alpha-70: #0a1122b3; /* Overlay / Surface glass fill */
   --ui-alpha-95: #0a1122f2;
-  --ui-selected-wash: #1152ba1a;  /* filter chips, active main-nav item */
+  --ui-selected-wash: #1152ba1a; /* filter chips, active main-nav item */
   --ui-control: #ffffff0d;
   --ui-control-hover: #ffffff26;
   --ui-track-strong: #ffffff24;
@@ -60,12 +76,12 @@
   --text-on-primary: #ffffff;
 
   /* Borders */
-  --border-subtle: #1152ba29;        /* TODO verify (from tabs-list-border) */
+  --border-subtle: #1152ba29; /* TODO verify (from tabs-list-border) */
   --border-default: #131e38;
   --border-strong: #2e3a55;
   --border-control: #62748e;
   --border-focus: #476bc4;
-  --border-brand: #1152ba33;         /* from --border */
+  --border-brand: #1152ba33; /* from --border */
   --border-overlay: #ffffff26;
 
   /* Brand / primary */
@@ -73,28 +89,67 @@
   --primary-hover: #10469f;
 
   /* Tones (badges, labels). fg = text, bg = fill, border, solid = dot/icon */
-  --tone-gray-fg: #90a1b9;   --tone-gray-bg: #94a3b829;   --tone-gray-border: #94a3b852;   --tone-gray-solid: #90a1b9;
-  --tone-blue-fg: #6b86ce;   --tone-blue-bg: #1152ba29;   --tone-blue-border: #1152ba52;   --tone-blue-solid: #476bc4;
-  --tone-cyan-fg: #00b8db;   --tone-cyan-bg: #00b8db29;   --tone-cyan-border: #00b8db52;   --tone-cyan-solid: #00b8db;
-  --tone-green-fg: #00c950;  --tone-green-bg: #00c95029;  --tone-green-border: #00c95052;  --tone-green-solid: #00c950;
-  --tone-yellow-fg: #d0a024; --tone-yellow-bg: #fbbf2429; --tone-yellow-border: #fbbf2452; --tone-yellow-solid: #fbbf24;
-  --tone-orange-fg: #ff7c1a; --tone-orange-bg: #ff7c1a29; --tone-orange-border: #ff7c1a52; --tone-orange-solid: #ff7c1a;
-  --tone-red-fg: #f66868;    --tone-red-bg: #f3333329;    --tone-red-border: #f3333352;    --tone-red-solid: #f33333;
-  --tone-violet-fg: #b19fdb; --tone-violet-bg: #957dce29; --tone-violet-border: #957dce52; --tone-violet-solid: #957dce;
+  --tone-gray-fg: #90a1b9;
+  --tone-gray-bg: #94a3b829;
+  --tone-gray-border: #94a3b852;
+  --tone-gray-solid: #90a1b9;
+  --tone-blue-fg: #6b86ce;
+  --tone-blue-bg: #1152ba29;
+  --tone-blue-border: #1152ba52;
+  --tone-blue-solid: #476bc4;
+  --tone-cyan-fg: #00b8db;
+  --tone-cyan-bg: #00b8db29;
+  --tone-cyan-border: #00b8db52;
+  --tone-cyan-solid: #00b8db;
+  --tone-green-fg: #00c950;
+  --tone-green-bg: #00c95029;
+  --tone-green-border: #00c95052;
+  --tone-green-solid: #00c950;
+  --tone-yellow-fg: #d0a024;
+  --tone-yellow-bg: #fbbf2429;
+  --tone-yellow-border: #fbbf2452;
+  --tone-yellow-solid: #fbbf24;
+  --tone-orange-fg: #ff7c1a;
+  --tone-orange-bg: #ff7c1a29;
+  --tone-orange-border: #ff7c1a52;
+  --tone-orange-solid: #ff7c1a;
+  --tone-red-fg: #f66868;
+  --tone-red-bg: #f3333329;
+  --tone-red-border: #f3333352;
+  --tone-red-solid: #f33333;
+  --tone-violet-fg: #b19fdb;
+  --tone-violet-bg: #957dce29;
+  --tone-violet-border: #957dce52;
+  --tone-violet-solid: #957dce;
 
   /* Severity */
-  --severity-critical-fg: #f66868; --severity-critical-solid: #f33333; --severity-critical-border: #f3333352;
-  --severity-high-fg: #ff7c1a;     --severity-high-solid: #ff7c1a;     --severity-high-border: #ff7c1a52;
-  --severity-medium-fg: #d0a024;   --severity-medium-solid: #fbbf24;   --severity-medium-border: #fbbf2452;
-  --severity-low-fg: #00c950;      --severity-low-solid: #00c950;      --severity-low-border: #00c95052;
-  --severity-info-fg: #6b86ce;     --severity-info-solid: #476bc4;     --severity-info-border: #1152ba52;
+  --severity-critical-fg: #f66868;
+  --severity-critical-solid: #f33333;
+  --severity-critical-border: #f3333352;
+  --severity-high-fg: #ff7c1a;
+  --severity-high-solid: #ff7c1a;
+  --severity-high-border: #ff7c1a52;
+  --severity-medium-fg: #d0a024;
+  --severity-medium-solid: #fbbf24;
+  --severity-medium-border: #fbbf2452;
+  --severity-low-fg: #00c950;
+  --severity-low-solid: #00c950;
+  --severity-low-border: #00c95052;
+  --severity-info-fg: #6b86ce;
+  --severity-info-solid: #476bc4;
+  --severity-info-border: #1152ba52;
 
   /* Feedback */
-  --feedback-error-fg: #f66868; --feedback-error-bg: #f3333329; --feedback-error-border: #f3333352;
+  --feedback-error-fg: #f66868;
+  --feedback-error-bg: #f3333329;
+  --feedback-error-border: #f3333352;
   --feedback-success-solid: #00c950;
 
   /* AI */
-  --ai-fg: #6b86ce; --ai-bg: #1152ba14; --ai-border: #1152ba52; --ai-solid: #476bc4;
+  --ai-fg: #6b86ce;
+  --ai-bg: #1152ba14;
+  --ai-border: #1152ba52;
+  --ai-solid: #476bc4;
 
   /* ---------- 5. Semantic – Components ---------- */
   --button-default-bg: var(--primary);
@@ -122,7 +177,9 @@
   --layout-gutter: 24px;
   --layout-workspace-padding: 30px; /* approved fixed value, no token */
   --tabs-height-md: 52px;
-  --icon-size-sm: 16px; --icon-size-md: 20px; --icon-size-lg: 24px;
+  --icon-size-sm: 16px;
+  --icon-size-md: 20px;
+  --icon-size-lg: 24px;
 
   --card-radius: 12px;
   --popover-radius: 8px;

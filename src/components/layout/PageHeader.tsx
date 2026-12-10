@@ -4,7 +4,17 @@ import { Breadcrumb, type Crumb } from './Breadcrumb'
 /** Figma: "Page header" (2883:247) + "Page header / Title" (2879:86) + Breadcrumb. */
 export type { Crumb }
 
-export function PageHeader({ title, description, breadcrumb, actions }: { title: string; description?: string; breadcrumb?: Crumb[]; actions?: ReactNode }) {
+export function PageHeader({
+  title,
+  description,
+  breadcrumb,
+  actions,
+}: {
+  title: string
+  description?: string
+  breadcrumb?: Crumb[]
+  actions?: ReactNode
+}) {
   return (
     <div className="flex flex-col gap-2">
       {breadcrumb && <Breadcrumb items={breadcrumb} />}

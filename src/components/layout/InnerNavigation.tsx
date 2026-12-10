@@ -8,10 +8,24 @@ import { cn } from '@/lib/cn'
  * Groups: divider (not on the first) + title (Body/sm/medium, text/secondary) + items (40px, px 24).
  * Icon tone: Default/Hover = muted → secondary, Selected = tone/yellow/solid.
  */
-export interface InnerNavItem { to: string; label: string; icon: IconSvgElement; badge?: string }
-export interface InnerNavGroup { title?: string; items: InnerNavItem[] }
+export interface InnerNavItem {
+  to: string
+  label: string
+  icon: IconSvgElement
+  badge?: string
+}
+export interface InnerNavGroup {
+  title?: string
+  items: InnerNavItem[]
+}
 
-export function InnerNavigation({ groups, label = 'Settings' }: { groups: InnerNavGroup[]; label?: string }) {
+export function InnerNavigation({
+  groups,
+  label = 'Settings',
+}: {
+  groups: InnerNavGroup[]
+  label?: string
+}) {
   const { search } = useLocation()
   return (
     <nav
@@ -21,9 +35,19 @@ export function InnerNavigation({ groups, label = 'Settings' }: { groups: InnerN
     >
       {groups.map((g, gi) => (
         <div key={g.title ?? gi}>
-          {gi > 0 && <div aria-hidden className="mx-6 h-px" style={{ backgroundImage: 'var(--menu-separator)' }} />}
+          {gi > 0 && (
+            <div
+              aria-hidden
+              className="mx-6 h-px"
+              style={{ backgroundImage: 'var(--menu-separator)' }}
+            />
+          )}
           <div className="flex flex-col py-4">
-            {g.title && <h3 className="flex h-10 items-center truncate px-6 text-sm font-medium text-fg-secondary">{g.title}</h3>}
+            {g.title && (
+              <h3 className="flex h-10 items-center truncate px-6 text-sm font-medium text-fg-secondary">
+                {g.title}
+              </h3>
+            )}
             <ul>
               {g.items.map((it) => (
                 <li key={it.to}>
@@ -32,13 +56,21 @@ export function InnerNavigation({ groups, label = 'Settings' }: { groups: InnerN
                     className={({ isActive }) =>
                       cn(
                         'group flex h-10 items-center gap-2 px-6 text-sm transition-colors',
-                        isActive ? 'bg-selected-wash font-medium text-fg' : 'text-fg-muted hover:bg-hover-wash hover:text-fg-secondary',
+                        isActive
+                          ? 'bg-selected-wash font-medium text-fg'
+                          : 'text-fg-muted hover:bg-hover-wash hover:text-fg-secondary',
                       )
                     }
                   >
                     {({ isActive }) => (
                       <>
-                        <span className={cn(isActive ? 'text-[var(--tone-yellow-solid)]' : 'text-fg-muted group-hover:text-fg-secondary')}>
+                        <span
+                          className={cn(
+                            isActive
+                              ? 'text-[var(--tone-yellow-solid)]'
+                              : 'text-fg-muted group-hover:text-fg-secondary',
+                          )}
+                        >
                           <Icon icon={it.icon} size={20} />
                         </span>
                         <span className="flex-1 truncate">{it.label}</span>

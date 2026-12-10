@@ -6,15 +6,42 @@ import type { Status } from '@/mocks/types'
 export type Tone = 'gray' | 'blue' | 'cyan' | 'green' | 'yellow' | 'orange' | 'red' | 'violet'
 type Size = 24 | 28 | 32
 
-const sizeCls: Record<Size, string> = { 24: 'h-6 px-2 text-xs', 28: 'h-7 px-2.5 text-xs', 32: 'h-8 px-3 text-sm' }
+const sizeCls: Record<Size, string> = {
+  24: 'h-6 px-2 text-xs',
+  28: 'h-7 px-2.5 text-xs',
+  32: 'h-8 px-3 text-sm',
+}
 
-export function Badge({ tone = 'gray', size = 24, dot, children }: { tone?: Tone; size?: Size; dot?: boolean; children: ReactNode }) {
+export function Badge({
+  tone = 'gray',
+  size = 24,
+  dot,
+  children,
+}: {
+  tone?: Tone
+  size?: Size
+  dot?: boolean
+  children: ReactNode
+}) {
   return (
     <span
-      className={cn('inline-flex items-center gap-1.5 rounded-md border font-medium whitespace-nowrap', sizeCls[size])}
-      style={{ color: `var(--tone-${tone}-fg)`, background: `var(--tone-${tone}-bg)`, borderColor: `var(--tone-${tone}-border)` }}
+      className={cn(
+        'inline-flex items-center gap-1.5 rounded-md border font-medium whitespace-nowrap',
+        sizeCls[size],
+      )}
+      style={{
+        color: `var(--tone-${tone}-fg)`,
+        background: `var(--tone-${tone}-bg)`,
+        borderColor: `var(--tone-${tone}-border)`,
+      }}
     >
-      {dot && <span className="size-1.5 rounded-full" style={{ background: `var(--tone-${tone}-solid)` }} aria-hidden />}
+      {dot && (
+        <span
+          className="size-1.5 rounded-full"
+          style={{ background: `var(--tone-${tone}-solid)` }}
+          aria-hidden
+        />
+      )}
       {children}
     </span>
   )
@@ -32,5 +59,9 @@ const statusMap: Record<Status, { tone: Tone; label: string }> = {
 
 export function StatusBadge({ status }: { status: Status }) {
   const s = statusMap[status]
-  return <Badge tone={s.tone} dot>{s.label}</Badge>
+  return (
+    <Badge tone={s.tone} dot>
+      {s.label}
+    </Badge>
+  )
 }

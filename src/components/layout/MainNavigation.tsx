@@ -24,18 +24,34 @@ const modules: { to: string; label: string; icon?: IconSvgElement }[] = [
   { to: '/respond', label: 'Respond' },
 ]
 
-function UtilityButton({ icon, label, to, dot }: { icon: IconSvgElement; label: string; to?: string; dot?: boolean }) {
+function UtilityButton({
+  icon,
+  label,
+  to,
+  dot,
+}: {
+  icon: IconSvgElement
+  label: string
+  to?: string
+  dot?: boolean
+}) {
   const cls = 'relative grid size-8 place-items-center rounded-md text-fg hover:bg-control-hover'
   const content = (
     <>
       <Icon icon={icon} size={20} />
-      {dot && <span className="absolute top-[3px] left-[21px] size-2 rounded-full border border-page bg-[var(--tone-red-solid)]" />}
+      {dot && (
+        <span className="absolute top-[3px] left-[21px] size-2 rounded-full border border-page bg-[var(--tone-red-solid)]" />
+      )}
     </>
   )
   return to ? (
-    <Link to={to} aria-label={label} title={label} className={cls}>{content}</Link>
+    <Link to={to} aria-label={label} title={label} className={cls}>
+      {content}
+    </Link>
   ) : (
-    <button type="button" aria-label={label} title={label} className={cls}>{content}</button>
+    <button type="button" aria-label={label} title={label} className={cls}>
+      {content}
+    </button>
   )
 }
 
@@ -57,7 +73,8 @@ export function MainNavigation() {
               className={({ isActive }) =>
                 cn(
                   'relative flex h-full items-center gap-2 px-3 text-sm text-fg transition-colors hover:bg-control-hover',
-                  isActive && 'bg-selected-wash font-medium after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-primary',
+                  isActive &&
+                    'bg-selected-wash font-medium after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-primary',
                 )
               }
             >
@@ -72,13 +89,26 @@ export function MainNavigation() {
 
       <div className="flex items-center gap-4">
         <div className="flex items-center gap-2">
-          <UtilityButton icon={Notification03Icon} label={currentUser.unreadNotifications ? 'Notifications, unread' : 'Notifications'} dot={currentUser.unreadNotifications} />
+          <UtilityButton
+            icon={Notification03Icon}
+            label={currentUser.unreadNotifications ? 'Notifications, unread' : 'Notifications'}
+            dot={currentUser.unreadNotifications}
+          />
           <UtilityButton icon={HelpCircleIcon} label="Help" />
-          <UtilityButton icon={Settings01Icon} label="Settings" to={`/settings${window.location.search}`} />
+          <UtilityButton
+            icon={Settings01Icon}
+            label="Settings"
+            to={`/settings${window.location.search}`}
+          />
           <UtilityButton icon={ShoppingCart02Icon} label="Marketplace" />
         </div>
         {/* Figma: "Main nav / Profile" → "Profile Trigger" Layout=Full */}
-        <button type="button" aria-haspopup="menu" aria-label={`Account menu, ${currentUser.name}`} className="flex h-12 items-center gap-2 rounded-md px-2 py-1 hover:bg-control-hover">
+        <button
+          type="button"
+          aria-haspopup="menu"
+          aria-label={`Account menu, ${currentUser.name}`}
+          className="flex h-12 items-center gap-2 rounded-md px-2 py-1 hover:bg-control-hover"
+        >
           <span className="grid size-8 place-items-center rounded-full border border-line-strong bg-inset text-xs font-medium text-[var(--tone-blue-fg)]">
             {currentUser.initials}
           </span>

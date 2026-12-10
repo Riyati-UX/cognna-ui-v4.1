@@ -7,7 +7,19 @@ import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react'
  */
 export type { IconSvgElement }
 
-export function Icon({ icon, size = 20, className, strokeWidth = 1.5, label }: { icon: IconSvgElement; size?: number; className?: string; strokeWidth?: number; label?: string }) {
+export function Icon({
+  icon,
+  size = 20,
+  className,
+  strokeWidth = 1.5,
+  label,
+}: {
+  icon: IconSvgElement
+  size?: number
+  className?: string
+  strokeWidth?: number
+  label?: string
+}) {
   return (
     <HugeiconsIcon
       icon={icon}

@@ -27,13 +27,25 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   rightIcon?: ReactNode
 }
 
-export function Button({ variant = 'primary', size = 'md', loading, leftIcon, rightIcon, className, children, disabled, ...rest }: ButtonProps) {
+export function Button({
+  variant = 'primary',
+  size = 'md',
+  loading,
+  leftIcon,
+  rightIcon,
+  className,
+  children,
+  disabled,
+  ...rest
+}: ButtonProps) {
   return (
     <button
       className={cn(
         'inline-flex items-center justify-center rounded-md font-medium transition-colors',
         'disabled:cursor-not-allowed disabled:opacity-50',
-        variants[variant], sizes[size], className,
+        variants[variant],
+        sizes[size],
+        className,
       )}
       disabled={disabled || loading}
       aria-busy={loading || undefined}

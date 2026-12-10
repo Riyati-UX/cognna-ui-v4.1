@@ -10,8 +10,19 @@ import { SettingsLayout } from '@/pages/settings/SettingsLayout'
 import { UsersPage } from '@/pages/settings/UsersPage'
 
 const pendingSettings = [
-  'profile', 'security', 'notifications', 'my-organization', 'sensors', 'roles', 'audit-logs',
-  'billing', 'invoices', 'marketplace', 'integrations', 'vulnerability-management', 'api',
+  'profile',
+  'security',
+  'notifications',
+  'my-organization',
+  'sensors',
+  'roles',
+  'audit-logs',
+  'billing',
+  'invoices',
+  'marketplace',
+  'integrations',
+  'vulnerability-management',
+  'api',
 ]
 
 export const router = createBrowserRouter([
@@ -19,7 +30,10 @@ export const router = createBrowserRouter([
     element: <MainPlatformLayout />,
     children: [
       { index: true, element: <DashboardPage /> },
-      ...['Discover', 'Detect', 'Investigate', 'Respond'].map((t) => ({ path: t.toLowerCase(), element: <PlaceholderPage title={t} /> })),
+      ...['Discover', 'Detect', 'Investigate', 'Respond'].map((t) => ({
+        path: t.toLowerCase(),
+        element: <PlaceholderPage title={t} />,
+      })),
       { path: 'patterns', element: <PatternsPage /> },
       {
         path: 'settings',

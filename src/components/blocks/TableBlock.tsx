@@ -29,7 +29,16 @@ interface Props<T> {
   onRowClick?: (row: T) => void
 }
 
-export function TableBlock<T>({ columns, rows, rowKey, status, onRetry, pageSize = 10, toolbar, onRowClick }: Props<T>) {
+export function TableBlock<T>({
+  columns,
+  rows,
+  rowKey,
+  status,
+  onRetry,
+  pageSize = 10,
+  toolbar,
+  onRowClick,
+}: Props<T>) {
   const [query, setQuery] = useState('')
   const [page, setPage] = useState(0)
 
@@ -51,7 +60,10 @@ export function TableBlock<T>({ columns, rows, rowKey, status, onRetry, pageSize
           <Icon icon={Search01Icon} size={16} />
           <input
             value={query}
-            onChange={(e) => { setQuery(e.target.value); setPage(0) }}
+            onChange={(e) => {
+              setQuery(e.target.value)
+              setPage(0)
+            }}
             placeholder="Search"
             aria-label="Search table"
             className="w-full bg-transparent text-sm text-fg outline-none placeholder:text-fg-muted"
@@ -65,7 +77,12 @@ export function TableBlock<T>({ columns, rows, rowKey, status, onRetry, pageSize
         <thead>
           <tr className="h-[var(--table-header-comfortable)] bg-[var(--table-head-bg)] text-left text-[var(--table-head-text)]">
             {columns.map((c) => (
-              <th key={c.key} scope="col" style={{ width: c.width }} className="px-[var(--inset-cell-x)] font-medium">
+              <th
+                key={c.key}
+                scope="col"
+                style={{ width: c.width }}
+                className="px-[var(--inset-cell-x)] font-medium"
+              >
                 {c.header}
               </th>
             ))}
@@ -74,9 +91,14 @@ export function TableBlock<T>({ columns, rows, rowKey, status, onRetry, pageSize
         <tbody>
           {status === 'loading' &&
             Array.from({ length: 6 }, (_, i) => (
-              <tr key={i} className="h-[var(--table-row-comfortable)] border-t border-[var(--table-border)]">
+              <tr
+                key={i}
+                className="h-[var(--table-row-comfortable)] border-t border-[var(--table-border)]"
+              >
                 {columns.map((c) => (
-                  <td key={c.key} className="px-[var(--inset-cell-x)]"><div className="h-3 w-3/4 animate-pulse rounded-sm bg-control-hover" /></td>
+                  <td key={c.key} className="px-[var(--inset-cell-x)]">
+                    <div className="h-3 w-3/4 animate-pulse rounded-sm bg-control-hover" />
+                  </td>
                 ))}
               </tr>
             ))}
@@ -85,9 +107,16 @@ export function TableBlock<T>({ columns, rows, rowKey, status, onRetry, pageSize
               <tr
                 key={rowKey(row)}
                 onClick={onRowClick ? () => onRowClick(row) : undefined}
-                className={cn('h-[var(--table-row-comfortable)] border-t border-[var(--table-border)] text-fg-secondary', onRowClick && 'cursor-pointer hover:bg-hover-wash')}
+                className={cn(
+                  'h-[var(--table-row-comfortable)] border-t border-[var(--table-border)] text-fg-secondary',
+                  onRowClick && 'cursor-pointer hover:bg-hover-wash',
+                )}
               >
-                {columns.map((c) => <td key={c.key} className="px-[var(--inset-cell-x)]">{c.cell(row)}</td>)}
+                {columns.map((c) => (
+                  <td key={c.key} className="px-[var(--inset-cell-x)]">
+                    {c.cell(row)}
+                  </td>
+                ))}
               </tr>
             ))}
         </tbody>
@@ -96,20 +125,37 @@ export function TableBlock<T>({ columns, rows, rowKey, status, onRetry, pageSize
       {status === 'error' && <TableEmptyState type="error" onAction={onRetry} />}
       {status === 'success' && rows?.length === 0 && <TableEmptyState type="no-records" />}
       {status === 'success' && rows && rows.length > 0 && filtered.length === 0 && (
-        <TableEmptyState type="no-search-results" onAction={() => setQuery('')} actionLabel="Clear search" />
+        <TableEmptyState
+          type="no-search-results"
+          onAction={() => setQuery('')}
+          actionLabel="Clear search"
+        />
       )}
 
       {status === 'success' && filtered.length > 0 && (
         <div className="flex items-center justify-between border-t border-[var(--table-border)] px-4 py-3 text-sm text-fg-muted">
           <span>
-            {current * pageSize + 1}–{Math.min((current + 1) * pageSize, filtered.length)} of {filtered.length}
+            {current * pageSize + 1}–{Math.min((current + 1) * pageSize, filtered.length)} of{' '}
+            {filtered.length}
           </span>
           <div className="flex items-center gap-1">
-            <button aria-label="Previous page" disabled={current === 0} onClick={() => setPage(current - 1)} className="grid size-8 place-items-center rounded-md hover:bg-control-hover disabled:opacity-40">
+            <button
+              aria-label="Previous page"
+              disabled={current === 0}
+              onClick={() => setPage(current - 1)}
+              className="grid size-8 place-items-center rounded-md hover:bg-control-hover disabled:opacity-40"
+            >
               <Icon icon={ArrowLeft01Icon} size={16} />
             </button>
-            <span className="px-2">Page {current + 1} of {pages}</span>
-            <button aria-label="Next page" disabled={current >= pages - 1} onClick={() => setPage(current + 1)} className="grid size-8 place-items-center rounded-md hover:bg-control-hover disabled:opacity-40">
+            <span className="px-2">
+              Page {current + 1} of {pages}
+            </span>
+            <button
+              aria-label="Next page"
+              disabled={current >= pages - 1}
+              onClick={() => setPage(current + 1)}
+              className="grid size-8 place-items-center rounded-md hover:bg-control-hover disabled:opacity-40"
+            >
               <Icon icon={ArrowRight01Icon} size={16} />
             </button>
           </div>

@@ -14,14 +14,20 @@ export function KpiCard({ kpi, goodWhenDown }: { kpi: Kpi; goodWhenDown?: boolea
         {formatNumber(kpi.value)}
         {kpi.unit && <span className="ml-1 text-sm font-normal text-fg-muted">{kpi.unit}</span>}
       </span>
-      <span className="flex items-center gap-1 text-xs" style={{ color: good ? 'var(--tone-green-fg)' : 'var(--tone-red-fg)' }}>
+      <span
+        className="flex items-center gap-1 text-xs"
+        style={{ color: good ? 'var(--tone-green-fg)' : 'var(--tone-red-fg)' }}
+      >
         <Icon icon={up ? ChartIncreaseIcon : ChartDecreaseIcon} size={16} />
-        {up ? '+' : ''}{kpi.delta}% <span className="text-fg-muted">vs last week</span>
+        {up ? '+' : ''}
+        {kpi.delta}% <span className="text-fg-muted">vs last week</span>
       </span>
     </div>
   )
 }
 
 export function KpiCardSkeleton() {
-  return <div className="h-[124px] animate-pulse rounded-2xl border border-line bg-card" aria-hidden />
+  return (
+    <div className="h-[124px] animate-pulse rounded-2xl border border-line bg-card" aria-hidden />
+  )
 }

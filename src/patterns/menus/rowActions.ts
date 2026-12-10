@@ -34,7 +34,12 @@ export type RowActionsVariant =
   | 'Sensor version · Inactive'
   | 'Sensor version · Active'
 
-export interface RowAction { id: string; label: string; icon: IconSvgElement; destructive?: boolean }
+export interface RowAction {
+  id: string
+  label: string
+  icon: IconSvgElement
+  destructive?: boolean
+}
 
 const A = {
   edit: { id: 'edit', label: 'Edit', icon: Edit02Icon },
@@ -45,14 +50,23 @@ const A = {
   activateUser: { id: 'activate', label: 'Activate', icon: CheckmarkCircle02Icon },
   activate: { id: 'activate', label: 'Activate', icon: FlashIcon },
   deactivate: { id: 'deactivate', label: 'Deactivate', icon: FlashOffIcon, destructive: true },
-  cancelRequest: { id: 'cancel-request', label: 'Cancel request', icon: CancelCircleIcon, destructive: true },
+  cancelRequest: {
+    id: 'cancel-request',
+    label: 'Cancel request',
+    icon: CancelCircleIcon,
+    destructive: true,
+  },
   reject: { id: 'reject', label: 'Reject', icon: CancelCircleIcon, destructive: true },
   newVersion: { id: 'new-version', label: 'New version', icon: Add01Icon },
   uploadFile: { id: 'upload-file', label: 'Upload file', icon: Upload04Icon },
   markComplete: { id: 'mark-complete', label: 'Mark as complete', icon: CheckmarkCircle02Icon },
   download: { id: 'download', label: 'Download', icon: Download04Icon },
   markDefault: { id: 'mark-default', label: 'Mark as Default', icon: CheckmarkCircle02Icon },
-  transferOwnership: { id: 'transfer-ownership', label: 'Transfer ownership', icon: UserSwitchIcon },
+  transferOwnership: {
+    id: 'transfer-ownership',
+    label: 'Transfer ownership',
+    icon: UserSwitchIcon,
+  },
 } satisfies Record<string, RowAction>
 
 export const rowActions: Record<RowActionsVariant, { width: 200 | 220; actions: RowAction[] }> = {
@@ -64,7 +78,10 @@ export const rowActions: Record<RowActionsVariant, { width: 200 | 220; actions: 
   'Integration · Active': { width: 200, actions: [A.deactivate] },
   'Integration · Inactive': { width: 200, actions: [A.activate] },
   'Integration · Requested': { width: 200, actions: [A.activate, A.cancelRequest] },
-  'Offer · Active': { width: 220, actions: [A.newVersion, A.uploadFile, A.markComplete, A.download, A.deactivate] },
+  'Offer · Active': {
+    width: 220,
+    actions: [A.newVersion, A.uploadFile, A.markComplete, A.download, A.deactivate],
+  },
   'Offer · Requested': { width: 220, actions: [A.activate, A.reject] },
   'Offer · Inactive / Completed': { width: 220, actions: [A.download] },
   'Sensor version · Inactive': { width: 220, actions: [A.activate, A.markDefault, A.delete] },

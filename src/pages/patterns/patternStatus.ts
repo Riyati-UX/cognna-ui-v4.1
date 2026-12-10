@@ -1,5 +1,8 @@
 /** Every top-level pattern on the Figma "❖ Product Patterns" page (Dashboard UI v4, 41:2). Update when one ships. */
-export interface PatternEntry { name: string; status: 'done' | 'todo' }
+export interface PatternEntry {
+  name: string
+  status: 'done' | 'todo'
+}
 
 export const patternStatus: PatternEntry[] = [
   { name: 'API / API Access', status: 'todo' },

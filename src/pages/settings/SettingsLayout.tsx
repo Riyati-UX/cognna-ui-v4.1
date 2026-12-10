@@ -13,11 +13,18 @@ export function SettingsLayout() {
   const role = currentRole()
   const { pathname, search } = useLocation()
   const item = findSettingsItem(role, pathname)
-  if (!item) return <Navigate to={{ pathname: `/settings/${defaultSettingsPage[role]}`, search }} replace />
+  if (!item)
+    return <Navigate to={{ pathname: `/settings/${defaultSettingsPage[role]}`, search }} replace />
 
   return (
     <>
-      <Breadcrumb items={[{ label: 'Home', to: '/' }, { label: 'Settings', to: `/settings${search}` }, { label: item.label }]} />
+      <Breadcrumb
+        items={[
+          { label: 'Home', to: '/' },
+          { label: 'Settings', to: `/settings${search}` },
+          { label: item.label },
+        ]}
+      />
       <div className="flex min-h-0 flex-1 items-start gap-[var(--layout-workspace-padding)]">
         <InnerNavigation groups={settingsNav[role]} />
         <div className="flex min-w-0 flex-1 flex-col gap-6">

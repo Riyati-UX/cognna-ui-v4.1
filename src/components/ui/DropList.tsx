@@ -10,7 +10,19 @@ import { Icon, type IconSvgElement } from './Icon'
  *  - "Drop list / Item" (248:291314), "/ Group label" (16:2052), "/ Search" (265:46832),
  *    "/ Divider" (46:4732), "/ Footer" (418:65337).
  */
-export function DropListPanel({ width, className, children, role = 'menu', label }: { width?: number; className?: string; children: ReactNode; role?: 'menu' | 'listbox' | 'dialog'; label?: string }) {
+export function DropListPanel({
+  width,
+  className,
+  children,
+  role = 'menu',
+  label,
+}: {
+  width?: number
+  className?: string
+  children: ReactNode
+  role?: 'menu' | 'listbox' | 'dialog'
+  label?: string
+}) {
   return (
     <div
       role={role}
@@ -40,7 +52,19 @@ export interface DropListItemProps {
   trailing?: ReactNode
 }
 
-export function DropListItem({ label, description, icon, selection = 'none', checked = false, destructive, submenu, active, disabled, onSelect, trailing }: DropListItemProps) {
+export function DropListItem({
+  label,
+  description,
+  icon,
+  selection = 'none',
+  checked = false,
+  destructive,
+  submenu,
+  active,
+  disabled,
+  onSelect,
+  trailing,
+}: DropListItemProps) {
   const role = selection === 'checkbox' ? 'menuitemcheckbox' : 'menuitem'
   return (
     <button
@@ -54,7 +78,11 @@ export function DropListItem({ label, description, icon, selection = 'none', che
       className={cn(
         'flex min-h-10 w-full items-center gap-2 rounded-[var(--dropdown-menu-item-radius)] px-[var(--dropdown-menu-item-px)] py-2 text-left text-sm',
         'outline-none focus-visible:ring-2 focus-visible:ring-line-focus',
-        disabled ? 'cursor-not-allowed text-fg-disabled' : destructive ? 'text-destructive-fg hover:bg-error-bg' : 'text-fg hover:bg-control-hover',
+        disabled
+          ? 'cursor-not-allowed text-fg-disabled'
+          : destructive
+            ? 'text-destructive-fg hover:bg-error-bg'
+            : 'text-fg hover:bg-control-hover',
         active && 'bg-control-hover',
       )}
     >
@@ -79,7 +107,15 @@ export function DropListGroupLabel({ children, count }: { children: ReactNode; c
   )
 }
 
-export function DropListSearch({ value, onChange, placeholder = 'Search' }: { value: string; onChange: (v: string) => void; placeholder?: string }) {
+export function DropListSearch({
+  value,
+  onChange,
+  placeholder = 'Search',
+}: {
+  value: string
+  onChange: (v: string) => void
+  placeholder?: string
+}) {
   return (
     <div className="p-1">
       <label className="flex h-8 items-center gap-2 rounded-[var(--input-radius)] px-[var(--input-px)] text-fg-muted focus-within:ring-2 focus-within:ring-line-focus">
@@ -107,10 +143,22 @@ export function DropListDivider() {
 
 /** Sticky footer: Clear / Apply (batch filters) or a single Reset. */
 export function DropListFooter({ children }: { children: ReactNode }) {
-  return <div className="flex items-center justify-center gap-2 border-t border-primary px-2 pt-2 pb-1">{children}</div>
+  return (
+    <div className="flex items-center justify-center gap-2 border-t border-primary px-2 pt-2 pb-1">
+      {children}
+    </div>
+  )
 }
 
-export function DropListFooterButton({ variant, children, onClick }: { variant: 'primary' | 'secondary' | 'reset'; children: ReactNode; onClick?: () => void }) {
+export function DropListFooterButton({
+  variant,
+  children,
+  onClick,
+}: {
+  variant: 'primary' | 'secondary' | 'reset'
+  children: ReactNode
+  onClick?: () => void
+}) {
   return (
     <button
       type="button"

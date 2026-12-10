@@ -9,12 +9,19 @@ export function PlatformBackground() {
       <div className="absolute top-1/2 left-1/2 h-[1021px] w-[1440px] -translate-x-1/2 -translate-y-1/2">
         <div className="absolute top-[304.5px] left-[346px] h-[529px] w-[747px] mix-blend-color-dodge">
           <div className="absolute inset-[-48.39%_-34.27%]">
-            <img src="/brand/platform-bg-gradient.svg" alt="" className="block size-full max-w-none" />
+            <img
+              src="/brand/platform-bg-gradient.svg"
+              alt=""
+              className="block size-full max-w-none"
+            />
           </div>
         </div>
         <div
           className="absolute top-[170px] left-[120px] h-[792px] w-[1200px] rotate-180 rounded-[10px] opacity-40"
-          style={{ backgroundImage: 'url(/brand/platform-bg-pattern.png)', backgroundSize: '400px 300px' }}
+          style={{
+            backgroundImage: 'url(/brand/platform-bg-pattern.png)',
+            backgroundSize: '400px 300px',
+          }}
         />
       </div>
     </div>

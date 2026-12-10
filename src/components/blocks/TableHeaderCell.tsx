@@ -29,7 +29,9 @@ export function TableHeaderCell({
       onMouseLeave={() => setHover(false)}
       className={cn(
         'h-[var(--table-header-comfortable)] border-b border-line-brand bg-[var(--table-head-bg)] px-[var(--inset-cell-x)] text-left font-normal',
-        hover && !active && 'bg-[linear-gradient(var(--ui-control-hover),var(--ui-control-hover)),linear-gradient(var(--table-head-bg),var(--table-head-bg))]',
+        hover &&
+          !active &&
+          'bg-[linear-gradient(var(--ui-control-hover),var(--ui-control-hover)),linear-gradient(var(--table-head-bg),var(--table-head-bg))]',
       )}
     >
       <div className="flex items-center gap-2">
@@ -47,7 +49,11 @@ export function TableHeaderCell({
                 onClick={toggle}
                 className={cn(
                   'grid size-6 place-items-center rounded-sm',
-                  active || open ? 'bg-[var(--surface-selected)] text-fg' : hover ? 'text-fg-secondary' : 'text-fg-muted',
+                  active || open
+                    ? 'bg-[var(--surface-selected)] text-fg'
+                    : hover
+                      ? 'text-fg-secondary'
+                      : 'text-fg-muted',
                 )}
               >
                 <ColumnFilterIcon />
@@ -57,7 +63,9 @@ export function TableHeaderCell({
             {({ close }) => filterMenu(close)}
           </Popover>
         ) : (
-          <span className="text-fg-muted"><ColumnFilterIcon /></span>
+          <span className="text-fg-muted">
+            <ColumnFilterIcon />
+          </span>
         )}
       </div>
     </th>

@@ -26,7 +26,9 @@ export function Popover({
     <div ref={ref} className={cn('relative', className)}>
       {trigger({ open, toggle: () => setOpen((o) => !o) })}
       {open && (
-        <div className={cn('absolute top-full z-50 mt-1', align === 'end' ? 'right-0' : 'left-0')}>{children({ close })}</div>
+        <div className={cn('absolute top-full z-50 mt-1', align === 'end' ? 'right-0' : 'left-0')}>
+          {children({ close })}
+        </div>
       )}
     </div>
   )

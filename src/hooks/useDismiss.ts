@@ -1,7 +1,11 @@
 import { useEffect, type RefObject } from 'react'
 
 /** Close an overlay on outside click or Escape (DS: Esc closes and returns focus to the trigger). */
-export function useDismiss(open: boolean, refs: RefObject<HTMLElement | null>[], onClose: () => void) {
+export function useDismiss(
+  open: boolean,
+  refs: RefObject<HTMLElement | null>[],
+  onClose: () => void,
+) {
   useEffect(() => {
     if (!open) return
     const onDown = (e: MouseEvent) => {
