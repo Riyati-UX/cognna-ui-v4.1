@@ -271,6 +271,11 @@ export const aiAnswers: { match: RegExp; answer: string }[] = [
       'Your Cognna Score is 9/100 (Low Risk), down 5.14% from last week. The biggest contributors are 33 new vulnerabilities (CVE-2024-3400 on 3 firewalls) and 14 hosts without EDR. Patching the firewalls would lower the score by about 3 points.',
   },
   {
+    match: /fix first|prioriti|what should i/i,
+    answer:
+      'Start with these three, in order: 1) Upgrade FW-EDGE-02, FW-EDGE-03 and FW-DR-01 to PAN-OS 11.1.2-h3 (CVE-2024-3400 is being exploited). 2) Enable MFA for the 41 accounts without it. 3) Deploy EDR to the 14 uncovered hosts. Together they would lower your score by about 6 points.',
+  },
+  {
     match: /critical alert|attention/i,
     answer:
       'The most urgent item is TH-5202: a brute-force burst against the VPN gateway (2,140 failed sign-ins in 20 minutes from 6 IPs). It is linked to CASE-2038 and still Open.',
