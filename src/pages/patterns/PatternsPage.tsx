@@ -18,11 +18,32 @@ import { InsightCard, InsightCardSkeleton, InsightViewAllCard } from '@/patterns
 import { AskAiBar } from '@/patterns/home/AskAiBar'
 import { OrgRiskChart } from '@/patterns/home/OrgRiskChart'
 import { homeKpis, insights, orgRisk } from '@/mocks/data/home'
+import { WidgetCard } from '@/patterns/dashboard/WidgetCard'
+import { AiPromptBar } from '@/patterns/dashboard/builder/AiPromptBar'
+import { DashboardSettingsPanel, MyDashboardsPanel, WidgetSettingsPanel } from '@/patterns/dashboard/builder/BuilderPanels'
+import { WidgetLibrary } from '@/patterns/dashboard/builder/WidgetLibrary'
+import { NotificationItem } from '@/patterns/notifications/NotificationItem'
+import { NotificationList } from '@/patterns/notifications/NotificationList'
+import { aiPromptSuggestions, seedDashboards } from '@/mocks/data/dashboard'
+import { useNotifications } from '@/mocks/notifications'
 
 /**
  * Pattern gallery — every implemented Product Pattern with its variants, side by side,
  * to review against the Figma "❖ Product Patterns" page (Dashboard UI v4, 41:2).
  */
+function NotificationVariants() {
+  const { items } = useNotifications()
+  return (
+    <div className="flex w-[600px] flex-col rounded-2xl border border-line-brand bg-alpha-50">
+      {items.slice(0, 4).map((n, i) => (
+        <NotificationItem key={n.id} n={n} layout="page" index={i} />
+      ))}
+    </div>
+  )
+}
+
+const noop = () => {}
+
 function Section({ title, node, children }: { title: string; node: string; children: ReactNode }) {
   return (
     <section className="flex flex-col gap-4 rounded-2xl border border-line bg-alpha-50 p-6">
@@ -311,6 +332,63 @@ export function PatternsPage() {
               <InsightCardSkeleton />
             </Variant>
           </div>
+        </div>
+      </Section>
+
+      <Section title="Pattern / Home / Dashboard · Custom dashboards" node="1:15488 · 1:15489">
+        <div className="flex flex-col gap-8">
+          <div className="grid grid-cols-2 gap-6">
+            <Variant name="Widget card · default">
+              <WidgetCard widget="threats-by-severity" range="7d" compact />
+            </Variant>
+            <Variant name="Widget card · converted to donut">
+              <WidgetCard widget="cases-by-status" range="7d" viz="donut" compact />
+            </Variant>
+          </div>
+          <Variant name="AI prompt bar · default">
+            <AiPromptBar suggestions={aiPromptSuggestions} onSubmit={noop} onStop={noop} busy={false} />
+          </Variant>
+          <Variant name="AI prompt bar · limit reached">
+            <AiPromptBar suggestions={aiPromptSuggestions} onSubmit={noop} onStop={noop} busy={false} disabled disabledReason="Delete or archive a dashboard to build a new one" />
+          </Variant>
+          <div className="flex flex-wrap items-start gap-6">
+            <Variant name="Widget library">
+              <div className="h-[560px]">
+                <WidgetLibrary className="h-full" onAdd={noop} onAsk={noop} asking={false} onDragState={noop} />
+              </div>
+            </Variant>
+            <Variant name="My dashboards · 3 of 10">
+              <MyDashboardsPanel status="success" list={seedDashboards} used={3} onRetry={noop} onOpen={noop} onEdit={noop} onAction={noop} onCreate={noop} />
+            </Variant>
+            <Variant name="My dashboards · 10 of 10">
+              <MyDashboardsPanel status="success" list={seedDashboards.slice(0, 2)} used={10} onRetry={noop} onOpen={noop} onEdit={noop} onAction={noop} onCreate={noop} />
+            </Variant>
+            <Variant name="My dashboards · loading">
+              <MyDashboardsPanel status="loading" list={[]} used={0} onRetry={noop} onOpen={noop} onEdit={noop} onAction={noop} onCreate={noop} />
+            </Variant>
+            <Variant name="My dashboards · error">
+              <MyDashboardsPanel status="error" list={[]} used={0} onRetry={noop} onOpen={noop} onEdit={noop} onAction={noop} onCreate={noop} />
+            </Variant>
+            <Variant name="Widget settings">
+              <WidgetSettingsPanel item={{ uid: 'p', widget: 'cases-by-status', viz: 'bar' }} range="7d" onChange={noop} onApplyAi={async () => null} onDelete={noop} onClose={noop} />
+            </Variant>
+            <Variant name="Dashboard settings">
+              <DashboardSettingsPanel name="Executive threat report" description={seedDashboards[0].description} isDefault onChange={noop} onSave={noop} saving={false} dirty onAction={noop} />
+            </Variant>
+          </div>
+        </div>
+      </Section>
+
+      <Section title="Pattern / Notifications" node="1:15490">
+        <div className="flex flex-wrap items-start gap-6">
+          <Variant name="Notification center (dropdown)">
+            <div className="w-[420px] rounded-2xl border border-line-overlay bg-raised">
+              <NotificationList layout="dropdown" />
+            </div>
+          </Variant>
+          <Variant name="Notification items (page)">
+            <NotificationVariants />
+          </Variant>
         </div>
       </Section>
 

@@ -11,14 +11,16 @@ export function ChartLegend({
   active,
   onActiveChange,
   className,
+  layout = 'horizontal',
 }: {
+  layout?: 'horizontal' | 'vertical'
   items: { key: string; label: string; value?: number | string; color: string }[]
   active?: string | null
   onActiveChange?: (key: string | null) => void
   className?: string
 }) {
   return (
-    <ul className={cn('flex w-full flex-wrap items-center gap-x-4 gap-y-2', className)}>
+    <ul className={cn(layout === 'vertical' ? 'flex w-[200px] flex-col gap-3' : 'flex w-full flex-wrap items-center gap-x-4 gap-y-2', className)}>
       {items.map((it, i) => (
         <li
           key={it.key}
@@ -30,6 +32,7 @@ export function ChartLegend({
           <span
             className={cn(
               'flex items-center gap-2 text-xs transition-opacity duration-200',
+              layout === 'vertical' && 'w-full',
               active && active !== it.key && 'opacity-40',
             )}
           >
@@ -37,6 +40,7 @@ export function ChartLegend({
             <span
               className={cn(
                 'max-w-[200px] truncate',
+                layout === 'vertical' && 'flex-1',
                 active === it.key ? 'font-medium text-fg' : 'text-fg-muted',
               )}
             >

@@ -6,8 +6,12 @@ import { GettingStartedIndex } from '@/pages/auth/GettingStartedIndex'
 import { ResetPasswordPage } from '@/pages/auth/ResetPasswordPage'
 import { PasswordSavedPage, SetPasswordPage } from '@/pages/auth/SetPasswordPage'
 import { SignInPage } from '@/pages/auth/SignInPage'
+import { DashboardBuilderPage } from '@/pages/DashboardBuilderPage'
+import { DashboardPage } from '@/pages/DashboardPage'
+import { DashboardsPage } from '@/pages/DashboardsPage'
 import { HomePage } from '@/pages/HomePage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
+import { NotificationsPage } from '@/pages/NotificationsPage'
 import { PlaceholderPage } from '@/pages/PlaceholderPage'
 import { PatternsPage } from '@/pages/patterns/PatternsPage'
 import { OrganizationsPage } from '@/pages/settings/OrganizationsPage'
@@ -44,6 +48,13 @@ const routes: RouteObject[] = [
     element: <MainPlatformLayout />,
     children: [
       { index: true, element: <HomePage /> },
+      { path: 'dashboard', element: <DashboardPage /> },
+      { path: 'dashboard/:id', element: <DashboardPage /> },
+      { path: 'dashboards', element: <DashboardsPage /> },
+      { path: 'dashboards/new', element: <DashboardBuilderPage /> },
+      { path: 'dashboards/:id/edit', element: <DashboardBuilderPage /> },
+      { path: 'notifications', element: <NotificationsPage /> },
+      { path: 'ai-reports', element: <PlaceholderPage title="AI Reports" /> },
       ...['Discover', 'Detect', 'Investigate', 'Respond'].map((t) => ({
         path: t.toLowerCase(),
         element: <PlaceholderPage title={t} />,

@@ -1,13 +1,18 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import {
   AiChipIcon,
+  Alert02Icon,
+  Shield01Icon,
   AlertCircleIcon,
+  ArrowDown01Icon,
   ArrowLeft01Icon,
+  ArrowUp01Icon,
   ArrowShrink02Icon,
   Attachment01Icon,
   BubbleChatAddIcon,
   Cancel01Icon,
   Copy01Icon,
+  LayoutRightIcon,
   Message01Icon,
   RefreshIcon,
   Search01Icon,
@@ -45,11 +50,21 @@ let seq = 0
 export function CognnaAiPanel({
   ask,
   onClose,
+  variant = 'docked',
+  onDock,
 }: {
   /** A question sent from the Ask AI bar; `n` changes on every send. */
   ask: { q: string; n: number } | null
   onClose: () => void
+  /**
+   * docked = AI push side panel (Home). floating = Dashboard "Cognna AI / Floating chat"
+   * (400 × 640 bottom-right, 227:19790): minimise to a bar, or dock to the side panel.
+   */
+  variant?: 'docked' | 'floating'
+  onDock?: () => void
 }) {
+  const floating = variant === 'floating'
+  const [minimized, setMinimized] = useState(false)
   const titleId = useId()
   const [view, setView] = useState<'chat' | 'history'>('chat')
   const [msgs, setMsgs] = useState<Msg[]>([])
@@ -112,7 +127,11 @@ export function CognnaAiPanel({
   }, [msgs])
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      if (busyRef.current) stopRef.current()
+      else onClose()
+    }
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
   }, [onClose])
@@ -122,15 +141,45 @@ export function CognnaAiPanel({
     setMsgs((ms) => ms.map((m) => (m.role === 'ai' && m.status !== 'done' && m.status !== 'error' ? { ...m, status: 'done', shown: m.text ? m.shown : 0, text: m.text || 'Stopped.' } : m)))
   }
 
+  const busyRef = useRef(busy)
+  const stopRef = useRef(stop)
+  useEffect(() => {
+    busyRef.current = busy
+    stopRef.current = stop
+  })
+
   const retry = (m: Extract<Msg, { role: 'ai' }>) => {
     setMsgs((ms) => ms.map((x) => (x.id === m.id ? { ...m, status: 'thinking', text: '', shown: 0 } : x)))
     run(m.q, m.id)
   }
 
+  if (floating && minimized)
+    return (
+      <aside aria-labelledby={titleId} className="animate-pop fixed right-6 bottom-6 z-40 flex w-[400px] origin-bottom-right items-center gap-3 rounded-2xl border border-line-brand bg-raised px-3 py-3 shadow-overlay">
+        <AiAvatar size={28} busy={busy} />
+        <button type="button" onClick={() => setMinimized(false)} className="flex flex-1 flex-col items-start text-left">
+          <h2 id={titleId} className="text-sm font-medium">
+            Cognna AI
+          </h2>
+          <span className="flex items-center gap-1 text-2xs text-fg-muted">
+            <span className={cn('size-1.5 rounded-full', busy ? 'animate-breathe bg-[var(--tone-blue-solid)]' : 'bg-success')} />
+            {busy ? <span className="text-link">Thinking…</span> : 'Online · Gulf Retail'}
+          </span>
+        </button>
+        <HeaderAction icon={ArrowUp01Icon} label="Expand Cognna AI" onClick={() => setMinimized(false)} />
+        <HeaderAction icon={Cancel01Icon} label="Close Cognna AI" onClick={onClose} />
+      </aside>
+    )
+
   return (
     <aside
       aria-labelledby={titleId}
-      className="animate-slide-in-right fixed top-[var(--layout-header-height)] right-0 bottom-0 z-30 flex w-[var(--layout-drawer-width)] flex-col border-l border-line bg-page"
+      className={cn(
+        'flex flex-col bg-page',
+        floating
+          ? 'animate-pop fixed right-6 bottom-6 z-40 h-[min(640px,calc(100vh-120px))] w-[400px] origin-bottom-right overflow-hidden rounded-2xl border border-line-brand shadow-overlay'
+          : 'animate-slide-in-right fixed top-[var(--layout-header-height)] right-0 bottom-0 z-30 w-[var(--layout-drawer-width)] border-l border-line',
+      )}
     >
       {view === 'history' ? (
         <HistoryView titleId={titleId} onBack={() => setView('chat')} onClose={onClose} onNew={() => { setMsgs([]); setView('chat') }} />
@@ -149,13 +198,20 @@ export function CognnaAiPanel({
             </div>
             <HeaderAction icon={BubbleChatAddIcon} label="New chat" onClick={() => setMsgs([])} />
             <HeaderAction icon={WorkHistoryIcon} label="Conversation history" onClick={() => setView('history')} />
-            <HeaderAction icon={ArrowShrink02Icon} label="Collapse panel" onClick={onClose} />
+            {floating ? (
+              <>
+                {onDock && <HeaderAction icon={LayoutRightIcon} label="Dock to side panel" onClick={onDock} />}
+                <HeaderAction icon={ArrowDown01Icon} label="Minimise" onClick={() => setMinimized(true)} />
+              </>
+            ) : (
+              <HeaderAction icon={ArrowShrink02Icon} label="Collapse panel" onClick={onClose} />
+            )}
             <HeaderAction icon={Cancel01Icon} label="Close Cognna AI" onClick={onClose} />
           </header>
 
           <div ref={list} className="flex flex-1 flex-col gap-4 overflow-y-auto px-5 py-4" aria-live="polite">
             {msgs.length === 0 ? (
-              <Welcome onPick={send} />
+              floating ? <FloatingWelcome onPick={send} /> : <Welcome onPick={send} />
             ) : (
               <>
                 <p className="text-center text-xs text-fg-muted">Today</p>
@@ -187,6 +243,45 @@ function HeaderAction({ icon, label, onClick }: { icon: IconSvgElement; label: s
     <button type="button" onClick={onClick} aria-label={label} title={label} className="grid size-8 place-items-center rounded-md text-fg-secondary transition-colors hover:bg-control-hover hover:text-fg">
       <Icon icon={icon} size={20} />
     </button>
+  )
+}
+
+/** Figma: Floating chat · Welcome (227:19790) — greeting + 3 suggestion cards with icon and hint. */
+const floatingSuggestions: { icon: IconSvgElement; title: string; hint: string; q: string }[] = [
+  { icon: Alert02Icon, title: 'Summarize critical alerts', hint: 'Last 24 h for tenant Gulf Retail', q: 'Summarize critical alerts that need my attention' },
+  { icon: Search01Icon, title: 'What is CVE-2024-3400?', hint: 'And which of our assets are affected', q: 'What is CVE-2024-3400 and which of our assets are affected?' },
+  { icon: Shield01Icon, title: 'Draft a containment plan', hint: 'For host FIN-WS-042', q: 'Draft a containment plan for FIN-WS-042 — what should I fix first?' },
+]
+
+function FloatingWelcome({ onPick }: { onPick: (q: string) => void }) {
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="animate-enter flex flex-col items-center gap-2 pt-2 text-center">
+        <span className="relative grid size-16 place-items-center rounded-full border border-[var(--ai-border)] bg-[var(--ai-bg)] text-[var(--ai-fg)]">
+          <span className="animate-breathe absolute inset-[-6px] rounded-full border border-[var(--ai-border)]" aria-hidden />
+          <Icon icon={AiChipIcon} size={32} />
+        </span>
+        <p className="text-lg font-bold">Hi {currentUser.fullName.split(' ')[0]}, how can I help?</p>
+        <p className="text-sm text-fg-muted">Ask about alerts, cases, assets and threats. Cognna AI can make mistakes, so check important details.</p>
+      </div>
+      <div className="flex flex-col gap-2">
+        {floatingSuggestions.map((s, i) => (
+          <button
+            key={s.title}
+            type="button"
+            onClick={() => onPick(s.q)}
+            className="group animate-enter stagger flex items-center gap-3 rounded-lg bg-[var(--surface-hover-wash)] px-4 py-3 text-left transition-colors hover:bg-selected"
+            style={{ ['--i' as string]: i + 2 }}
+          >
+            <Icon icon={s.icon} size={20} className="shrink-0 text-fg-secondary transition-transform duration-300 group-hover:scale-110" />
+            <span className="flex flex-col gap-0.5">
+              <span className="text-sm font-medium">{s.title}</span>
+              <span className="text-xs text-fg-muted">{s.hint}</span>
+            </span>
+          </button>
+        ))}
+      </div>
+    </div>
   )
 }
 
@@ -231,7 +326,7 @@ function AiMessage({ m, onRetry }: { m: Extract<Msg, { role: 'ai' }>; onRetry: (
             <span key={i} className="size-1.5 rounded-full bg-[var(--tone-blue-solid)]" style={{ animation: `dot-bounce 1s ${i * 0.15}s ease-in-out infinite` }} />
           ))}
         </span>
-        Thinking…
+        {/cve|pan-?os|asset/i.test(m.q) ? 'Searching asset inventory for PAN-OS 10.2…' : 'Thinking…'}
       </div>
     )
   const words = m.text.split(' ')
@@ -309,7 +404,7 @@ function Composer({ value, onChange, onSend, onStop, busy }: { value: string; on
             }
           }}
           rows={1}
-          placeholder="Ask Cognna AI…"
+          placeholder={busy ? 'Cognna AI is responding…' : 'Ask about alerts, cases, assets or CVEs…'}
           aria-label="Message Cognna AI"
           className="resize-none bg-transparent text-sm text-fg outline-none placeholder:text-fg-muted"
         />
@@ -319,7 +414,7 @@ function Composer({ value, onChange, onSend, onStop, busy }: { value: string; on
         <button type="button" aria-label="Attach file" className="grid size-6 place-items-center text-fg-muted hover:text-fg">
           <Icon icon={Attachment01Icon} size={16} />
         </button>
-        <p className="flex-1 text-2xs text-fg-secondary">COGNNA AI can make mistakes, kindly check important details.</p>
+        <p className="flex-1 text-2xs text-fg-secondary">{busy ? 'Esc to stop generating' : 'Enter to send · Shift+Enter for a new line'}</p>
         <button
           type="submit"
           aria-label={busy ? 'Stop generating' : 'Send'}

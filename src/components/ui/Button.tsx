@@ -4,7 +4,7 @@ import { Icon } from './Icon'
 import { cn } from '@/lib/cn'
 
 /** Figma: "Default Buttons - Dark Mode" (2531:8778). One primary per area. */
-type Variant = 'primary' | 'secondary' | 'ghost' | 'destructive'
+type Variant = 'primary' | 'secondary' | 'ghost' | 'destructive' | 'danger'
 type Size = 'sm' | 'md' | 'lg'
 
 const variants: Record<Variant, string> = {
@@ -12,6 +12,8 @@ const variants: Record<Variant, string> = {
   secondary: 'bg-control text-fg border border-line-overlay hover:bg-secondary-hover',
   ghost: 'text-fg-secondary hover:bg-control-hover',
   destructive: 'bg-destructive text-error hover:bg-error-bg',
+  /** Solid red: the confirm action of a destructive Modal ("Delete dashboard"). */
+  danger: 'bg-[var(--tone-red-solid)] text-fg hover:brightness-110',
 }
 const sizes: Record<Size, string> = {
   sm: 'h-[var(--control-height-sm)] px-3 text-sm gap-1.5',

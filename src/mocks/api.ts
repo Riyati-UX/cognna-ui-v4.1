@@ -23,6 +23,7 @@ import {
   type HomeKpiId,
   type KpiDetail,
 } from './data/home'
+import { dashboardApi } from './dashboards'
 import { kpis } from './data/kpis'
 import { organizations } from './data/organizations'
 import { users } from './data/users'
@@ -103,4 +104,7 @@ export const api = {
   getInsights: () => respond(insights, []),
   getChatHistory: () => respond(chatHistory, []),
   askAi,
+
+  /* Home › Dashboard + AI Custom Dashboards — see mocks/dashboards.ts for the URL flags. */
+  ...dashboardApi,
 }

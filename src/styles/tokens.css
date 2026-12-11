@@ -60,6 +60,7 @@
   --surface-tooltip: #1b243a; /* TODO verify */
   --ui-alpha-10: #0a11221a;
   --ui-alpha-50: #0a112280;
+  --ui-bubble-outline-hover: #131e384d; /* Section / Header Standard band */
   --ui-alpha-70: #0a1122b3; /* Overlay / Surface glass fill */
   --ui-alpha-95: #0a1122f2;
   --ui-selected-wash: #1152ba1a; /* filter chips, active main-nav item */
@@ -77,6 +78,7 @@
 
   /* Borders */
   --border-subtle: #1152ba29; /* TODO verify (from tabs-list-border) */
+  --tabs-list-border: #1152ba29;
   --border-default: #131e38;
   --border-strong: #2e3a55;
   --border-control: #62748e;
@@ -158,6 +160,8 @@
   --chart-6: #ff7c1a; /* TODO verify */
   --chart-7: #f66868; /* TODO verify */
   --chart-8: #90a1b9; /* "Other" / Custom — TODO verify */
+  --chart-axis: #90a1b9;
+  --chart-grid: #131e38;
   --ui-control-wash: #ffffff0a; /* chart tracks */
 
   /* AI */

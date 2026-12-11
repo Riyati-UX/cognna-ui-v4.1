@@ -230,3 +230,20 @@
     transform: translateY(-3px);
   }
 }
+
+@keyframes bell-swing {
+  0% { transform: rotate(0); }
+  20% { transform: rotate(14deg); }
+  40% { transform: rotate(-10deg); }
+  60% { transform: rotate(6deg); }
+  80% { transform: rotate(-3deg); }
+  100% { transform: rotate(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  [class*='bell-swing'] { animation: none !important; }
+}
+
+@keyframes ai-progress {
+  from { width: 4%; }
+  to { width: 92%; }
+}

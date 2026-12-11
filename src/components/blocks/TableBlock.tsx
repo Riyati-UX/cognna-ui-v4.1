@@ -27,6 +27,7 @@ interface Props<T> {
   pageSize?: number
   toolbar?: ReactNode
   onRowClick?: (row: T) => void
+  searchPlaceholder?: string
 }
 
 export function TableBlock<T>({
@@ -38,6 +39,7 @@ export function TableBlock<T>({
   pageSize = 10,
   toolbar,
   onRowClick,
+  searchPlaceholder = 'Search',
 }: Props<T>) {
   const [query, setQuery] = useState('')
   const [page, setPage] = useState(0)
@@ -64,8 +66,8 @@ export function TableBlock<T>({
               setQuery(e.target.value)
               setPage(0)
             }}
-            placeholder="Search"
-            aria-label="Search table"
+            placeholder={searchPlaceholder}
+            aria-label={searchPlaceholder}
             className="w-full bg-transparent text-sm text-fg outline-none placeholder:text-fg-muted"
             disabled={status !== 'success'}
           />

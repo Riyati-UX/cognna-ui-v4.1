@@ -41,6 +41,33 @@ Every screen gets its data from `src/mocks/api.ts`. Add a query string to force 
 | `?role=super\|mssp\|client` | Switch the signed-in role (settings nav, profile) |
 | `/patterns` | Product Patterns gallery: every implemented pattern and variant |
 
+## Dashboard, AI Custom Dashboards and Notifications
+
+| URL | Shows |
+| --- | --- |
+| `/dashboard` | Home › Dashboard (your default custom dashboard, else the Cognna Default Dashboard) |
+| `/dashboard/cognna` · `/dashboard/<id>` | Default Dashboard · a custom dashboard (`executive-summary` is shared read-only) |
+| `/dashboards` | AI Custom Dashboards: your dashboards, shared with you, archived |
+| `/dashboards/new` · `/dashboards/<id>/edit` | Builder (AI prompt, widget library, drag & drop canvas, settings panels) |
+| `/dashboards/new?widget=<widgetId>` | Builder with one widget pre-added (from a card's "Add to a custom dashboard") |
+| `/notifications` | Notifications page; the bell in the main navigation opens the dropdown |
+
+Flags (combine with `?state=` and `?delay=`):
+
+| Flag | Effect |
+| --- | --- |
+| `?fail=<widgetId>` | That widget card errors once (Retry recovers) |
+| `?tenant=new` | New tenant: every widget empty + onboarding banner |
+| `?dashboards=full` / `none` | 10 of 10 custom dashboards (limit) / none yet |
+| `?save=error` | Every create / save / rename / duplicate / archive / delete fails |
+| `?ai=error` | Cognna AI can't build a dashboard or change a widget |
+| `?threats=error` / `empty` | Threats list side panel error / empty |
+| `?notifications=loading\|empty\|error\|many` | Notification states |
+| `?live=1` | A new critical alert arrives after 8 s (toast + bell) |
+| `?action=error` | Approve / Decline / Ignore in a notification fails |
+
+Custom dashboards are kept in sessionStorage per tab, so edits survive a reload.
+
 ## Getting started flows (sign in, forgot password, activation)
 
 Open `/getting-started` for a list of every screen and state with direct links.

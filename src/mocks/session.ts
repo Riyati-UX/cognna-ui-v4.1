@@ -15,4 +15,4 @@ export function currentRole(): Role {
   return r === 'mssp' || r === 'client' ? r : 'super'
 }
 
-export const currentUser = { name: 'Ahmed S.', initials: 'AS', unreadNotifications: true }
+export const currentUser = { name: 'Ahmed S.', fullName: 'Ahmed Sami', initials: 'AS', unreadNotifications: true }

@@ -261,6 +261,11 @@ export const aiAnswers: { match: RegExp; answer: string }[] = [
       '3 firewalls run a vulnerable PAN-OS version for CVE-2024-3400 (GlobalProtect command injection, CVSS 10.0): FW-EDGE-02, FW-EDGE-03 and FW-DR-01. FW-EDGE-02 shows exploitation attempts from 45.77.89.120 on 12 Nov. Recommended: upgrade to PAN-OS 11.1.2-h3 and block 45.77.89.120.',
   },
   {
+    match: /insights on case-2041|case-2041/i,
+    answer:
+      'CASE-2041 (Ransomware precursor investigation, 7 linked alerts, Critical, In progress) has 3 new insights: 1) FW-EDGE-02 was probed again from 45.77.89.120 at 09:12. 2) FIN-WS-042 ran an encoded PowerShell download cradle 4 minutes later. 3) j.alharbi signed in from a new country. Recommended: isolate FIN-WS-042 and reset j.alharbi’s credentials.',
+  },
+  {
     match: /open a case/i,
     answer:
       'Case CASE-2041 “CVE-2024-3400 exploitation attempts on FW-EDGE-02” is open with Critical severity and assigned to SOC Tier 2.',
