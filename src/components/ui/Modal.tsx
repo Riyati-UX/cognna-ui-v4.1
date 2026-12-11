@@ -8,7 +8,9 @@ import { cn } from '@/lib/cn'
  * Figma: "Modal" (2861:477) with "Modal / Header" + "Modal / Footer".
  * Shown over the full page on surface/scrim (DS rule 13). Two layouts:
  *  - Form (500 wide): title + description, content slot, footer actions right-aligned.
- *  - Confirm (400 wide): centred icon tile in the feedback tone, title, body, full-width actions.
+ *  - Confirm (400 wide, 47:18080 / 59:39077): icon tile in the feedback tone left of the title,
+ *    left-aligned text, close top-right; actions share the width. With a content slot
+ *    (e.g. API rotate 141:21560) the actions hug and sit right-aligned.
  * Focus moves into the modal, Tab is trapped, Esc / Cancel / scrim click closes, focus returns.
  */
 const toneColor = { default: 'blue', warning: 'yellow', destructive: 'red' } as const
@@ -26,7 +28,7 @@ export function Modal({
 }: {
   title: string
   description?: ReactNode
-  /** Confirm layout: icon tile above the title. */
+  /** Confirm layout: icon tile left of the title. */
   icon?: IconSvgElement
   tone?: 'default' | 'warning' | 'destructive'
   width?: number
@@ -80,35 +82,37 @@ export function Modal({
         style={{ width: width ?? (confirm ? 400 : 500) }}
       >
         {confirm ? (
-          <div className="relative flex flex-col items-center gap-3 px-6 pt-6 pb-4 text-center">
-            <button
-              type="button"
-              aria-label="Close"
-              onClick={onClose}
-              disabled={busy}
-              className="absolute top-4 right-4 grid size-8 place-items-center rounded-md text-fg-secondary hover:bg-control-hover hover:text-fg disabled:opacity-50"
-            >
-              <Icon icon={Cancel01Icon} size={20} />
-            </button>
+          <header className="flex items-start gap-4 px-6 pt-6 pb-2">
             <span
-              className="grid size-12 place-items-center rounded-lg border"
+              className="grid size-10 shrink-0 place-items-center rounded-lg border"
               style={{
                 background: `var(--tone-${toneColor[tone]}-bg)`,
                 borderColor: `var(--tone-${toneColor[tone]}-border)`,
                 color: `var(--tone-${toneColor[tone]}-fg)`,
               }}
             >
-              <Icon icon={icon} size={24} />
+              <Icon icon={icon} size={20} />
             </span>
-            <h2 id={titleId} className="mt-2 text-xl font-medium">
-              {title}
-            </h2>
-            {description && (
-              <div id={descId} className="text-sm text-fg-muted">
-                {description}
-              </div>
-            )}
-          </div>
+            <div className="flex min-w-0 flex-1 flex-col gap-1 text-left">
+              <h2 id={titleId} className="text-lg font-medium">
+                {title}
+              </h2>
+              {description && (
+                <div id={descId} className="text-sm text-fg-muted">
+                  {description}
+                </div>
+              )}
+            </div>
+            <button
+              type="button"
+              aria-label="Close"
+              onClick={onClose}
+              disabled={busy}
+              className="-mt-1 -mr-2 grid size-8 shrink-0 place-items-center rounded-md text-fg-secondary hover:bg-control-hover hover:text-fg disabled:opacity-50"
+            >
+              <Icon icon={Cancel01Icon} size={20} />
+            </button>
+          </header>
         ) : (
           <header className="flex items-start gap-3 border-b border-line px-6 py-5">
             <div className="flex flex-1 flex-col gap-1">
@@ -132,11 +136,15 @@ export function Modal({
             </button>
           </header>
         )}
-        {children && <div className={cn('overflow-y-auto px-6', confirm ? 'pb-2' : 'py-6')}>{children}</div>}
+        {children && <div className={cn('overflow-y-auto px-6', confirm ? 'pt-4 pb-2' : 'py-6')}>{children}</div>}
         <footer
           className={cn(
-            'flex gap-3 px-6 pt-4 pb-6',
-            confirm ? '[&>*]:flex-1' : 'justify-end border-t border-line pt-5',
+            'flex gap-3 px-6 pb-6',
+            confirm
+              ? children
+                ? 'justify-end pt-6'
+                : 'pt-6 [&>*]:flex-1'
+              : 'justify-end border-t border-line pt-5',
           )}
         >
           {footer}

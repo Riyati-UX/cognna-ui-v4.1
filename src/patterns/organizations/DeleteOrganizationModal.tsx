@@ -43,10 +43,10 @@ export function DeleteOrganizationModal({
       busy={busy}
       footer={
         <>
-          <Button variant="secondary" className="!flex-none px-5" onClick={onClose} disabled={busy}>
+          <Button variant="secondary" size="lg" className="!flex-none px-5" onClick={onClose} disabled={busy}>
             Cancel
           </Button>
-          <Button variant="danger" className="whitespace-nowrap" onClick={submit} loading={busy}>
+          <Button variant="danger" size="lg" className="whitespace-nowrap" onClick={submit} loading={busy}>
             {busy ? 'Deleting…' : 'Delete organization'}
           </Button>
         </>
