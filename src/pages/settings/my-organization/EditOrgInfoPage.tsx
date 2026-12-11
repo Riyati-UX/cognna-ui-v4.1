@@ -49,10 +49,10 @@ export function EditOrgInfoPage() {
   if (!f)
     return (
       <div className="flex flex-col gap-6 rounded-2xl border border-line bg-card p-6" aria-busy="true">
-        <div className="skeleton h-5 w-72 rounded-sm" />
+        <div className="skeleton h-5 w-72 !rounded-sm" />
         <div className="grid grid-cols-2 gap-6">
           {[0, 1, 2].map((i) => (
-            <div key={i} className="skeleton h-[72px] rounded-md" />
+            <div key={i} className="skeleton h-[72px] !rounded-md" />
           ))}
         </div>
       </div>

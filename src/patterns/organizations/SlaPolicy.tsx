@@ -60,7 +60,7 @@ export function SlaPolicy({ orgId, mode }: { orgId: string; mode: 'edit' | 'read
         <TableEmptyState type="no-access" title="You don’t have access to the SLA policy" body="Ask your administrator for the SLA permission to view or change MTTR targets." />
       </section>
     )
-  return <SlaPolicyInner orgId={orgId} edit={mode === 'edit'} />
+  return <SlaPolicyInner key={orgId} orgId={orgId} edit={mode === 'edit'} />
 }
 
 function SlaPolicyInner({ orgId, edit }: { orgId: string; edit: boolean }) {
@@ -397,10 +397,10 @@ function SaveSlaModal({
 function SlaSkeleton() {
   return (
     <div className="flex flex-col gap-3 rounded-2xl border border-line bg-card p-5" aria-busy="true" aria-label="Loading SLA policy">
-      <div className="skeleton h-5 w-72 rounded-sm" />
-      <div className="skeleton h-3 w-48 rounded-sm" />
+      <div className="skeleton h-5 w-72 !rounded-sm" />
+      <div className="skeleton h-3 w-48 !rounded-sm" />
       {[0, 1, 2, 3, 4].map((i) => (
-        <div key={i} className="skeleton h-12 rounded-md" style={{ animationDelay: `${i * 80}ms` }} />
+        <div key={i} className="skeleton h-12 !rounded-md" style={{ animationDelay: `${i * 80}ms` }} />
       ))}
     </div>
   )

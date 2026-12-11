@@ -76,3 +76,6 @@ export const sensorsApi = {
       return list(type)
     }, 'sensorAction'),
 }
+
+/** Seeds for the /patterns gallery only (screens read through the methods above). */
+export { sensorTypes as sensorTypesSeed, sensorVersions as sensorVersionsSeed } from './sensorsData'

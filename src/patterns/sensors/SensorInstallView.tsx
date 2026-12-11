@@ -165,10 +165,10 @@ export function SensorInstallSkeleton() {
     <div className="flex flex-col gap-6" aria-busy="true" aria-label="Loading sensor">
       {[0, 1].map((k) => (
         <div key={k} className="flex flex-col gap-4 rounded-2xl border border-line bg-card p-6">
-          <div className="skeleton h-4 w-40 rounded-sm" />
-          <div className="skeleton h-3 w-2/3 rounded-sm" />
+          <div className="skeleton h-4 w-40 !rounded-sm" />
+          <div className="skeleton h-3 w-2/3 !rounded-sm" />
           {[0, 1, 2].map((r) => (
-            <div key={r} className="skeleton h-14 w-full rounded-lg" style={{ animationDelay: `${r * 80}ms` }} />
+            <div key={r} className="skeleton h-14 w-full !rounded-lg" style={{ animationDelay: `${r * 80}ms` }} />
           ))}
         </div>
       ))}

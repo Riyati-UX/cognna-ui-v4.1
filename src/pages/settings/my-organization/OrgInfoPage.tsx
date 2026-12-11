@@ -42,12 +42,12 @@ export function OrgInfoPage() {
       <div className="flex flex-col gap-6" aria-busy="true" aria-label="Loading organization">
         {[3, 1].map((rows, k) => (
           <div key={k} className="flex flex-col gap-6 rounded-2xl border border-line bg-card p-6">
-            <div className="skeleton h-5 w-60 rounded-sm" />
+            <div className="skeleton h-5 w-60 !rounded-sm" />
             <div className="grid grid-cols-3 gap-6">
               {Array.from({ length: rows * 3 }, (_, i) => (
                 <div key={i} className="flex flex-col gap-2">
-                  <div className="skeleton h-3 w-24 rounded-sm" />
-                  <div className="skeleton h-4 w-40 rounded-sm" />
+                  <div className="skeleton h-3 w-24 !rounded-sm" />
+                  <div className="skeleton h-4 w-40 !rounded-sm" />
                 </div>
               ))}
             </div>

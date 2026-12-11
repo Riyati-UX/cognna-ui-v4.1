@@ -136,9 +136,9 @@ export function SensorVersions({
               {status === 'loading' &&
                 Array.from({ length: 6 }, (_, i) => (
                   <li key={i} className="flex h-[65px] items-center gap-4 border-b border-[var(--table-border)] px-6">
-                    <div className="skeleton h-3 w-48 rounded-sm" style={{ animationDelay: `${i * 80}ms` }} />
-                    <div className="ml-auto skeleton size-10 rounded-md" />
-                    <div className="skeleton size-10 rounded-md" />
+                    <div className="skeleton h-3 w-48 !rounded-sm" style={{ animationDelay: `${i * 80}ms` }} />
+                    <div className="ml-auto skeleton size-10 !rounded-md" />
+                    <div className="skeleton size-10 !rounded-md" />
                   </li>
                 ))}
               {status === 'success' && rows.length === 0 && (

@@ -41,6 +41,10 @@ const iconBtn = 'grid size-8 place-items-center rounded-md border transition-col
  * States: loading skeleton, error + retry, empty (set up), change history with pagination.
  */
 export function EscalationMatrix({ orgId, mode }: { orgId: string; mode: 'edit' | 'readonly' }) {
+  return <MatrixInner key={orgId} orgId={orgId} mode={mode} />
+}
+
+function MatrixInner({ orgId, mode }: { orgId: string; mode: 'edit' | 'readonly' }) {
   const load = useCallback(() => api.myOrg.getEscalation(orgId), [orgId])
   const q = useMockQuery(load)
   const [local, setLocal] = useState<EscalationMatrixData | null>(null)
@@ -446,13 +450,13 @@ function ChangeHistory({ entries }: { entries: HistoryEntry[] }) {
 function MatrixSkeleton() {
   return (
     <div className="flex flex-col gap-6" aria-busy="true" aria-label="Loading escalation matrix">
-      <div className="skeleton h-[104px] rounded-2xl" />
+      <div className="skeleton h-[104px] !rounded-2xl" />
       {[0, 1, 2].map((i) => (
         <div key={i} className="flex flex-col gap-3 rounded-2xl border border-line bg-card p-5">
-          <div className="skeleton h-4 w-56 rounded-sm" />
-          <div className="skeleton h-3 w-80 rounded-sm" />
+          <div className="skeleton h-4 w-56 !rounded-sm" />
+          <div className="skeleton h-3 w-80 !rounded-sm" />
           {[0, 1, 2].map((r) => (
-            <div key={r} className="skeleton h-10 rounded-md" style={{ animationDelay: `${r * 80}ms` }} />
+            <div key={r} className="skeleton h-10 !rounded-md" style={{ animationDelay: `${r * 80}ms` }} />
           ))}
         </div>
       ))}

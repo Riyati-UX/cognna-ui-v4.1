@@ -126,7 +126,7 @@ export function SensorsPage() {
           {types.status === 'loading' ? (
             <div className="flex gap-2" aria-busy="true">
               {[150, 190, 120, 140, 150, 130].map((w, i) => (
-                <div key={i} className="skeleton h-[52px] rounded-xl" style={{ width: w }} />
+                <div key={i} className="skeleton h-[52px] !rounded-xl" style={{ width: w }} />
               ))}
             </div>
           ) : (
@@ -226,5 +226,5 @@ export function SensorsPage() {
 }
 
 function SensorVersionsLoading() {
-  return <div className="skeleton h-[560px] rounded-[20px]" aria-hidden />
+  return <div className="skeleton h-[560px] !rounded-[20px]" aria-hidden />
 }

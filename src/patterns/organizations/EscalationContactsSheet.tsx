@@ -171,7 +171,7 @@ export function EscalationContactsSheet({
                 </p>
               )}
               {users.status === 'loading' &&
-                Array.from({ length: 5 }, (_, i) => <div key={i} className="skeleton h-14 rounded-md" style={{ animationDelay: `${i * 80}ms` }} />)}
+                Array.from({ length: 5 }, (_, i) => <div key={i} className="skeleton h-14 !rounded-md" style={{ animationDelay: `${i * 80}ms` }} />)}
               {users.status === 'error' && <TableEmptyState type="error" onAction={users.refetch} title="We couldn’t load users" />}
               {users.status === 'success' && users.data.length === 0 && (
                 <TableEmptyState type="no-records" icon={UserSearch01Icon} title="No platform users yet" body="Invite users first, or add this person manually." />
