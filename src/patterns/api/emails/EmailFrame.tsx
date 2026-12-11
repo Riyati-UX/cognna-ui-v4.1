@@ -33,7 +33,20 @@ function Logo({ color, height = 24 }: { color: string; height?: number }) {
   return <span role="img" aria-label="Cognna" className="block" style={style} />
 }
 
-export function EmailFrame({ subject, to, children, footerNote }: { subject: string; to: string; children: ReactNode; footerNote?: string }) {
+export function EmailFrame({
+  subject,
+  to,
+  children,
+  footerNote,
+  support = true,
+}: {
+  subject: string
+  to: string
+  children: ReactNode
+  footerNote?: string
+  /** Show the "reach out to our support team" paragraph (off for the Upgrade Request email). */
+  support?: boolean
+}) {
   return (
     <figure className="flex w-[640px] shrink-0 flex-col gap-3">
       <figcaption className="flex flex-col gap-0.5 text-xs text-fg-muted">
@@ -55,10 +68,12 @@ export function EmailFrame({ subject, to, children, footerNote }: { subject: str
           </span>
         </header>
         <div className="flex flex-col gap-6 px-8 py-8">{children}</div>
-        <p className="px-8 pb-8 text-xs leading-5" style={{ color: mail.body }}>
-          Should you have any questions, concerns, or require assistance, please do not hesitate to reach out to our dedicated support team at
-          support@cognna.com.
-        </p>
+        {support && (
+          <p className="px-8 pb-8 text-xs leading-5" style={{ color: mail.body }}>
+            Should you have any questions, concerns, or require assistance, please do not hesitate to reach out to our dedicated support team at
+            support@cognna.com.
+          </p>
+        )}
         <footer className="flex flex-col items-center gap-4 px-8 py-8 text-center text-xs leading-5" style={{ background: mail.wash, color: mail.body }}>
           <Logo color={mail.brand} height={22} />
           {footerNote && <p>{footerNote}</p>}

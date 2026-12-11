@@ -1,5 +1,10 @@
 import type { ReactNode } from 'react'
-import { Alert02Icon, CheckmarkCircle02Icon, InformationCircleIcon, MoreHorizontalIcon } from '@hugeicons/core-free-icons'
+import {
+  Alert02Icon,
+  CheckmarkCircle02Icon,
+  InformationCircleIcon,
+  MoreHorizontalIcon,
+} from '@hugeicons/core-free-icons'
 import { Button } from '@/components/ui/Button'
 import { Icon, type IconSvgElement } from '@/components/ui/Icon'
 import { EmailButton, EmailFacts, EmailFrame, mail } from '@/patterns/api/emails/EmailFrame'
@@ -12,12 +17,24 @@ import { EmailButton, EmailFacts, EmailFrame, mail } from '@/patterns/api/emails
 type Kind = 'initial' | 'healthy' | 'warning' | 'degraded' | 'disconnected' | 'recovered'
 
 /** Light callout: tone solid mixed into white (no light tone tokens exist yet — see report). */
-export function EmailCallout({ tone, icon, children }: { tone: 'yellow' | 'red' | 'green' | 'blue'; icon: IconSvgElement; children: ReactNode }) {
+export function EmailCallout({
+  tone,
+  icon,
+  children,
+}: {
+  tone: 'yellow' | 'red' | 'green' | 'blue'
+  icon: IconSvgElement
+  children: ReactNode
+}) {
   const solid = `var(--tone-${tone}-solid)`
   return (
     <div
       className="flex gap-3 rounded-md border-l-4 px-5 py-4 text-sm leading-6"
-      style={{ borderColor: solid, background: `color-mix(in srgb, ${solid} 10%, var(--cognna-base-white))`, color: mail.body }}
+      style={{
+        borderColor: solid,
+        background: `color-mix(in srgb, ${solid} 10%, var(--cognna-base-white))`,
+        color: mail.body,
+      }}
     >
       <span className="mt-0.5 shrink-0" style={{ color: solid }}>
         <Icon icon={icon} size={20} />
@@ -27,7 +44,19 @@ export function EmailCallout({ tone, icon, children }: { tone: 'yellow' | 'red' 
   )
 }
 
-const emails: Record<Kind, { subject: string; status: string; failedAt: string; last: string; tone: 'yellow' | 'red' | 'green' | 'blue'; icon: IconSvgElement; text: string; cta?: string }> = {
+const emails: Record<
+  Kind,
+  {
+    subject: string
+    status: string
+    failedAt: string
+    last: string
+    tone: 'yellow' | 'red' | 'green' | 'blue'
+    icon: IconSvgElement
+    text: string
+    cta?: string
+  }
+> = {
   initial: {
     subject: 'Integration AWS WAF Logs is initializing',
     status: 'Initializing',
@@ -90,9 +119,14 @@ const emails: Record<Kind, { subject: string; status: string; failedAt: string; 
 export function IntegrationEmail({ kind }: { kind: Kind }) {
   const e = emails[kind]
   return (
-    <EmailFrame subject={e.subject} to="Administrators of Northwind Security" footerNote="You received this email because you manage integrations for Northwind Security.">
+    <EmailFrame
+      subject={e.subject}
+      to="Administrators of Northwind Security"
+      footerNote="You received this email because you manage integrations for Northwind Security."
+    >
       <p className="text-lg leading-7" style={{ color: mail.ink }}>
-        Attention Ahmed Sami, we hope this message finds you well. We’re reaching out to inform you of an update regarding one of your integrations.
+        Attention Ahmed Sami, we hope this message finds you well. We’re reaching out to inform you
+        of an update regarding one of your integrations.
       </p>
       <EmailFacts
         rows={[
@@ -106,26 +140,53 @@ export function IntegrationEmail({ kind }: { kind: Kind }) {
         {e.text}
       </EmailCallout>
       {e.cta && <EmailButton>{e.cta}</EmailButton>}
-      <p className="text-xs leading-5">If you wish to opt out of receiving email alerts for similar incidents in the future, you can do so by configuring your Notifications Preferences.</p>
+      <p className="text-xs leading-5">
+        If you wish to opt out of receiving email alerts for similar incidents in the future, you
+        can do so by configuring your Notifications Preferences.
+      </p>
     </EmailFrame>
   )
 }
 
 const inApp = [
-  { title: 'Integration is Initializing', body: 'Your integration AWS WAF Logs is initializing — initial validation in progress' },
+  {
+    title: 'Integration is Initializing',
+    body: 'Your integration AWS WAF Logs is initializing — initial validation in progress',
+  },
   { title: 'Integration is Ready', body: 'Your integration AWS WAF Logs is Ready now.' },
-  { title: 'Integration needs attention', body: 'Your integration AWS WAF Logs needs attention - Initial Log Validation Failed', cta: true },
-  { title: 'Integration is Healthy', body: 'Your integration AWS WAF Logs is now healthy – logs are flowing normally.' },
-  { title: 'Integration is Degraded', body: 'Your integration AWS WAF Logs degraded – logs not flowing as expected.', cta: true },
-  { title: 'Integration is Unhealthy', body: 'Your integration AWS WAF Logs Unhealthy – no logs received. Please check configuration.', cta: true },
+  {
+    title: 'Integration needs attention',
+    body: 'Your integration AWS WAF Logs needs attention - Initial Log Validation Failed',
+    cta: true,
+  },
+  {
+    title: 'Integration is Healthy',
+    body: 'Your integration AWS WAF Logs is now healthy – logs are flowing normally.',
+  },
+  {
+    title: 'Integration is Degraded',
+    body: 'Your integration AWS WAF Logs degraded – logs not flowing as expected.',
+    cta: true,
+  },
+  {
+    title: 'Integration is Unhealthy',
+    body: 'Your integration AWS WAF Logs Unhealthy – no logs received. Please check configuration.',
+    cta: true,
+  },
 ]
 
 /** In-app notifications (137:13180) — dark, as they appear in the notifications panel. */
 export function IntegrationInAppNotifications() {
   return (
-    <ul className="w-[440px] shrink-0 self-start overflow-hidden rounded-xl border border-line-brand bg-raised" aria-label="Integration in-app notifications">
+    <ul
+      className="w-[440px] shrink-0 self-start overflow-hidden rounded-xl border border-line-brand bg-raised"
+      aria-label="Integration in-app notifications"
+    >
       {inApp.map((n) => (
-        <li key={n.title} className="flex flex-col gap-3 border-b border-line px-4 py-4 last:border-b-0">
+        <li
+          key={n.title}
+          className="flex flex-col gap-3 border-b border-line px-4 py-4 last:border-b-0"
+        >
           <div className="flex items-start gap-3">
             <div className="flex flex-1 flex-col gap-1">
               <p className="text-sm font-bold">{n.title}</p>
@@ -155,7 +216,10 @@ export function IntegrationEmails() {
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
         <h1 className="text-lg font-medium">Integration health notifications</h1>
-        <p className="text-sm text-fg-muted">Status emails (initial, healthy, warning, degraded, disconnected, recovered) and the matching in-app notifications.</p>
+        <p className="text-sm text-fg-muted">
+          Status emails (initial, healthy, warning, degraded, disconnected, recovered) and the
+          matching in-app notifications.
+        </p>
       </div>
       <div className="flex flex-wrap items-start gap-8">
         <IntegrationInAppNotifications />

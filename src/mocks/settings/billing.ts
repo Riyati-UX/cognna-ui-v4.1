@@ -77,7 +77,7 @@ export const billingApi = {
   currentStatus: subParam,
   overview: () => respond(overview(), { ...overview(), consumptions: [] }),
   addons: () => respond(addons, []),
-  billingInfo: () => respond(info, { ...info }),
+  billingInfo: () => respond(info, Object.fromEntries(Object.keys(info).map((k) => [k, ''])) as unknown as BillingInfo),
 
   requestAddon: (id: string) =>
     mutate(() => {

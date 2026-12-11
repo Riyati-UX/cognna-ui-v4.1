@@ -14,11 +14,13 @@
  *   ?state=loading|empty|error         every list (empty: 134:12714 Connected empty · 134:13179 Requested empty)
  *   ?delay=1500                        slower network
  *   ?connect=error  ?save=error  ?revoke=error  ?request=error  ?remove=error   make that write fail
+ * Roles: client → Connect opens the activation request modal (Self-Service ones continue to the panel, others
+ *   send a request); mssp / super → Connect opens the Connect panel directly (Figma flow labels 136:12984 / 136:12987).
  * Flows: Connect → activation modal (136:12805) → Self-Service: Connect panel (136:11509, validation 136:11865,
  *   submitting 136:12209) → toast "Integration connected" (134:8587). Managed: → toast "Activation request sent" (134:9458).
  *   Edit connection (136:12553) · Revoke (136:12910 → 134:10057) · Remove request (136:12980 → 134:11144).
  */
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { Route, Routes, useSearchParams } from 'react-router-dom'
 import {
   Alert02Icon,
@@ -36,6 +38,7 @@ import { useToast } from '@/components/ui/Toast'
 import { useMockQuery } from '@/hooks/useMockQuery'
 import { cn } from '@/lib/cn'
 import { api } from '@/mocks/api'
+import { currentRole } from '@/mocks/session'
 import type {
   Connection,
   ConnectedApp,
@@ -88,14 +91,24 @@ type Dialog =
 function IntegrationsList() {
   const [params, setParams] = useSearchParams()
   const toast = useToast()
+  /** Client requests integrations (activation modal); MSSP / Super User connect them directly. */
+  const role = currentRole()
   const tabParam = params.get('tab')
   const tab: TabId = tabParam === 'connected' || tabParam === 'requested' ? tabParam : 'catalog'
   const catParam = params.get('cat') as IntegrationCategory | null
-  const [cat, setCat] = useState<'All' | IntegrationCategory>(
+  const [cat, setCatRaw] = useState<'All' | IntegrationCategory>(
     catParam && categories.includes(catParam) ? catParam : 'All',
   )
-  const [query, setQuery] = useState(params.get('q') ?? '')
+  const [query, setQueryRaw] = useState(params.get('q') ?? '')
   const [page, setPage] = useState(1)
+  const setQuery = (v: string) => {
+    setQueryRaw(v)
+    setPage(1)
+  }
+  const setCat = (v: 'All' | IntegrationCategory) => {
+    setCatRaw(v)
+    setPage(1)
+  }
   const [pageSize, setPageSize] = useState(8)
   const [expanded, setExpanded] = useState<string | null>(params.get('expand'))
   const [highlight, setHighlight] = useState<string | null>(null)
@@ -124,8 +137,6 @@ function IntegrationsList() {
     )
     setPage(1)
   }
-
-  useEffect(() => setPage(1), [query, cat])
 
   const q = query.trim().toLowerCase()
   const match = useCallback(
@@ -338,7 +349,9 @@ function IntegrationsList() {
                   index={i}
                   variant="catalog"
                   integration={it}
-                  onConnect={() => setDialog({ kind: 'activate', integration: it })}
+                  onConnect={() =>
+                    setDialog({ kind: role === 'client' ? 'activate' : 'connect', integration: it })
+                  }
                 />
               )
             }
