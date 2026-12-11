@@ -18,6 +18,7 @@ import { cn } from '@/lib/cn'
 import { withFlags } from '@/lib/url'
 import { currentRole, currentUser, roleLabel } from '@/mocks/session'
 import { asset } from '@/lib/asset'
+import { isPageActive, moduleById, type PlatformModule } from '@/lib/modules'
 import { NotificationCenter } from '@/patterns/notifications/NotificationCenter'
 
 /**
@@ -25,23 +26,14 @@ import { NotificationCenter } from '@/patterns/notifications/NotificationCenter'
  * Logo · Modules (Main nav / Item, divider before each but the first) · Utilities · Profile.
  * Height layout/header-height 72, side padding space/8, 1px border-default bottom.
  */
-const modules: { to: string; label: string; icon?: IconSvgElement; menu?: boolean }[] = [
-  { to: '/', label: 'Home', icon: Home04Icon, menu: true },
-  { to: '/discover', label: 'Discover', menu: true },
-  { to: '/detect', label: 'Detect', menu: true },
-  { to: '/investigate', label: 'Investigate', menu: true },
-  { to: '/respond', label: 'Respond', menu: true },
+const navModules: { to: string; label: string; icon?: IconSvgElement; module?: PlatformModule['id'] }[] = [
+  { to: '/', label: 'Home', icon: Home04Icon, module: 'home' },
+  { to: '/discover', label: 'Discover', module: 'discover' },
+  { to: '/detect', label: 'Detect', module: 'detect' },
+  { to: '/investigate', label: 'Investigate', module: 'investigate' },
+  { to: '/respond', label: 'Respond', module: 'respond' },
   { to: '/ai-reports', label: 'AI Reports' },
 ]
-
-/** Home › sub-pages (Figma "Main nav / Item" Home → Drop list, 227:17580). */
-const homePages = [
-  { to: '/', label: 'Overview' },
-  { to: '/dashboard', label: 'Dashboard' },
-  { to: '/notifications', label: 'Notifications' },
-  { to: '/dashboards', label: 'AI Custom Dashboards' },
-]
-const homePaths = /^\/($|dashboard|notifications)/
 
 const itemCls = (active: boolean, open = false) =>
   cn(
@@ -50,37 +42,36 @@ const itemCls = (active: boolean, open = false) =>
     active && 'font-medium after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-primary',
   )
 
-function HomeMenu() {
+/** Figma: "Main nav / Item" with a Drop list of the module's sub-pages (227:17580). */
+function ModuleMenu({ id, icon }: { id: PlatformModule['id']; icon?: IconSvgElement }) {
   const { pathname } = useLocation()
   const navigate = useNavigate()
-  const active = homePaths.test(pathname)
+  const mod = moduleById(id)
+  const active = mod.match.test(pathname)
   return (
     <Popover
       className="h-full"
       trigger={({ open, toggle }) => (
         <button type="button" aria-haspopup="menu" aria-expanded={open} onClick={toggle} className={itemCls(active, open)} aria-current={active ? 'page' : undefined}>
-          <Icon icon={Home04Icon} size={20} />
-          <span>Home</span>
+          {icon && <Icon icon={icon} size={20} />}
+          <span>{mod.label}</span>
           <Icon icon={ArrowDown01Icon} size={16} className={cn('transition-transform duration-200', open && 'rotate-180')} />
         </button>
       )}
     >
       {({ close }) => (
-        <DropListPanel width={220} label="Home" className="animate-pop -mt-1 origin-top-left">
-          {homePages.map((p) => {
-            const on = p.to === '/' ? pathname === '/' : pathname === p.to || pathname.startsWith(p.to + '/')
-            return (
-              <DropListItem
-                key={p.to}
-                label={p.label}
-                active={on}
-                onSelect={() => {
-                  close()
-                  navigate(withFlags(p.to))
-                }}
-              />
-            )
-          })}
+        <DropListPanel width={240} label={mod.label} className="animate-pop -mt-1 origin-top-left">
+          {mod.pages.map((p) => (
+            <DropListItem
+              key={p.to}
+              label={p.label}
+              active={isPageActive(p.to, pathname, mod)}
+              onSelect={() => {
+                close()
+                navigate(withFlags(p.to))
+              }}
+            />
+          ))}
         </DropListPanel>
       )}
     </Popover>
@@ -194,17 +185,15 @@ export function MainNavigation() {
       </Link>
 
       <nav aria-label="Main" className="flex items-center">
-        {modules.map(({ to, label, icon, menu }, i) => (
+        {navModules.map(({ to, label, icon, module }, i) => (
           <div key={to} className="flex h-[72px] items-center">
             {i > 0 && <span aria-hidden className="h-4 w-px bg-line" />}
-            {to === '/' ? (
-              <HomeMenu />
+            {module ? (
+              <ModuleMenu id={module} icon={icon} />
             ) : (
               <NavLink to={withFlags(to)} className={({ isActive }) => itemCls(isActive)}>
                 {icon && <Icon icon={icon} size={20} />}
                 <span className="max-w-[200px] truncate">{label}</span>
-                {/* Trailing chevron = module opens a Drop list of sub-pages (built with each module's patterns). */}
-                {menu && <Icon icon={ArrowDown01Icon} size={16} />}
               </NavLink>
             )}
           </div>

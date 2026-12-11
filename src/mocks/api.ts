@@ -34,6 +34,21 @@ import { orgTabsApi } from './settings/orgTabs'
 import { sensorsApi } from './settings/sensors'
 import { usersApi } from './settings/users'
 import { vulnApi } from './settings/vulnerability'
+import { assetsApi } from './discover/assets'
+import { attackSurfaceApi } from './discover/attackSurface'
+import { dataStreamApi } from './discover/dataStream'
+import { unmanagedIpsApi } from './discover/unmanagedIps'
+import { vmApi } from './discover/vulnerability'
+import { detectOverviewApi } from './detect/overview'
+import { threatsApi } from './detect/threats'
+import { customDetectionsApi } from './detect/customDetections'
+import { vulnDetectionsApi } from './detect/vulnDetections'
+import { threatIntelApi } from './detect/threatIntel'
+import { logsApi } from './investigate/logs'
+import { huntResultsApi } from './investigate/huntResults'
+import { huntingApi } from './investigate/hunting'
+import { huntBuilderApi } from './investigate/huntBuilder'
+import { casesApi } from './respond/cases'
 import { kpis } from './data/kpis'
 import { organizations } from './data/organizations'
 import { users } from './data/users'
@@ -129,4 +144,21 @@ export const api = {
   apiAccess: apiAccessApi,
   billing: billingApi,
   marketplace: marketplaceApi,
+
+  /* Discover / Detect / Investigate / Respond — one namespace per area (mocks/<module>/<area>.ts). */
+  assets: assetsApi,
+  attackSurface: attackSurfaceApi,
+  dataStream: dataStreamApi,
+  unmanagedIps: unmanagedIpsApi,
+  vm: vmApi,
+  detectOverview: detectOverviewApi,
+  threats: threatsApi,
+  customDetections: customDetectionsApi,
+  vulnDetections: vulnDetectionsApi,
+  threatIntel: threatIntelApi,
+  logs: logsApi,
+  huntResults: huntResultsApi,
+  hunting: huntingApi,
+  huntBuilder: huntBuilderApi,
+  cases: casesApi,
 }
