@@ -12,6 +12,15 @@ import {
 } from '@/patterns/organizations/OrganizationsFilterMenu'
 import { addedByUsers, organizations, sectors, tags } from '@/mocks/data/organizations'
 import { patternStatus } from './patternStatus'
+import { ApiGallery } from '@/patterns/api/gallery'
+import { BillingGallery } from '@/patterns/billing/gallery'
+import { IntegrationsGallery } from '@/patterns/integrations/gallery'
+import { MarketplaceGallery } from '@/patterns/marketplace/gallery'
+import { EscalationSlaGallery } from '@/patterns/organizations/EscalationGallery'
+import { OrgTabsGallery } from '@/patterns/organizations/tabs/gallery'
+import { SensorsGallery } from '@/patterns/sensors/gallery'
+import { UsersGallery } from '@/patterns/users/gallery'
+import { VulnerabilityGallery } from '@/patterns/vulnerability/gallery'
 import { HealthRadar, HealthRadarEmpty, HealthRadarLoading } from '@/components/charts/HealthRadar'
 import { HomeKpiCard, HomeKpiCardError, HomeKpiCardSkeleton } from '@/patterns/home/HomeKpiCard'
 import { InsightCard, InsightCardSkeleton, InsightViewAllCard } from '@/patterns/home/InsightCard'
@@ -72,7 +81,7 @@ export function PatternsPage() {
   const [role, setRole] = useState<string[]>(['Responder'])
   const [addedBy, setAddedBy] = useState<string[]>(['Mohammed Rami'])
   const [status, setStatus] = useState<string[]>(['Active'])
-  const [org, setOrg] = useState<string[]>(['Aramco Saudi Company'])
+  const [org, setOrg] = useState<string[]>(['Sahra Energy Company'])
   const [orgFilters, setOrgFilters] = useState<OrgFilters>({
     sector: ['Bank', 'Education'],
     addedBy: [],
@@ -254,7 +263,7 @@ export function PatternsPage() {
           <Variant name="Column · Organization">
             <MultiSelectMenu
               width={260}
-              options={opts(['Aramco Saudi Company', 'Mamlaka-Corp', 'Futureminds academy'])}
+              options={opts(['Sahra Energy Company', 'Mamlaka-Corp', 'Futureminds academy'])}
               value={org}
               onChange={setOrg}
               search="Search by organization name"
@@ -390,6 +399,42 @@ export function PatternsPage() {
             <NotificationVariants />
           </Variant>
         </div>
+      </Section>
+
+      <Section title="Pattern / Users · Roles & Permissions" node="1:15482 · 26:17867">
+        <UsersGallery />
+      </Section>
+
+      <Section title="Pattern / Organizations / View tabs" node="67:70483 · 78:90026">
+        <OrgTabsGallery />
+      </Section>
+
+      <Section title="Pattern / Organizations / Escalation matrix · SLA policy" node="94:2345 · 79:107479">
+        <EscalationSlaGallery />
+      </Section>
+
+      <Section title="Pattern / Sensors" node="87:3016">
+        <SensorsGallery />
+      </Section>
+
+      <Section title="Pattern / Integrations" node="129:22674">
+        <IntegrationsGallery />
+      </Section>
+
+      <Section title="Pattern / Vulnerability Management" node="144:2541">
+        <VulnerabilityGallery />
+      </Section>
+
+      <Section title="Pattern / API Access" node="139:9318">
+        <ApiGallery />
+      </Section>
+
+      <Section title="Pattern / Billing" node="123:4746">
+        <BillingGallery />
+      </Section>
+
+      <Section title="Pattern / Marketplace" node="242:191204">
+        <MarketplaceGallery />
       </Section>
 
       <Section title="All patterns" node="41:2">

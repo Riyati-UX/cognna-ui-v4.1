@@ -68,6 +68,23 @@ Flags (combine with `?state=` and `?delay=`):
 
 Custom dashboards are kept in sessionStorage per tab, so edits survive a reload.
 
+## Settings and Marketplace
+
+Every settings page accepts `?role=super|mssp|client`, `?state=loading|empty|error` and `?delay=ms`. Saves fail on demand with the flag shown (e.g. `?save=error`); each page lists its full set of flags in a comment at the top of its entry file.
+
+| Area | URL | Useful flags |
+| --- | --- | --- |
+| Manage Organizations | `/settings/organizations`, `/new`, `/:id`, `/:id/edit` | `?tab=users\|escalation\|clients\|assets\|integrations\|consumption\|marketplace\|sla`, `?tabState=loading\|empty\|error`, `?status=…`, `?delete=error`, `?save=error`, `?offer=error`, `?sensor=error` |
+| Manage Sensors | `/settings/sensors` | `?sensor=windows-endpoint\|kubernetes\|log-forwarder\|windows-server\|linux-server`, `?modal=add\|guide`, `?sensorSave=error`, `?sensorAction=error` |
+| My Organization | `/settings/my-organization`, `/escalation`, `/sla`, `/edit` | `?sla=readonly\|edit\|no-access`, `?orgSave=error`, `?contactSave=error`, `?slaSave=error` |
+| Manage Users | `/settings/users` | `?f_status=Active`, `?f_role=Responder`, `?limit=reached`, `?save=error` |
+| Roles & Permissions | `/settings/roles`, `/new`, `/:id`, `/:id/edit` | `?f_type=Custom`, `?clone=client-admin` |
+| Integrations | `/settings/integrations`, `/emails` | `?tab=catalog\|connected\|requested`, `?q=Sentinel`, `?connect=error`, `?revoke=error` |
+| Vulnerability Management | `/settings/vulnerability-management/…` (`linked-assets`, `agent-groups`, `network-scanner`, `web-app-scanner`, `emails`) | `?os=windows\|rpm\|deb\|mac`, `?usage=75\|100`, `?cert=expiring\|expired\|none` |
+| API | `/settings/api`, `/usage`, `/activity`, `/emails` | `?plan=starter\|business\|enterprise`, `?keys=over`, `?downgraded=1`, `?usage=unavailable`, `?access=denied`, `?modal=create\|rotate\|revoke…` |
+| Plan and Billing | `/settings/billing`, `/add-ons`, `/info`, `/compare`, `/emails` | `?sub=trial\|cancelled\|expired`, `?pending=1`, `?viewonly=1`, `?addons=almost\|limit…`, `?modal=trial-expired\|user-limit` |
+| Marketplace | `/marketplace` (header cart), `/settings/marketplace`, `/marketplace/offers/:id`, `/marketplace/offers/vulnerability-assessment/report`, `/marketplace/offers/gap-assessment/report`, `/marketplace/emails` | `?category=…`, `?q=SIEM`, `?request=error`, `?export=error` |
+
 ## Getting started flows (sign in, forgot password, activation)
 
 Open `/getting-started` for a list of every screen and state with direct links.
