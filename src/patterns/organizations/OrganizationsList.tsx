@@ -11,20 +11,23 @@ import { ListToolbar, type FilterChip } from '@/components/blocks/ListToolbar'
 import { Pagination } from '@/components/blocks/Pagination'
 import { StateMessage } from '@/components/blocks/StateMessage'
 import { Icon } from '@/components/ui/Icon'
+import { useToast } from '@/components/ui/Toast'
 import { useMockQuery } from '@/hooks/useMockQuery'
 import { api } from '@/mocks/api'
 import { addedByUsers, sectors, tags as allTags } from '@/mocks/data/organizations'
-import type { Organization } from '@/mocks/types'
+import type { OrgRecord } from '@/mocks/settings/organizations'
+import { DeleteOrganizationModal } from './DeleteOrganizationModal'
 import { OrganizationCard } from './OrganizationCard'
 import { OrganizationsFilterMenu, type OrgFilters } from './OrganizationsFilterMenu'
 
 const emptyOrgFilters: OrgFilters = { sector: [], addedBy: [], tags: [] }
 
 /**
- * Figma: "Pattern / Organizations / List" (46:4707).
- * States: Default · Loading · Empty · No results · Error · Search results · Filtered.
+ * Figma: "Pattern / Organizations / List" (46:4707) as used by Settings › Manage Organizations (46:13430).
+ * States: Default · Loading · Empty · No results · Error · Search results · Filtered · Delete (47:18080 → 47:19835).
  * Toolbar → (Filter bar) → 2-column card grid (24px gap) → Pagination.
- * Force states with ?state=loading|empty|error.
+ * variant 'mssp' (53:25051): the MSSP's own orgs, card shows Sector / MSSP / Added by / Agents, no Tags filter.
+ * Force states with ?state=loading|empty|error; ?delete=error, ?tags=error make the writes fail.
  */
 const filterLabels: Record<keyof OrgFilters, string> = {
   sector: 'Sector',
@@ -32,21 +35,35 @@ const filterLabels: Record<keyof OrgFilters, string> = {
   tags: 'Tags',
 }
 
-export function OrganizationsList() {
-  const q = useMockQuery(api.getOrganizations)
+export function OrganizationsList({
+  variant = 'super',
+  onNew,
+  onView,
+  onEdit,
+}: {
+  variant?: 'super' | 'mssp'
+  onNew?: () => void
+  onView?: (org: OrgRecord) => void
+  onEdit?: (org: OrgRecord) => void
+}) {
+  const q = useMockQuery(api.orgAdmin.list)
+  const toast = useToast()
   const [search, setSearch] = useState('')
   const [filters, setFilters] = useState<OrgFilters>(emptyOrgFilters)
   const [extraTags, setExtraTags] = useState<string[]>([])
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(8)
+  /** Local copy after writes (delete / tags) so the grid updates without a reload. */
+  const [local, setLocal] = useState<OrgRecord[] | null>(null)
+  const [deleting, setDeleting] = useState<OrgRecord | null>(null)
 
-  const all: Organization[] = useMemo(() => q.data ?? [], [q.data])
+  const all: OrgRecord[] = useMemo(() => local ?? q.data ?? [], [local, q.data])
   const filtered = useMemo(() => {
     const s = search.trim().toLowerCase()
     return all.filter(
       (o) =>
         (!s || o.name.toLowerCase().includes(s)) &&
-        (filters.sector.length === 0 || filters.sector.includes(o.sector)) &&
+        (filters.sector.length === 0 || o.sectors.some((x) => filters.sector.includes(x))) &&
         (filters.addedBy.length === 0 || filters.addedBy.includes(o.addedBy.email)) &&
         (filters.tags.length === 0 || o.tags.some((t) => filters.tags.includes(t))),
     )
@@ -76,8 +93,19 @@ export function OrganizationsList() {
     setPage(1)
   }
 
+  const setTags = (org: OrgRecord, tags: string[]) => {
+    const before = all
+    setLocal(all.map((o) => (o.id === org.id ? { ...o, tags } : o)))
+    api.orgAdmin.setTags(org.id, tags).catch(() => {
+      setLocal(before)
+      toast({ tone: 'error', title: 'Couldn’t update tags', body: `Tags on ${org.name} weren’t changed. Try again.` })
+    })
+  }
+
   const hasQuery = search.trim() !== '' || chips.length > 0
-  const count = q.status === 'success' ? filtered.length : undefined
+  const count = q.status === 'success' ? all.length : undefined
+  const addedByOptions = addedByUsers.map((u) => ({ value: u.email, label: u.name, description: u.email }))
+  const tagOptions = [...allTags, ...extraTags]
 
   return (
     <section aria-label="Organizations" className="flex flex-col gap-6">
@@ -94,18 +122,16 @@ export function OrganizationsList() {
             value={filters}
             onChange={updateFilters}
             onCreateTag={(t) => setExtraTags((x) => [...x, t])}
+            keys={variant === 'mssp' ? ['sector', 'addedBy'] : undefined}
             options={{
               sector: sectors.map((s) => ({ value: s, label: s })),
-              addedBy: addedByUsers.map((u) => ({
-                value: u.email,
-                label: u.name,
-                description: u.email,
-              })),
-              tags: [...allTags, ...extraTags].map((t) => ({ value: t, label: t })),
+              addedBy: addedByOptions,
+              tags: tagOptions.map((t) => ({ value: t, label: t })),
             }}
           />
         )}
         cta="New Organization"
+        onCta={onNew}
         chips={chips}
         onRemoveChip={removeChip}
         onResetChips={() => updateFilters(emptyOrgFilters)}
@@ -120,8 +146,8 @@ export function OrganizationsList() {
           >
             {Array.from({ length: 9 }, (_, i) => (
               <div key={i} className="flex flex-col gap-2">
-                <span className="h-2 w-10 animate-pulse rounded-sm bg-control-hover" />
-                <span className="h-2 w-24 animate-pulse rounded-sm bg-control-hover" />
+                <span className="skeleton h-2 w-10 rounded-sm" />
+                <span className="skeleton h-2 w-24 rounded-sm" />
               </div>
             ))}
           </div>
@@ -158,6 +184,7 @@ export function OrganizationsList() {
             action={
               <button
                 type="button"
+                onClick={onNew}
                 className="flex h-8 items-center gap-2 rounded-md bg-primary px-3 text-xs font-medium hover:bg-primary-hover"
               >
                 <Icon icon={PlusSignIcon} size={16} /> New Organization
@@ -200,8 +227,20 @@ export function OrganizationsList() {
       {q.status === 'success' && filtered.length > 0 && (
         <>
           <div className="grid grid-cols-2 gap-6" aria-live={hasQuery ? 'polite' : undefined}>
-            {visible.map((o) => (
-              <OrganizationCard key={o.id} org={o} />
+            {visible.map((o, i) => (
+              <div key={o.id} className="animate-enter stagger relative flex has-[[aria-expanded=true]]:z-20" style={{ ['--i' as string]: i }}>
+                <div className="flex-1 [&>article]:h-full">
+                  <OrganizationCard
+                    org={o}
+                    variant={variant}
+                    onView={() => onView?.(o)}
+                    onAction={(id) => (id === 'delete' ? setDeleting(o) : onEdit?.(o))}
+                    tagOptions={tagOptions}
+                    onTagsChange={(t) => setTags(o, t)}
+                    onCreateTag={(t) => setExtraTags((x) => (x.includes(t) ? x : [...x, t]))}
+                  />
+                </div>
+              </div>
             ))}
           </div>
           <Pagination
@@ -215,6 +254,17 @@ export function OrganizationsList() {
             }}
           />
         </>
+      )}
+
+      {deleting && (
+        <DeleteOrganizationModal
+          org={deleting}
+          onClose={() => setDeleting(null)}
+          onDeleted={(id) => {
+            setLocal(all.filter((o) => o.id !== id))
+            setDeleting(null)
+          }}
+        />
       )}
     </section>
   )

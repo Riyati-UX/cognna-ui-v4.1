@@ -27,11 +27,14 @@ export function OrganizationsFilterMenu({
   onChange,
   options,
   onCreateTag,
+  keys = ['sector', 'addedBy', 'tags'],
 }: {
   value: OrgFilters
   onChange: (v: OrgFilters) => void
   options: Record<Key, Option[]>
   onCreateTag?: (label: string) => void
+  /** Filters to offer (MSSP list has no Tags). */
+  keys?: Key[]
 }) {
   const [open, setOpen] = useState<Key | null>(null)
   const set = (k: Key) => (v: string[]) => onChange({ ...value, [k]: v })
@@ -78,7 +81,7 @@ export function OrganizationsFilterMenu({
       )}
       <DropListPanel width={232} label="Filter by">
         <DropListGroupLabel>Filter by</DropListGroupLabel>
-        {(Object.keys(labels) as Key[]).map((k) => (
+        {keys.map((k) => (
           <DropListItem
             key={k}
             selection="checkbox"
