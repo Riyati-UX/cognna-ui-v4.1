@@ -1,21 +1,44 @@
 import { useMemo, useState, type ReactNode } from 'react'
-import { ArrowLeft01Icon, ArrowRight01Icon, Search01Icon } from '@hugeicons/core-free-icons'
-import { Icon } from '@/components/ui/Icon'
+import { Cancel01Icon, Search01Icon } from '@hugeicons/core-free-icons'
+import { Icon, type IconSvgElement } from '@/components/ui/Icon'
 import { cn } from '@/lib/cn'
+import { MultiSelectMenu, type Option } from '@/patterns/menus/MultiSelectMenu'
+import { Pagination } from './Pagination'
 import { TableEmptyState } from './TableEmptyState'
+import { TableHeaderCell } from './TableHeaderCell'
 
 /**
- * Figma: Table Block (Tables page 5:102) — Table Row, Table Column, Table Header Cell,
- * Table Search, Table Footer, Pagination (4687:152785).
+ * Figma: Table Block (Tables page 5:102) — title + count, Table Search, toolbar actions,
+ * filter chips + RESET, Table Header Cell (column filter ▲▼), Table Row, Pagination (4687:152785).
  * DS rules: container has NO surface/card background — ui/alpha-50 fill, table/border 1px, radius 20.
- * States: loading (skeleton rows), empty, no search results, error.
+ * Every table filters by column ("Column filter · Flow"): give a column `filter` and its header gets
+ * the filter button, a multi-select with Clear / Apply, and chips above the rows.
+ * States: loading (skeleton rows), empty, no search results, no filter results, error.
  */
+export interface ColumnFilter<T> {
+  /** Value(s) of the row for this column. */
+  value: (row: T) => string | string[]
+  /** Fixed options; default = distinct values in the rows. */
+  options?: Option[]
+  /** Search box inside the filter menu (long lists, e.g. Organization). */
+  search?: boolean
+}
+
 export interface Column<T> {
   key: string
   header: string
   width?: string
+  align?: 'left' | 'center' | 'right'
   cell: (row: T) => ReactNode
   searchValue?: (row: T) => string
+  filter?: ColumnFilter<T>
+}
+
+export interface TableEmptyCopy {
+  title?: string
+  body?: string
+  icon?: IconSvgElement
+  action?: ReactNode
 }
 
 interface Props<T> {
@@ -25,9 +48,25 @@ interface Props<T> {
   status: 'loading' | 'error' | 'success'
   onRetry?: () => void
   pageSize?: number
+  pageSizes?: number[]
+  /** Toolbar actions on the right of the search (Export, primary button …). */
   toolbar?: ReactNode
   onRowClick?: (row: T) => void
   searchPlaceholder?: string
+  /** Header title, e.g. "Users"; count shows as "Users ( 3 )". */
+  title?: ReactNode
+  count?: number
+  /** Hide the search box. */
+  noSearch?: boolean
+  /** Screen-specific copy for the empty (no records) state. */
+  empty?: TableEmptyCopy
+  /** Screen-specific copy for the error state. */
+  error?: TableEmptyCopy
+  /** Initial column filters, e.g. { status: ['Active'] } (review a filtered state from a link). */
+  initialFilters?: Record<string, string[]>
+  /** Highlight a row (selected / just changed). */
+  rowClassName?: (row: T) => string | undefined
+  className?: string
 }
 
 export function TableBlock<T>({
@@ -36,133 +75,279 @@ export function TableBlock<T>({
   rowKey,
   status,
   onRetry,
-  pageSize = 10,
+  pageSize: initialPageSize = 8,
+  pageSizes = [8, 16, 32],
   toolbar,
   onRowClick,
   searchPlaceholder = 'Search',
+  title,
+  count,
+  noSearch,
+  empty,
+  error,
+  initialFilters = {},
+  rowClassName,
+  className,
 }: Props<T>) {
   const [query, setQuery] = useState('')
-  const [page, setPage] = useState(0)
+  const [page, setPage] = useState(1)
+  const [pageSize, setPageSize] = useState(initialPageSize)
+  const [filters, setFilters] = useState<Record<string, string[]>>(initialFilters)
+
+  const filterOptions = (c: Column<T>): Option[] => {
+    if (c.filter?.options) return c.filter.options
+    const vals = new Set<string>()
+    rows?.forEach((r) => {
+      const v = c.filter!.value(r)
+      ;(Array.isArray(v) ? v : [v]).forEach((x) => x && vals.add(x))
+    })
+    return [...vals].sort().map((v) => ({ value: v, label: v }))
+  }
+
+  const activeFilters = Object.entries(filters).filter(([, v]) => v.length > 0)
 
   const filtered = useMemo(() => {
     if (!rows) return []
     const q = query.trim().toLowerCase()
-    if (!q) return rows
-    return rows.filter((r) => columns.some((c) => c.searchValue?.(r).toLowerCase().includes(q)))
-  }, [rows, query, columns])
+    return rows.filter((r) => {
+      if (q && !columns.some((c) => c.searchValue?.(r).toLowerCase().includes(q))) return false
+      return activeFilters.every(([key, vals]) => {
+        const c = columns.find((x) => x.key === key)
+        if (!c?.filter) return true
+        const v = c.filter.value(r)
+        return (Array.isArray(v) ? v : [v]).some((x) => vals.includes(x))
+      })
+    })
+  }, [rows, query, columns, filters])
 
   const pages = Math.max(1, Math.ceil(filtered.length / pageSize))
-  const current = Math.min(page, pages - 1)
-  const visible = filtered.slice(current * pageSize, current * pageSize + pageSize)
+  const current = Math.min(page, pages)
+  const visible = filtered.slice((current - 1) * pageSize, current * pageSize)
+  const optionLabel = (key: string, v: string) =>
+    filterOptions(columns.find((c) => c.key === key)!).find((o) => o.value === v)?.label ?? v
+
+  const setFilter = (key: string, vals: string[]) => {
+    setFilters((f) => ({ ...f, [key]: vals }))
+    setPage(1)
+  }
+  const reset = () => {
+    setFilters({})
+    setPage(1)
+  }
+
+  const hasHeader = title !== undefined || !noSearch || toolbar
+  const isEmpty = status === 'success' && rows?.length === 0
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-[var(--table-border)] bg-alpha-50">
-      <div className="flex items-center gap-3 p-4">
-        <label className="flex h-[var(--control-height-md)] w-80 items-center gap-2 rounded-[var(--input-radius)] border border-line-control px-[var(--input-px)] text-fg-muted focus-within:border-line-focus">
-          <Icon icon={Search01Icon} size={16} />
-          <input
-            value={query}
-            onChange={(e) => {
-              setQuery(e.target.value)
-              setPage(0)
-            }}
-            placeholder={searchPlaceholder}
-            aria-label={searchPlaceholder}
-            className="w-full bg-transparent text-sm text-fg outline-none placeholder:text-fg-muted"
-            disabled={status !== 'success'}
-          />
-        </label>
-        <div className="ml-auto flex items-center gap-3">{toolbar}</div>
-      </div>
-
-      <table className="w-full border-collapse text-sm">
-        <thead>
-          <tr className="h-[var(--table-header-comfortable)] bg-[var(--table-head-bg)] text-left text-[var(--table-head-text)]">
-            {columns.map((c) => (
-              <th
-                key={c.key}
-                scope="col"
-                style={{ width: c.width }}
-                className="px-[var(--inset-cell-x)] font-medium"
-              >
-                {c.header}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {status === 'loading' &&
-            Array.from({ length: 6 }, (_, i) => (
-              <tr
-                key={i}
-                className="h-[var(--table-row-comfortable)] border-t border-[var(--table-border)]"
-              >
-                {columns.map((c) => (
-                  <td key={c.key} className="px-[var(--inset-cell-x)]">
-                    <div className="h-3 w-3/4 animate-pulse rounded-sm bg-control-hover" />
-                  </td>
-                ))}
-              </tr>
-            ))}
-          {status === 'success' &&
-            visible.map((row) => (
-              <tr
-                key={rowKey(row)}
-                onClick={onRowClick ? () => onRowClick(row) : undefined}
-                className={cn(
-                  'h-[var(--table-row-comfortable)] border-t border-[var(--table-border)] text-fg-secondary',
-                  onRowClick && 'cursor-pointer hover:bg-hover-wash',
+    <div className={cn('overflow-hidden rounded-[20px] border border-[var(--table-border)] bg-alpha-50', className)}>
+      {hasHeader && (
+        <div className="flex min-h-[80px] items-center gap-4 border-b border-[var(--table-border)] px-5 py-4">
+          {title !== undefined && (
+            <h2 className="flex items-center gap-2 text-lg font-medium whitespace-nowrap">
+              {title}
+              {count !== undefined && status === 'success' && (
+                <span className="font-normal text-fg-secondary">( {count} )</span>
+              )}
+            </h2>
+          )}
+          <div className="ml-auto flex items-center gap-4">
+            {!noSearch && (
+              <label className="flex h-[var(--control-height-md)] w-72 items-center gap-2 border-l border-line pl-4 text-fg-muted">
+                <Icon icon={Search01Icon} size={20} />
+                <input
+                  value={query}
+                  onChange={(e) => {
+                    setQuery(e.target.value)
+                    setPage(1)
+                  }}
+                  placeholder={searchPlaceholder}
+                  aria-label={searchPlaceholder}
+                  className="w-full bg-transparent text-sm text-fg outline-none placeholder:text-fg-muted"
+                  disabled={status !== 'success' || isEmpty}
+                />
+                {query && (
+                  <button type="button" aria-label="Clear search" onClick={() => setQuery('')} className="text-fg-muted hover:text-fg">
+                    <Icon icon={Cancel01Icon} size={16} />
+                  </button>
                 )}
-              >
-                {columns.map((c) => (
-                  <td key={c.key} className="px-[var(--inset-cell-x)]">
-                    {c.cell(row)}
-                  </td>
-                ))}
-              </tr>
-            ))}
-        </tbody>
-      </table>
-
-      {status === 'error' && <TableEmptyState type="error" onAction={onRetry} />}
-      {status === 'success' && rows?.length === 0 && <TableEmptyState type="no-records" />}
-      {status === 'success' && rows && rows.length > 0 && filtered.length === 0 && (
-        <TableEmptyState
-          type="no-search-results"
-          onAction={() => setQuery('')}
-          actionLabel="Clear search"
-        />
-      )}
-
-      {status === 'success' && filtered.length > 0 && (
-        <div className="flex items-center justify-between border-t border-[var(--table-border)] px-4 py-3 text-sm text-fg-muted">
-          <span>
-            {current * pageSize + 1}–{Math.min((current + 1) * pageSize, filtered.length)} of{' '}
-            {filtered.length}
-          </span>
-          <div className="flex items-center gap-1">
-            <button
-              aria-label="Previous page"
-              disabled={current === 0}
-              onClick={() => setPage(current - 1)}
-              className="grid size-8 place-items-center rounded-md hover:bg-control-hover disabled:opacity-40"
-            >
-              <Icon icon={ArrowLeft01Icon} size={16} />
-            </button>
-            <span className="px-2">
-              Page {current + 1} of {pages}
-            </span>
-            <button
-              aria-label="Next page"
-              disabled={current >= pages - 1}
-              onClick={() => setPage(current + 1)}
-              className="grid size-8 place-items-center rounded-md hover:bg-control-hover disabled:opacity-40"
-            >
-              <Icon icon={ArrowRight01Icon} size={16} />
-            </button>
+              </label>
+            )}
+            {toolbar && <div className="flex items-center gap-3 border-l border-line pl-4">{toolbar}</div>}
           </div>
         </div>
       )}
+
+      {activeFilters.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2 border-b border-[var(--table-border)] px-5 py-3" aria-label="Applied filters">
+          {activeFilters.flatMap(([key, vals]) =>
+            vals.map((v) => (
+              <span key={`${key}:${v}`} className="animate-pop inline-flex h-8 items-center gap-2 rounded-md border border-line-brand bg-inset px-3 text-xs font-medium">
+                {optionLabel(key, v)}
+                <button
+                  type="button"
+                  aria-label={`Remove filter ${optionLabel(key, v)}`}
+                  onClick={() => setFilter(key, vals.filter((x) => x !== v))}
+                  className="text-fg-secondary hover:text-fg"
+                >
+                  <Icon icon={Cancel01Icon} size={14} />
+                </button>
+              </span>
+            )),
+          )}
+          <button type="button" onClick={reset} className="ml-1 inline-flex items-center gap-1 text-xs font-medium text-error uppercase hover:underline">
+            <Icon icon={Cancel01Icon} size={14} /> Reset
+          </button>
+        </div>
+      )}
+
+      <div className="overflow-x-auto">
+        <table className="w-full border-collapse text-sm">
+          <thead>
+            <tr>
+              {columns.map((c) =>
+                c.filter ? (
+                  <TableHeaderCell
+                    key={c.key}
+                    label={c.header}
+                    width={c.width}
+                    active={(filters[c.key]?.length ?? 0) > 0}
+                    filterMenu={(close) => (
+                      <FilterMenu
+                        options={filterOptions(c)}
+                        initial={filters[c.key] ?? []}
+                        search={c.filter!.search}
+                        onApply={(v) => {
+                          setFilter(c.key, v)
+                          close()
+                        }}
+                        label={`Filter ${c.header}`}
+                      />
+                    )}
+                  />
+                ) : (
+                  <th
+                    key={c.key}
+                    scope="col"
+                    style={{ width: c.width }}
+                    className={cn(
+                      'h-[var(--table-header-comfortable)] border-b border-line-brand bg-[var(--table-head-bg)] px-[var(--inset-cell-x)] text-xs font-normal text-[var(--table-head-text)]',
+                      c.align === 'center' ? 'text-center' : c.align === 'right' ? 'text-right' : 'text-left',
+                    )}
+                  >
+                    {c.header}
+                  </th>
+                ),
+              )}
+            </tr>
+          </thead>
+          <tbody>
+            {status === 'loading' &&
+              Array.from({ length: Math.min(pageSize, 6) }, (_, i) => (
+                <tr key={i} className="h-[var(--table-row-comfortable)] border-t border-[var(--table-border)]">
+                  {columns.map((c) => (
+                    <td key={c.key} className="px-[var(--inset-cell-x)]">
+                      <div className="skeleton h-3 w-3/4 rounded-sm" style={{ animationDelay: `${i * 80}ms` }} />
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            {status === 'success' &&
+              visible.map((row, i) => (
+                <tr
+                  key={rowKey(row)}
+                  onClick={onRowClick ? () => onRowClick(row) : undefined}
+                  className={cn(
+                    'animate-enter stagger h-[var(--table-row-comfortable)] border-t border-[var(--table-border)] text-fg-secondary transition-colors',
+                    onRowClick && 'cursor-pointer hover:bg-hover-wash',
+                    rowClassName?.(row),
+                  )}
+                  style={{ ['--i' as string]: Math.min(i, 8) }}
+                >
+                  {columns.map((c) => (
+                    <td
+                      key={c.key}
+                      className={cn('px-[var(--inset-cell-x)] py-2', c.align === 'center' ? 'text-center' : c.align === 'right' ? 'text-right' : '')}
+                    >
+                      {c.cell(row)}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+          </tbody>
+        </table>
+      </div>
+
+      {status === 'error' && (
+        <TableEmptyState type="error" onAction={onRetry} title={error?.title} body={error?.body} icon={error?.icon} />
+      )}
+      {isEmpty &&
+        (empty?.action ? (
+          <div className="flex flex-col items-center">
+            <TableEmptyState type="no-records" title={empty.title} body={empty.body} icon={empty.icon} />
+            <div className="-mt-10 pb-12">{empty.action}</div>
+          </div>
+        ) : (
+          <TableEmptyState type="no-records" title={empty?.title} body={empty?.body} icon={empty?.icon} />
+        ))}
+      {status === 'success' && rows && rows.length > 0 && filtered.length === 0 &&
+        (query ? (
+          <TableEmptyState
+            type="no-search-results"
+            title={`No results for “${query}”`}
+            body="Check the spelling or try a different search term."
+            onAction={() => setQuery('')}
+            actionLabel="Clear search"
+          />
+        ) : (
+          <TableEmptyState type="no-filter-results" onAction={reset} actionLabel="Reset filters" />
+        ))}
+
+      {status === 'success' && filtered.length > 0 && (
+        <Pagination
+          bare
+          page={current}
+          pageSize={pageSize}
+          pageSizes={pageSizes}
+          total={filtered.length}
+          onPage={setPage}
+          onPageSize={(s) => {
+            setPageSize(s)
+            setPage(1)
+          }}
+        />
+      )}
+    </div>
+  )
+}
+
+/** Column filter: Drop list / Panel multi select with Clear / Apply (batch). */
+function FilterMenu({
+  options,
+  initial,
+  search,
+  onApply,
+  label,
+}: {
+  options: Option[]
+  initial: string[]
+  search?: boolean
+  onApply: (v: string[]) => void
+  label: string
+}) {
+  const [value, setValue] = useState(initial)
+  return (
+    <div className="animate-pop origin-top-left">
+      <MultiSelectMenu
+        options={options}
+        value={value}
+        onChange={setValue}
+        onApply={onApply}
+        footer="apply"
+        footerLayout="fill"
+        search={search ? 'Search' : false}
+        label={label}
+        width={search ? 260 : 220}
+      />
     </div>
   )
 }

@@ -8,9 +8,9 @@ import { Icon, type IconSvgElement } from '@/components/ui/Icon'
 import { Button } from '@/components/ui'
 
 /** Figma: "Table Empty State" (2594:10092). Type: No records / No search results / No filter results / Error / No access. */
-type Type = 'no-records' | 'no-search-results' | 'no-filter-results' | 'error' | 'no-access'
+export type TableEmptyType = 'no-records' | 'no-search-results' | 'no-filter-results' | 'error' | 'no-access'
 
-const copy: Record<Type, { title: string; body: string; icon: IconSvgElement }> = {
+const copy: Record<TableEmptyType, { title: string; body: string; icon: IconSvgElement }> = {
   'no-records': {
     title: 'Nothing here yet',
     body: 'Records will show up here as soon as they arrive.',
@@ -42,12 +42,21 @@ export function TableEmptyState({
   type,
   onAction,
   actionLabel,
+  title: titleOverride,
+  body: bodyOverride,
+  icon: iconOverride,
 }: {
-  type: Type
+  type: TableEmptyType
   onAction?: () => void
   actionLabel?: string
+  /** Screen-specific copy from Figma (e.g. "No users yet"). */
+  title?: string
+  body?: string
+  icon?: IconSvgElement
 }) {
-  const { title, body, icon } = copy[type]
+  const title = titleOverride ?? copy[type].title
+  const body = bodyOverride ?? copy[type].body
+  const icon = iconOverride ?? copy[type].icon
   return (
     <div
       className="flex flex-col items-center gap-3 py-16 text-center"

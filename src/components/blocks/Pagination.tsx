@@ -22,6 +22,7 @@ export function Pagination({
   onPageSize,
   loading,
   pageSizes = [8, 16, 32],
+  bare,
 }: {
   page: number
   pageSize: number
@@ -30,6 +31,8 @@ export function Pagination({
   onPageSize?: (s: number) => void
   loading?: boolean
   pageSizes?: number[]
+  /** Inside a Table Block: no own border / background (the table container carries them). */
+  bare?: boolean
 }) {
   const pages = Math.max(1, Math.ceil(total / pageSize))
   const from = total === 0 ? 0 : (page - 1) * pageSize + 1
@@ -40,7 +43,8 @@ export function Pagination({
     <nav
       aria-label="Pagination"
       className={cn(
-        'flex items-center justify-between rounded-2xl border border-line-brand bg-alpha-50 px-5 py-3',
+        'flex items-center justify-between px-5 py-3',
+        bare ? 'border-t border-[var(--table-border)]' : 'rounded-2xl border border-line-brand bg-alpha-50',
         loading && 'pointer-events-none opacity-50',
       )}
     >

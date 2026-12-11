@@ -24,6 +24,16 @@ import {
   type KpiDetail,
 } from './data/home'
 import { dashboardApi } from './dashboards'
+import { apiAccessApi } from './settings/apiAccess'
+import { billingApi } from './settings/billing'
+import { integrationsApi } from './settings/integrations'
+import { marketplaceApi } from './settings/marketplace'
+import { myOrgApi } from './settings/myOrganization'
+import { orgAdminApi } from './settings/organizations'
+import { orgTabsApi } from './settings/orgTabs'
+import { sensorsApi } from './settings/sensors'
+import { usersApi } from './settings/users'
+import { vulnApi } from './settings/vulnerability'
 import { kpis } from './data/kpis'
 import { organizations } from './data/organizations'
 import { users } from './data/users'
@@ -107,4 +117,16 @@ export const api = {
 
   /* Home › Dashboard + AI Custom Dashboards — see mocks/dashboards.ts for the URL flags. */
   ...dashboardApi,
+
+  /* Settings areas + Marketplace — one namespace per area, each in mocks/settings/<area>.ts (helpers in mocks/respond.ts). */
+  orgAdmin: orgAdminApi,
+  orgTabs: orgTabsApi,
+  sensors: sensorsApi,
+  myOrg: myOrgApi,
+  users: usersApi,
+  integrations: integrationsApi,
+  vuln: vulnApi,
+  apiAccess: apiAccessApi,
+  billing: billingApi,
+  marketplace: marketplaceApi,
 }

@@ -12,7 +12,7 @@ export interface Crumb {
 }
 
 export function Breadcrumb({ items }: { items: Crumb[] }) {
-  const shown = items.length > 3 ? [items[0], { label: '…' }, items[items.length - 1]] : items
+  const shown = items.length > 4 ? [items[0], { label: '…' }, items[items.length - 1]] : items
   return (
     <nav aria-label="Breadcrumb">
       <ol className="flex items-center gap-1">

@@ -15,23 +15,33 @@ export function SidePanel({
   width = 720,
   onClose,
   children,
+  footer,
+  busy,
 }: {
   title: string
   subtitle?: ReactNode
   width?: number
   onClose: () => void
   children: ReactNode
+  /** "Modal / Footer" pinned to the bottom (Cancel / primary action). */
+  footer?: ReactNode
+  /** While submitting: Esc and the scrim don't close the panel. */
+  busy?: boolean
 }) {
   const titleId = useId()
   const ref = useRef<HTMLDivElement>(null)
+  const busyRef = useRef(busy)
+  useEffect(() => {
+    busyRef.current = busy
+  }, [busy])
 
   useEffect(() => {
     const prev = document.activeElement as HTMLElement | null
     ref.current?.querySelector<HTMLElement>('button, a, input')?.focus()
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
+      if (e.key === 'Escape' && !busyRef.current) onClose()
       if (e.key !== 'Tab' || !ref.current) return
-      const f = ref.current.querySelectorAll<HTMLElement>('button, a[href], input, textarea, [tabindex="0"]')
+      const f = ref.current.querySelectorAll<HTMLElement>('button:not(:disabled), a[href], input, textarea, select, [tabindex="0"]')
       if (!f.length) return
       const first = f[0]
       const last = f[f.length - 1]
@@ -52,7 +62,7 @@ export function SidePanel({
 
   return createPortal(
     <div className="fixed inset-x-0 top-[var(--layout-header-height)] bottom-0 z-50">
-      <div className="animate-fade absolute inset-0 bg-scrim" onClick={onClose} aria-hidden />
+      <div className="animate-fade absolute inset-0 bg-scrim" onClick={() => !busy && onClose()} aria-hidden />
       <div
         ref={ref}
         role="dialog"
@@ -78,6 +88,9 @@ export function SidePanel({
           </button>
         </header>
         <div className="flex-1 overflow-y-auto px-5 pb-5">{children}</div>
+        {footer && (
+          <footer className="flex items-center justify-end gap-3 border-t border-line px-5 py-5">{footer}</footer>
+        )}
       </div>
     </div>,
     document.body,

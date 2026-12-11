@@ -14,26 +14,22 @@ import { NotFoundPage } from '@/pages/NotFoundPage'
 import { NotificationsPage } from '@/pages/NotificationsPage'
 import { PlaceholderPage } from '@/pages/PlaceholderPage'
 import { PatternsPage } from '@/pages/patterns/PatternsPage'
-import { OrganizationsPage } from '@/pages/settings/OrganizationsPage'
+import { MarketplaceRoutes } from '@/pages/marketplace/routes'
+import { SettingsMarketplacePage } from '@/pages/marketplace/SettingsMarketplacePage'
+import { ApiAccessPage } from '@/pages/settings/api/ApiAccessPage'
+import { BillingRoutes } from '@/pages/settings/billing/routes'
+import { IntegrationsPage } from '@/pages/settings/integrations/IntegrationsPage'
+import { MyOrganizationRoutes } from '@/pages/settings/my-organization/routes'
+import { OrganizationsRoutes } from '@/pages/settings/organizations/routes'
+import { RolesRoutes } from '@/pages/settings/roles/routes'
+import { SensorsPage } from '@/pages/settings/sensors/SensorsPage'
+import { ManageUsersPage } from '@/pages/settings/users/ManageUsersPage'
+import { VulnerabilityPage } from '@/pages/settings/vulnerability/VulnerabilityPage'
 import { SettingsPlaceholder } from '@/pages/settings/SettingsPlaceholder'
 import { SettingsLayout } from '@/pages/settings/SettingsLayout'
-import { UsersPage } from '@/pages/settings/UsersPage'
 
-const pendingSettings = [
-  'profile',
-  'security',
-  'notifications',
-  'my-organization',
-  'sensors',
-  'roles',
-  'audit-logs',
-  'billing',
-  'invoices',
-  'marketplace',
-  'integrations',
-  'vulnerability-management',
-  'api',
-]
+/** Not in this Figma scope yet. */
+const pendingSettings = ['profile', 'security', 'notifications', 'audit-logs', 'invoices']
 
 const routes: RouteObject[] = [
   // Getting started (no platform chrome)
@@ -60,12 +56,21 @@ const routes: RouteObject[] = [
         element: <PlaceholderPage title={t} />,
       })),
       { path: 'patterns', element: <PatternsPage /> },
+      { path: 'marketplace/*', element: <MarketplaceRoutes /> },
       {
         path: 'settings',
         element: <SettingsLayout />,
         children: [
-          { path: 'users', element: <UsersPage /> },
-          { path: 'organizations', element: <OrganizationsPage /> },
+          { path: 'users/*', element: <ManageUsersPage /> },
+          { path: 'organizations/*', element: <OrganizationsRoutes /> },
+          { path: 'sensors/*', element: <SensorsPage /> },
+          { path: 'my-organization/*', element: <MyOrganizationRoutes /> },
+          { path: 'roles/*', element: <RolesRoutes /> },
+          { path: 'billing/*', element: <BillingRoutes /> },
+          { path: 'marketplace/*', element: <SettingsMarketplacePage /> },
+          { path: 'integrations/*', element: <IntegrationsPage /> },
+          { path: 'vulnerability-management/*', element: <VulnerabilityPage /> },
+          { path: 'api/*', element: <ApiAccessPage /> },
           ...pendingSettings.map((path) => ({ path, element: <SettingsPlaceholder /> })),
         ],
       },
