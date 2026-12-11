@@ -218,7 +218,17 @@ export function MainNavigation() {
           <Link to={withFlags('/settings')} aria-label="Settings" title="Settings" className="grid size-8 place-items-center rounded-md text-fg hover:bg-control-hover">
             <Icon icon={Settings01Icon} size={20} />
           </Link>
-          <UtilityTrigger icon={ShoppingCart02Icon} label="Marketplace" />
+          {/* Marketplace (Figma 242:191743): cart icon yellow + selected wash while on /marketplace. */}
+          <NavLink
+            to={withFlags('/marketplace')}
+            aria-label="Marketplace"
+            title="Marketplace"
+            className={({ isActive }) =>
+              cn('grid size-8 place-items-center rounded-md text-fg hover:bg-control-hover', isActive && 'bg-selected-wash text-[var(--tone-yellow-solid)]!')
+            }
+          >
+            <Icon icon={ShoppingCart02Icon} size={20} />
+          </NavLink>
         </div>
         <ProfileMenu />
       </div>
