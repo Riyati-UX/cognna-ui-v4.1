@@ -17,7 +17,7 @@ import { statusFilterFromUrl, useAction, useRows } from './hooks'
  * Active 78:98294 (New version 78:99278/78:100252 · Upload file 78:101236 · Mark as complete 78:102268 → 78:103207 ·
  * Download · Deactivate 78:104143 → 78:105075) · Inactive / Completed (Download).
  * States: loading 78:106027 · empty 78:107012 · no results 78:107660 · error 78:108316 · filter 204:134577 · filtered 204:133566.
- * URL flags: ?state=loading|empty|error · ?status=Active,Requested (filtered) · ?offer=error (actions fail).
+ * URL flags: ?tabState=loading|empty|error (or page-wide ?state=) · ?status=Active,Requested (filtered) · ?offer=error (actions fail).
  */
 interface Row {
   key: string

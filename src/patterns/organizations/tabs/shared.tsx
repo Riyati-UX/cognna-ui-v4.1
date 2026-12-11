@@ -32,7 +32,7 @@ export function StatusDot({ status }: { status: string }) {
 /**
  * "⋯" row action button (Figma: 40×40 outline blue, radius 8) + Pattern / Menus / Row actions.
  * The menu is portalled and fixed-positioned so the table's overflow does not clip it; it flips up near
- * the bottom of the viewport, closes on outside click / Esc / scroll.
+ * the bottom of the viewport, follows scroll, closes on outside click / Esc.
  */
 export function RowActions({ variant, label, onAction }: { variant: RowActionsVariant; label: string; onAction: (id: string) => void }) {
   const [open, setOpen] = useState(false)
@@ -43,24 +43,29 @@ export function RowActions({ variant, label, onAction }: { variant: RowActionsVa
   const [refs] = useState(() => [btn, menu])
   useDismiss(open, refs, close)
 
-  useLayoutEffect(() => {
-    if (!open || !btn.current) return
+  const place = useCallback(() => {
+    if (!btn.current) return
     const r = btn.current.getBoundingClientRect()
     const h = menu.current?.offsetHeight ?? 120
     const w = menu.current?.offsetWidth ?? 220
     const below = r.bottom + 4 + h < window.innerHeight
     setPos({ top: below ? r.bottom + 4 : r.top - 4 - h, left: Math.max(8, r.right - w) })
-  }, [open])
+  }, [])
 
+  useLayoutEffect(() => {
+    if (open) place()
+  }, [open, place])
+
+  // Follow the trigger while the page scrolls / resizes (the menu is fixed-positioned).
   useEffect(() => {
     if (!open) return
-    window.addEventListener('scroll', close, true)
-    window.addEventListener('resize', close)
+    window.addEventListener('scroll', place, true)
+    window.addEventListener('resize', place)
     return () => {
-      window.removeEventListener('scroll', close, true)
-      window.removeEventListener('resize', close)
+      window.removeEventListener('scroll', place, true)
+      window.removeEventListener('resize', place)
     }
-  }, [open, close])
+  }, [open, place])
 
   return (
     <>

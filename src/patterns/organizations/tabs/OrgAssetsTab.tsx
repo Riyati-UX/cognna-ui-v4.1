@@ -36,7 +36,7 @@ import { statusFilterFromUrl, useAction, useRows } from './hooks'
  * Private IP (+PUB), MAC, Department (edit), Tag (+ add), Type (edit), Monitor, Status, Coverage (n/4).
  * States: filter hover 67:72726 · loading 67:84696 · empty 67:85675 · no results 67:86358 · error 67:87049 ·
  * filter Status 204:131421 · filtered 204:130429.
- * URL flags: ?state=loading|empty|error · ?status=Quarantined (filtered) · ?deleted=1 (Show Deleted Only) · ?asset=error (edits fail).
+ * URL flags: ?tabState=loading|empty|error (or page-wide ?state=) · ?status=Quarantined (filtered) · ?deleted=1 (Show Deleted Only) · ?asset=error (edits fail).
  */
 const riskIcon: Record<AssetRisk, { icon: IconSvgElement; color: string; label: string }> = {
   low: { icon: ArrowDownDoubleIcon, color: 'var(--tone-green-fg)', label: 'Low risk' },

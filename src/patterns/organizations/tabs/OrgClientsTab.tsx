@@ -27,7 +27,7 @@ import { useAction, useRows } from './hooks'
  * Figma: "Pattern / Organizations / Clients list" — View Organization › Org. clients (67:70484).
  * Header (title + count, search by client name, Add Client) and one card per client org:
  * name · Sector / Added by / Agents / Expiry · footer More ▾ (Row actions: Organization) | Edit.
- * URL flags: ?state=loading|empty|error · ?clients=error (delete fails).
+ * URL flags: ?tabState=loading|empty|error (or page-wide ?state=) · ?clients=error (delete fails).
  * Navigation: Add Client → /settings/organizations/new?parent=<orgId>; Edit → /settings/organizations/<clientId>/edit.
  */
 export function OrgClientsTab({ orgId }: { orgId: string }) {

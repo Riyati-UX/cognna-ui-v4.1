@@ -1,6 +1,7 @@
 /**
  * Fake API for View Organization › tabs + Edit Organization › Sensors (api.orgTabs).
- * Reads honour ?state=loading|empty|error (+ ?delay=). Writes fail on their flag:
+ * Reads honour ?state=loading|empty|error (+ ?delay=), and ?tabState=loading|empty|error which forces only
+ * these tab requests (the View / Edit Organization page around them keeps loading normally). Writes fail on their flag:
  *   ?clients=error   delete client
  *   ?asset=error     edit department / type / tags
  *   ?integration=error  activate / deactivate / cancel request
@@ -8,7 +9,7 @@
  *   ?offer=error     activate / reject / new version / upload / complete / deactivate offer
  *   ?sensor=error    enable / disable sensor
  */
-import { mutate, respond } from '../respond'
+import { delay, mutate, param, respond } from '../respond'
 import {
   seedOrg,
   today,
@@ -22,6 +23,19 @@ import {
 
 export type * from './orgTabsData'
 export { assetDepartments, assetTags, assetTypes } from './orgTabsData'
+
+/** respond() plus ?tabState=… scoped to the tab data. */
+function read<T>(data: T, empty: T): Promise<T> {
+  const t = param('tabState')
+  if (t !== 'loading' && t !== 'empty' && t !== 'error') return respond(data, empty)
+  return new Promise((resolve, reject) => {
+    if (t === 'loading') return
+    setTimeout(() => {
+      if (t === 'error') reject(new Error('The service did not respond. Check your connection and try again.'))
+      else resolve(structuredClone(empty))
+    }, delay())
+  })
+}
 
 const stores = new Map<string, OrgTabsStore>()
 const db = (orgId: string) => {
@@ -42,7 +56,7 @@ function findOffer(s: OrgTabsStore, id: string): { offer: OrgOffer; version?: Of
 
 export const orgTabsApi = {
   // Org. clients
-  clients: (orgId: string) => respond(db(orgId).clients, []),
+  clients: (orgId: string) => read(db(orgId).clients, []),
   deleteClient: (orgId: string, id: string) =>
     mutate(() => {
       const s = db(orgId)
@@ -51,7 +65,7 @@ export const orgTabsApi = {
     }, 'clients'),
 
   // Assets list
-  assets: (orgId: string) => respond(db(orgId).assets, []),
+  assets: (orgId: string) => read(db(orgId).assets, []),
   updateAsset: (orgId: string, id: string, patch: Partial<Pick<OrgAsset, 'department' | 'type' | 'tags'>>) =>
     mutate(() => {
       const a = db(orgId).assets.find((x) => x.id === id)
@@ -61,7 +75,7 @@ export const orgTabsApi = {
     }, 'asset'),
 
   // Integrations
-  integrations: (orgId: string) => respond(db(orgId).integrations, []),
+  integrations: (orgId: string) => read(db(orgId).integrations, []),
   setIntegration: (orgId: string, id: string, action: 'activate' | 'deactivate' | 'cancel-request') =>
     mutate(() => {
       const s = db(orgId)
@@ -78,7 +92,7 @@ export const orgTabsApi = {
     }, 'integration'),
 
   // Consumption
-  addOns: (orgId: string) => respond(db(orgId).addOns, []),
+  addOns: (orgId: string) => read(db(orgId).addOns, []),
   updateAddOn: (orgId: string, id: string, outOf: number) =>
     mutate(() => {
       const a = db(orgId).addOns.find((x) => x.id === id)
@@ -87,7 +101,7 @@ export const orgTabsApi = {
     }, 'addon'),
 
   // MarketPlace
-  offers: (orgId: string) => respond(db(orgId).offers, []),
+  offers: (orgId: string) => read(db(orgId).offers, []),
   offerAction: (
     orgId: string,
     id: string,
@@ -130,7 +144,7 @@ export const orgTabsApi = {
     }, 'offer'),
 
   // Sensors (Edit Organization)
-  sensors: (orgId: string) => respond(db(orgId).sensors, []),
+  sensors: (orgId: string) => read(db(orgId).sensors, []),
   setSensor: (orgId: string, kind: SensorKind, patch: Partial<OrgSensor>) =>
     mutate(() => {
       const s = db(orgId).sensors.find((x) => x.kind === kind)

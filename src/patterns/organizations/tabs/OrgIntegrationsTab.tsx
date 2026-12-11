@@ -14,7 +14,7 @@ import { statusFilterFromUrl, useAction, useRows } from './hooks'
  * Row menus (Pattern / Menus / Row actions): Active 67:76039 → Deactivate confirm 67:76959 → toast 67:77995;
  * Inactive 67:79013 → Activate confirm 67:79929 → toast 67:80886; Requested 67:81853 → Activate, or
  * Cancel request confirm 67:82794 → toast 67:83746.
- * URL flags: ?state=loading|empty|error · ?integration=error (action fails).
+ * URL flags: ?tabState=loading|empty|error (or page-wide ?state=) · ?integration=error (action fails).
  */
 type Pending = { row: OrgIntegration; action: 'activate' | 'deactivate' | 'cancel-request' }
 

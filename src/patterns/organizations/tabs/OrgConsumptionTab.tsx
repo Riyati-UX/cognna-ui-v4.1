@@ -15,7 +15,7 @@ import { useAction, useRows } from './hooks'
  * Figma: "Pattern / Organizations / Consumption table" — View Organization › Consumption "AddOns list" (67:75124).
  * States: loading 67:89294 · empty 67:90211 · error 67:90832. Edit (pencil) opens "Edit add-on" to change
  * the limit ("Out of"); it can't go below what's already used.
- * URL flags: ?state=loading|empty|error · ?addon=error (save fails).
+ * URL flags: ?tabState=loading|empty|error (or page-wide ?state=) · ?addon=error (save fails).
  */
 export function OrgConsumptionTab({ orgId }: { orgId: string }) {
   const toast = useToast()
@@ -147,6 +147,7 @@ function EditAddOnModal({
       <form
         onSubmit={(e) => {
           e.preventDefault()
+          e.stopPropagation() // the modal is portalled, but React still bubbles submit to the page form
           submit()
         }}
         className="flex flex-col gap-4"

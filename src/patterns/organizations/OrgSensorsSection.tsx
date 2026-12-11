@@ -29,7 +29,7 @@ import { useAction } from './tabs/hooks'
  * Switch on → enable modal: Detect token 79:121053/79:121672 · Respond upload 79:122283/79:122884 ·
  * Windows Server secret 79:123495/79:124127 · Kubernetes 79:124749/79:125396 → toast 79:126045.
  * Switch off → "Disable <sensor> sensor" confirm 79:126609 → toast 79:127207.
- * URL flags: ?state=loading|error · ?sensor=error (enable / disable fails).
+ * URL flags: ?tabState=loading|empty|error · ?sensor=error (enable / disable fails).
  */
 const meta: Record<SensorKind, { label: string; name: string }> = {
   detect: { label: 'Enable Detect Sensor', name: 'Detect' },
@@ -302,6 +302,7 @@ function EnableSensorModal({
         className="flex flex-col gap-5"
         onSubmit={(e) => {
           e.preventDefault()
+          e.stopPropagation() // the modal is portalled, but React still bubbles submit to the page form
           submit()
         }}
       >
