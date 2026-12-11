@@ -161,7 +161,7 @@ function seedMatrix(orgName: string, users: PlatformUser[]): EscalationMatrixDat
   const acts: [HistoryEntry['kind'], string][] = [
     ['added', 'added Lina Haddad to Tier 2'],
     ['removed', 'removed Omar Khalil from Tier 1'],
-    ['reordered', 'moved Noura Al-Qahtani to position 2 in Tier 1'],
+    ['reordered', 'moved Faisal Al-Otaibi to position 1 in Tier 1'],
     ['edited', 'updated the phone number of Rami Fawzi'],
     ['added', 'added Mona Saleh to Tier 3'],
     ['sla', 'changed the High severity MTTR target to 6 hrs'],

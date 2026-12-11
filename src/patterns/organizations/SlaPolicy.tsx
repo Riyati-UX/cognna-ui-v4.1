@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useState } from 'react'
 import { useBlocker } from 'react-router-dom'
 import { Alert02Icon, ArrowDataTransferVerticalIcon, Cancel01Icon, Clock01Icon, MinusSignIcon, PlusSignIcon, SecurityCheckIcon } from '@hugeicons/core-free-icons'
 import { TableEmptyState } from '@/components/blocks/TableEmptyState'
@@ -74,18 +74,13 @@ function SlaPolicyInner({ orgId, edit }: { orgId: string; edit: boolean }) {
   const [bannerOpen, setBannerOpen] = useState(true)
   const toast = useToast()
 
-  useEffect(() => {
-    if (q.data && !rows) setRows(structuredClone(q.data.rows))
-  }, [q.data, rows])
+  if (q.data && !rows) setRows(structuredClone(q.data.rows))
 
   const base = policy?.rows ?? []
-  const changed = useMemo(
-    () => (rows ?? []).filter((r) => {
-      const b = base.find((x) => x.severity === r.severity)
-      return b && (b.target !== r.target || b.unit !== r.unit || b.warnAt !== r.warnAt)
-    }),
-    [rows, base],
-  )
+  const changed = (rows ?? []).filter((r) => {
+    const b = base.find((x) => x.severity === r.severity)
+    return b && (b.target !== r.target || b.unit !== r.unit || b.warnAt !== r.warnAt)
+  })
   const dirty = edit && changed.length > 0
   const errors = validate(rows ?? [])
   const invalid = Object.values(errors).some(Boolean)

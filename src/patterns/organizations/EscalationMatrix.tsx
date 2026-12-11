@@ -188,15 +188,15 @@ export function EscalationMatrix({ orgId, mode }: { orgId: string; mode: 'edit' 
                   )}
                 </p>
               ) : (
-                <table className="w-full text-sm">
+                <table className="w-full table-fixed text-sm">
                   <thead>
                     <tr className="h-[var(--table-header-comfortable)] bg-[var(--table-head-bg)] text-left text-xs text-[var(--table-head-text)]">
                       <th scope="col" className="w-20 px-4 font-normal">Order</th>
-                      <th scope="col" className="px-4 font-normal">Contact</th>
-                      <th scope="col" className="px-4 font-normal">Email</th>
+                      <th scope="col" className="w-[24%] px-4 font-normal">Contact</th>
+                      <th scope="col" className="w-[30%] px-4 font-normal">Email</th>
                       <th scope="col" className="px-4 font-normal">Phone</th>
                       <th scope="col" className="w-32 px-4 font-normal">Type / Role</th>
-                      {edit && <th scope="col" className="w-40 px-4 font-normal">Action</th>}
+                      {edit && <th scope="col" className="w-44 px-4 font-normal">Action</th>}
                     </tr>
                   </thead>
                   <tbody>
@@ -223,8 +223,8 @@ export function EscalationMatrix({ orgId, mode }: { orgId: string; mode: 'edit' 
                           </span>
                         </td>
                         <td className="px-4">
-                          <span className="flex items-center gap-2">
-                            {c.email}
+                          <span className="flex min-w-0 items-center gap-2">
+                            <span className="truncate">{c.email}</span>
                             <CopyBtn value={c.email} />
                           </span>
                         </td>

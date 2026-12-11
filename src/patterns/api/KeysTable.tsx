@@ -70,7 +70,7 @@ export function KeysTable({
   const [showDeleted, setShowDeleted] = useState(false)
   const ended = keys?.filter((k) => k.status === 'expired' || k.status === 'revoked').length ?? 0
   const deleted = keys?.filter((k) => k.status === 'deleted').length ?? 0
-  const forced = initialFilters?.status ?? []
+  const forced = useMemo(() => initialFilters?.status ?? [], [initialFilters])
   const rows = useMemo(
     () =>
       keys?.filter(
@@ -102,7 +102,7 @@ export function KeysTable({
       searchValue: (k) => k.permissions.join(' '),
       filter: { value: (k) => k.permissions },
       cell: (k) => (
-        <span className="flex flex-wrap gap-1">
+        <span className="flex gap-1">
           {k.permissions.slice(0, 2).map((p) => (
             <PermissionTag key={p} id={p} />
           ))}

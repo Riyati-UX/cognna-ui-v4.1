@@ -157,7 +157,7 @@ export function UsersTable({ orgId, orgName }: { orgId?: string; orgName?: strin
         width: '170px',
         cell: (r) => (
           <span className="flex min-w-0 items-center gap-2">
-            <span title={r.name} className="max-w-[140px] truncate text-xs text-fg">
+            <span title={r.name} className="max-w-[130px] truncate text-xs text-fg">
               {r.self ? shortName(r.name) : r.name}
             </span>
             {r.self && (
@@ -169,21 +169,21 @@ export function UsersTable({ orgId, orgName }: { orgId?: string; orgName?: strin
         ),
         searchValue: (r) => `${r.name} ${r.username}`,
       },
-      { key: 'email', header: 'Email', width: '140px', cell: (r) => text(r.email, 'secondary', 130), searchValue: (r) => r.email },
+      { key: 'email', header: 'Email', width: '140px', cell: (r) => text(r.email, 'secondary', showOrg ? 100 : 130), searchValue: (r) => r.email },
       showOrg && {
         key: 'org',
         header: 'Organization',
         width: '140px',
-        cell: (r) => text(r.orgName, 'fg', 110),
+        cell: (r) => text(r.orgName, 'fg', 100),
         filter: { value: (r) => r.orgName, search: true },
       },
       { key: 'role', header: 'Role', width: '100px', cell: (r) => text(r.role, 'fg', 80), filter: { value: (r) => r.role } },
-      { key: 'position', header: 'Position', width: '120px', cell: (r) => text(r.position, 'fg', 100), filter: { value: (r) => r.position } },
+      { key: 'position', header: 'Position', width: '120px', cell: (r) => text(r.position, 'fg', showOrg ? 90 : 110), filter: { value: (r) => r.position } },
       {
         key: 'phone',
         header: 'Phone No',
         width: '130px',
-        cell: (r) => (r.phone ? text(`${r.phoneCode} ${r.phone}`, 'fg', 100) : text('N/A', 'muted')),
+        cell: (r) => (r.phone ? text(`${r.phoneCode} ${r.phone}`, 'fg', showOrg ? 92 : 120) : text('N/A', 'muted')),
       },
       {
         key: 'status',
@@ -195,7 +195,7 @@ export function UsersTable({ orgId, orgName }: { orgId?: string; orgName?: strin
           options: (['Active', 'Invited', 'Inactive'] as const).map((s) => ({ value: s, label: s })),
         },
       },
-      { key: 'addedBy', header: 'Added by', width: '130px', cell: (r) => text(r.addedBy, 'fg', 110), filter: { value: (r) => r.addedBy, search: true } },
+      { key: 'addedBy', header: 'Added by', width: '130px', cell: (r) => text(r.addedBy, 'fg', showOrg ? 95 : 110), filter: { value: (r) => r.addedBy, search: true } },
       { key: 'createdOn', header: 'Created on', width: '100px', cell: (r) => text(formatDay(r.createdOn)) },
       { key: 'lastSeen', header: 'Last seen', width: '100px', cell: (r) => (r.lastSeen ? text(formatDay(r.lastSeen)) : text('Never', 'muted')) },
       {

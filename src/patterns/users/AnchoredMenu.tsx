@@ -39,7 +39,11 @@ export function AnchoredMenu({
         ? { top: r.bottom + 4, right: window.innerWidth - r.right }
         : { bottom: window.innerHeight - r.top + 4, right: window.innerWidth - r.right },
     )
-    const onScroll = () => setOpen(false)
+    // Close when the trigger moves (page / table scroll), not on unrelated scroll events.
+    const onScroll = () => {
+      const n = btn.current?.getBoundingClientRect()
+      if (!n || Math.abs(n.top - r.top) > 2 || Math.abs(n.left - r.left) > 2) setOpen(false)
+    }
     window.addEventListener('scroll', onScroll, true)
     window.addEventListener('resize', onScroll)
     return () => {
@@ -49,7 +53,7 @@ export function AnchoredMenu({
   }, [open, estimatedHeight])
 
   useLayoutEffect(() => {
-    if (open && pos) panel.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus()
+    if (open && pos) panel.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus({ preventScroll: true })
   }, [open, pos])
 
   return (

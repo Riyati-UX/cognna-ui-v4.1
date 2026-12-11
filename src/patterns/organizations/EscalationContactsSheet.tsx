@@ -66,7 +66,9 @@ export function EscalationContactsSheet({
   const available = users.data?.filter((u) => u.tier === null).length ?? 0
   const list = useMemo(() => {
     const s = q.trim().toLowerCase()
-    return (users.data ?? []).filter((u) => !s || [u.name, u.email, u.jobTitle].some((x) => x.toLowerCase().includes(s)))
+    return (users.data ?? [])
+      .filter((u) => !s || [u.name, u.email, u.jobTitle].some((x) => x.toLowerCase().includes(s)))
+      .sort((a, b) => Number(a.tier !== null) - Number(b.tier !== null))
   }, [users.data, q])
 
   const mErr = {

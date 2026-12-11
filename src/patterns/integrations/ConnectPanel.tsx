@@ -172,7 +172,7 @@ export function ConnectPanel({
             onChange={(e) => set('credentials', e.target.value)}
             error={show('credentials')}
             help={edit ? 'Leave empty to keep the current key.' : undefined}
-            className="font-mono"
+            className="[&_textarea]:font-mono"
             disabled={busy}
           />
         </section>

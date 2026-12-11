@@ -59,6 +59,7 @@ export function ConfirmUserAction({
       description={body}
       icon={icon}
       tone={tone}
+      width={440}
       onClose={onClose}
       busy={busy}
       footer={
@@ -232,7 +233,8 @@ function OwnerPicker({
           disabled={disabled}
           placeholder={selected ? selected.name : 'Search for a new owner'}
           value={open ? q : (selected?.name ?? '')}
-          onFocus={() => setOpen(true)}
+          onClick={() => setOpen(true)}
+          onKeyUp={(e) => e.key === 'ArrowDown' && setOpen(true)}
           onChange={(e) => {
             setQ(e.target.value)
             setOpen(true)
