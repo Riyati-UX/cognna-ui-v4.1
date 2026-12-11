@@ -21,7 +21,7 @@
  *   ?modal=addon|adjust|adjust-custom|trial-expired|user-limit|edit-feature|discard
  *     (edit-feature = MSSP "Edit the feature value" — normally opened from View Organization)
  */
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
 import { Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { Notification01Icon } from '@hugeicons/core-free-icons'
 import { Button } from '@/components/ui/Button'
@@ -332,11 +332,9 @@ function ComparePage() {
   const toast = useToast()
   const ov = useOverview()
   const [busy, setBusy] = useState<PlanId | null>(null)
-  const [pending, setPending] = useState<PlanId | null>(null)
+  const [requested, setPending] = useState<PlanId | null>(null)
+  const pending = requested ?? ov.data?.pending?.to ?? null
   const viewOnly = !!param('viewonly')
-  useEffect(() => {
-    if (ov.data?.pending) setPending(ov.data.pending.to)
-  }, [ov.data])
 
   const change = useCallback(
     async (to: PlanId) => {

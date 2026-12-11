@@ -36,7 +36,7 @@ function seedAddons(): Addon[] {
   const f = param('addons')
   if (f === 'requested') a[0].state = 'requested'
   if (f === 'active' || f === 'almost' || f === 'limit' || f === 'adjusting' || f === 'adjusted') {
-    const used = f === 'limit' ? 300 : f === 'almost' ? 250 : f === 'adjusted' ? 10 : 140
+    const used = f === 'limit' ? 300 : f === 'almost' ? 275 : f === 'adjusted' ? 10 : 140
     const limit = f === 'adjusted' ? 400 : 300
     a[0] = { ...a[0], state: 'active', used, limit, adjustPending: f === 'adjusting' ? 100 : undefined }
     a[1] = { ...a[1], state: 'active', used: f === 'adjusted' ? 10 : used, limit: 300 }

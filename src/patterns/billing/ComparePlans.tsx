@@ -38,12 +38,14 @@ export function PlanCard({
     >
       <div className="flex flex-1 flex-col gap-4 p-5">
         <div className="flex items-start justify-between gap-3">
-          <h2 className="text-2xl font-bold">{plan.name}</h2>
-          {current && expires && (
-            <span className="pt-2 text-xs whitespace-nowrap">
-              Expires on: <span className="text-[var(--tone-yellow-fg)]">{expires}</span>
-            </span>
-          )}
+          <div className="flex flex-col gap-1">
+            <h2 className="text-2xl font-bold whitespace-nowrap">{plan.name}</h2>
+            {current && expires && (
+              <span className="text-xs">
+                Expires on: <span className="text-[var(--tone-yellow-fg)]">{expires}</span>
+              </span>
+            )}
+          </div>
           {state === 'requested' && (
             <Badge tone="yellow" dot>
               Pending

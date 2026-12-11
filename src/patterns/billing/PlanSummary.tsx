@@ -39,7 +39,7 @@ export function PlanSummary({
 }) {
   const s = statusBadge[status]
   return (
-    <section aria-labelledby="plan-title" className="animate-enter flex flex-col gap-4 rounded-2xl border border-primary bg-[image:var(--surface-diamond-bar)] bg-cover p-6">
+    <section aria-labelledby="plan-title" className="animate-enter flex flex-col gap-4 rounded-2xl border border-line-brand bg-[image:var(--surface-diamond-bar)] bg-cover p-6">
       <div className="flex items-center gap-4">
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <div className="flex items-center gap-2">
