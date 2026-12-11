@@ -168,17 +168,21 @@
   }
 }
 
-@layer utilities {
-  /* Stagger children of an animated list: style={{ '--i': index }} */
-  .stagger {
-    animation-delay: calc(var(--i, 0) * 60ms);
-  }
+/* Components layer so rounded-* utilities can override the default pill radius. */
+@layer components {
   /* Skeleton bar (Table Skeleton / Chart State loading) */
   .skeleton {
     background: linear-gradient(90deg, var(--ui-control) 0%, var(--ui-control-hover) 50%, var(--ui-control) 100%);
     background-size: 200% 100%;
     animation: var(--animate-shimmer);
     border-radius: var(--radius-full);
+  }
+}
+
+@layer utilities {
+  /* Stagger children of an animated list: style={{ '--i': index }} */
+  .stagger {
+    animation-delay: calc(var(--i, 0) * 60ms);
   }
   /* Interactive surfaces lift slightly on hover */
   .lift {

@@ -11,11 +11,14 @@ import { cn } from '@/lib/cn'
  */
 export function TableHeaderCell({
   label,
+  name,
   width,
   active = false,
   filterMenu,
 }: {
-  label: string
+  label: ReactNode
+  /** Accessible name for the filter button when label is not a string. */
+  name?: string
   width?: number | string
   active?: boolean
   filterMenu?: (close: () => void) => ReactNode
@@ -42,7 +45,7 @@ export function TableHeaderCell({
             trigger={({ open, toggle }) => (
               <button
                 type="button"
-                aria-label={`Filter ${label}`}
+                aria-label={`Filter ${name ?? (typeof label === 'string' ? label : '')}`}
                 aria-haspopup="dialog"
                 aria-expanded={open}
                 aria-pressed={active}

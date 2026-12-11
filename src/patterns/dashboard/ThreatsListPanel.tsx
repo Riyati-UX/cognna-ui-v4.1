@@ -122,7 +122,7 @@ export function ThreatsListPanel({ severity, range: initialRange, onClose }: { s
                   {allColumns.map((c) => (
                     <DropListItem
                       key={c.key}
-                      label={c.header}
+                      label={c.label ?? String(c.header)}
                       selection="checkbox"
                       checked={!hidden.includes(c.key)}
                       disabled={c.required}

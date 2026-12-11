@@ -26,7 +26,10 @@ export interface ColumnFilter<T> {
 
 export interface Column<T> {
   key: string
-  header: string
+  /** Text or a node (e.g. a select-all checkbox). Give `label` when it isn't a string. */
+  header: ReactNode
+  /** Accessible name when `header` is not a string. */
+  label?: string
   width?: string
   align?: 'left' | 'center' | 'right'
   cell: (row: T) => ReactNode
@@ -209,6 +212,7 @@ export function TableBlock<T>({
                   <TableHeaderCell
                     key={c.key}
                     label={c.header}
+                    name={c.label}
                     width={c.width}
                     active={(filters[c.key]?.length ?? 0) > 0}
                     filterMenu={(close) => (
@@ -220,7 +224,7 @@ export function TableBlock<T>({
                           setFilter(c.key, v)
                           close()
                         }}
-                        label={`Filter ${c.header}`}
+                        label={`Filter ${c.label ?? (typeof c.header === 'string' ? c.header : c.key)}`}
                       />
                     )}
                   />
