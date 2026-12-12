@@ -10,7 +10,8 @@ import { StartHuntPage } from './StartHuntPage'
  *
  *   /investigate/hunting/new                       Add new hunt · custom [2]
  *       ?type=intel                                Threat Intelligence variant [3]
- *       ?from=HNT-101                              prefill from an existing hunt (copy)
+ *       ?from=HNT-101                              prefill from an existing hunt (copy); &step=start redirects to /start
+ *       ?technique=T1548                           prefill from Detect › Threat Intelligence (name, severity, SIGMA rules)
  *       ?modal=rule                                Add New Rule modal open
  *       ?save=error                                Save fails → toast [4.1] (Save → validation [2.1]/[3.1] with empty fields)
  *   /investigate/hunting/new/start?hunt=HNT-101    Start hunt wizard

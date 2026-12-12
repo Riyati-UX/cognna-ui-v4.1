@@ -62,7 +62,7 @@ function CustomDetectionsPage() {
         breadcrumb={[
           { label: home.label, to: withFlags(home.to) },
           { label: detect.label, to: withFlags(detect.to) },
-          { label: 'MITRE Coverage' },
+          { label: detect.pages[2].label },
         ]}
       />
       <RuleRequestsTable onRequest={() => setModal(true)} added={added} initialFilters={initialFilters} />

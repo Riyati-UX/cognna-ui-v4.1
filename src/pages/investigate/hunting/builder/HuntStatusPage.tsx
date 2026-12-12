@@ -27,7 +27,7 @@ export function HuntStatusPage() {
   const q = useMockQuery(load)
   return (
     <div className="flex flex-col gap-[30px]">
-      <Breadcrumb items={huntCrumbs({ label: 'Hunt Status' })} />
+      <Breadcrumb items={huntCrumbs({ label: q.data?.name ?? id, to: withFlags(`/investigate/hunting/${id}`, ['state', 'panel', 'modal']) }, { label: 'Hunt Status' })} />
       {q.status === 'error' ? (
         <StateMessage icon={Alert02Icon} tone="error" title="Couldn’t load the hunt" body={q.error.message} action={<Button variant="secondary" onClick={q.refetch}>Try again</Button>} />
       ) : (

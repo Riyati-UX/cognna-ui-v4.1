@@ -19,6 +19,7 @@ export function LogHistogram({ data, loading, total }: { data?: LogSearchResult[
   const span = buckets.length ? new Date(buckets[buckets.length - 1].end).getTime() - new Date(buckets[0].start).getTime() : 0
   const step = Math.max(1, Math.ceil(buckets.length / 8))
   const h = hover !== null ? buckets[hover] : null
+  const empty = !loading && !buckets.some((b) => b.count > 0)
 
   return (
     <section className="flex flex-col gap-3 rounded-[20px] border border-[var(--table-border)] bg-alpha-50 px-5 py-4" aria-label="Event timeline">
@@ -27,13 +28,13 @@ export function LogHistogram({ data, loading, total }: { data?: LogSearchResult[
           Events {!loading && total !== undefined && <span className="font-normal text-fg-secondary">( {total.toLocaleString('en-US')} )</span>}
         </h2>
         <span className="text-xs text-fg-muted" aria-live="polite">
-          {h ? `${fmtTick(h.start, span)} – ${fmtTick(h.end, span)} · ${h.count} events` : 'Hover a bar for details'}
+          {h ? `${fmtTick(h.start, span)} – ${fmtTick(h.end, span)} · ${h.count} events` : empty ? '' : 'Hover a bar for details'}
         </span>
       </div>
       <div className="flex gap-2">
         <div className="flex w-8 shrink-0 flex-col items-end justify-between text-xs text-[var(--chart-axis)]" aria-hidden>
-          <span>{loading ? '' : max}</span>
-          <span>{loading ? '' : Math.round(max / 2)}</span>
+          <span>{loading || empty ? '' : max}</span>
+          <span>{loading || empty || max < 2 ? '' : Math.round(max / 2)}</span>
           <span>0</span>
         </div>
         <div className="flex flex-1 flex-col gap-1">
@@ -43,6 +44,7 @@ export function LogHistogram({ data, loading, total }: { data?: LogSearchResult[
             aria-label={loading ? 'Loading timeline' : `Events per interval: ${buckets.map((b) => b.count).join(', ')}`}
             onMouseLeave={() => setHover(null)}
           >
+            {empty && <p className="absolute inset-0 grid place-items-center text-sm text-fg-muted">No events in this time range</p>}
             {loading
               ? Array.from({ length: 24 }, (_, i) => <div key={i} className="skeleton flex-1 rounded-t-sm" style={{ height: `${25 + ((i * 37) % 70)}%`, animationDelay: `${i * 40}ms` }} />)
               : buckets.map((b, i) => (

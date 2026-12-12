@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
-import { Alert02Icon, ArrowDown01Icon, ArrowUp01Icon, SquareLock02Icon, Tick02Icon } from '@hugeicons/core-free-icons'
-import { InputField } from '@/components/forms/Fields'
+import { Alert02Icon, ArrowDown01Icon, InformationCircleIcon, ArrowUp01Icon, SquareLock02Icon, Tick02Icon } from '@hugeicons/core-free-icons'
+import { InputField, TextAreaField } from '@/components/forms/Fields'
 import { Button } from '@/components/ui/Button'
 import { Checkbox } from '@/components/ui/Checkbox'
 import { Icon } from '@/components/ui/Icon'
@@ -38,7 +38,7 @@ export function MarkDeletedModal({
           .slice(0, 2)
           .map((a) => a.hostname)
           .join(', ')} and ${assets.length - 2} more`
-  const cta = one ? 'Mark as deleted' : `Mark ${assets.length} assets as deleted`
+  const cta = one ? 'Confirm and Mark as Deleted' : `Mark ${assets.length} assets as deleted`
 
   const submit = async () => {
     setBusy(true)
@@ -49,7 +49,7 @@ export function MarkDeletedModal({
       toast({
         tone: 'success',
         title: one ? 'Asset marked as deleted' : `${assets.length} assets marked as deleted`,
-        body: one ? `${assets[0].hostname} moved to Show Deleted Only.` : undefined,
+        body: one ? `${assets[0].hostname} is hidden from the list. Find it in Show Deleted Only.` : undefined,
         action: one
           ? {
               label: 'Undo',
@@ -71,8 +71,12 @@ export function MarkDeletedModal({
     <Modal
       tone="destructive"
       icon={Alert02Icon}
-      title={one ? `Mark ${assets[0].hostname} as deleted?` : `Mark ${assets.length} assets as deleted?`}
-      description={`${names} will no longer appear in the assets list or daily syncs. If ${one ? 'the asset becomes' : 'an asset becomes'} active again, it reappears automatically.`}
+      title={one ? 'Are you sure you want to mark this asset as Deleted?' : `Mark ${assets.length} assets as deleted?`}
+      description={
+        one
+          ? 'It will no longer appear in the assets list or be included in daily syncs. If the asset becomes active again, it will be unmarked as deleted and reappear in the list. You can also restore it manually from the “Show Deleted Only” view.'
+          : `${names} will no longer appear in the assets list or daily syncs. If an asset becomes active again, it reappears automatically.`
+      }
       onClose={onClose}
       busy={busy}
       footer={
@@ -114,6 +118,7 @@ export function ContainModal({
   const vendors = useMemo(() => (action ? api.assets.containOptions(asset, action) : []), [asset, action])
   const [picked, setPicked] = useState<string[]>(() => vendors.slice(0, 1).map((v) => v.id))
   const [domain, setDomain] = useState('')
+  const [reason, setReason] = useState('')
   const [touched, setTouched] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -135,7 +140,11 @@ export function ContainModal({
       : undefined
   const routed = vendors[0]?.id
   const overridden = picked.length !== 1 || picked[0] !== routed
-  const policy = containVendors.filter((v) => vendors.some((x) => x.id === v.id)).map((v) => v.name)
+  const routingOrder = containVendors.map((v) => v.name)
+  // Figma [7.4]: Block domain may run on several vendors (checkboxes); other actions pick one (radios).
+  const multi = action === 'block_domain'
+  // Figma [7.5]: vendors that manage the host but can't run the chosen action, shown disabled.
+  const unable = action ? containVendors.filter((v) => v.manages(asset) && !v.actions.includes(action)) : []
   const blocked = asset.protectedTarget
   const canRun = !!action && !blocked && vendors.length > 0 && picked.length > 0
 
@@ -146,7 +155,7 @@ export function ContainModal({
     setBusy(true)
     setError(null)
     try {
-      const res = await api.assets.contain({ id: asset.id, action, vendorIds: picked, domain: domain.trim() || undefined })
+      const res = await api.assets.contain({ id: asset.id, action, vendorIds: picked, domain: domain.trim() || undefined, reason: reason.trim() || undefined })
       onDone(res)
       const via = vendors.filter((v) => picked.includes(v.id)).map((v) => v.name)
       toast({
@@ -155,7 +164,9 @@ export function ContainModal({
         body:
           action === 'block_domain'
             ? `${via.join(' and ')} ${via.length > 1 ? 'are' : 'is'} blocking ${domain.trim()} on ${asset.hostname}.`
-            : `${via.join(' and ')} ${via.length > 1 ? 'are' : 'is'} running it on ${asset.hostname}. Status updates when it completes.`,
+            : action === 'quarantine'
+              ? `${via.join(' and ')} is isolating ${asset.hostname}. Release it from Actions › Contain.`
+              : `${via.join(' and ')} is shutting down ${asset.hostname}. Status updates when it completes.`,
       })
       onClose()
     } catch (e) {
@@ -215,7 +226,7 @@ export function ContainModal({
               listOpen ? 'border-line-focus' : 'border-line-control hover:border-line-strong',
             )}
           >
-            <span className={cn('flex-1', !meta && 'text-fg-muted')}>{meta?.label ?? 'Select an action'}</span>
+            <span className={cn('flex-1', !meta && 'text-fg-muted')}>{meta?.label ?? 'Select action to execute'}</span>
             <Icon icon={listOpen ? ArrowUp01Icon : ArrowDown01Icon} size={16} className="text-fg-muted" />
           </button>
           {listOpen && (
@@ -254,54 +265,104 @@ export function ContainModal({
         )}
 
         {action && !blocked && (
-          <div className="flex flex-col gap-2">
-            <span className="text-sm font-medium">
-              Execute via <span className="text-required">*</span>
-            </span>
+          <div className="flex flex-col gap-3">
+            <div className="flex flex-col gap-1">
+              <span className="text-sm font-medium">
+                Execute via <span className="text-required">*</span>
+              </span>
+              <p className="text-xs text-fg-muted">
+                Resolved from the vendors that manage this host. The routing policy picks the first one that can run the
+                action. Switch only if you have a reason to.
+              </p>
+            </div>
             {vendors.length === 0 ? (
-              <NotificationBanner tone="warning" title={`No vendor can run ${meta!.label} on this host`}>
-                None of the vendors that manage {asset.hostname} supports this action. Install the EDR or Threat Hunting
-                agent, or pick another containment action.
-              </NotificationBanner>
+              <>
+                {unable.map((v) => (
+                  <div key={v.id} aria-disabled className="flex items-start gap-4 rounded-lg border border-line px-4 py-3 opacity-50">
+                    <span className="mt-1 size-5 shrink-0 rounded-full border border-line-control" />
+                    <span className="flex flex-1 flex-col gap-1">
+                      <span className="text-base font-medium">{v.name}</span>
+                      <span className="text-sm text-fg-muted">Agent online · Last seen 1 min ago</span>
+                      <span className="flex items-center gap-1 text-xs text-fg-muted">
+                        <Icon icon={InformationCircleIcon} size={14} /> This agent can’t run {meta!.label} on this host.
+                      </span>
+                    </span>
+                    <span className="rounded-md bg-control px-2 py-1 text-xs font-medium">{v.kind}</span>
+                  </div>
+                ))}
+                <NotificationBanner tone="warning" title={`No connected vendors can run ${meta!.label} on ${asset.hostname} right now.`}>
+                  Escalate to the customer or retry when an agent reports in.
+                </NotificationBanner>
+              </>
             ) : (
               <>
-                <p className="text-xs text-fg-muted">
-                  Resolved from the vendors that manage this host. The routing policy picks the first one that can run the
-                  action. Switch only if you have a reason to.
-                </p>
-                <div className="flex flex-col gap-3">
+                <div role={multi ? 'group' : 'radiogroup'} aria-label="Execute via" className="flex flex-col gap-3">
                   {vendors.map((v) => {
                     const on = picked.includes(v.id)
                     return (
                       <button
                         key={v.id}
                         type="button"
-                        role="checkbox"
+                        role={multi ? 'checkbox' : 'radio'}
                         aria-checked={on}
                         disabled={busy}
-                        onClick={() => setPicked((p) => (on ? p.filter((x) => x !== v.id) : [...p, v.id]))}
+                        onClick={() =>
+                          multi ? setPicked((p) => (on ? p.filter((x) => x !== v.id) : [...p, v.id])) : setPicked([v.id])
+                        }
                         className={cn(
                           'flex items-center gap-4 rounded-lg border px-4 py-3 text-left transition-colors',
                           on ? 'border-fg bg-selected-wash' : 'border-line hover:border-line-strong',
                         )}
                       >
-                        <Checkbox checked={on} />
+                        {multi ? (
+                          <Checkbox checked={on} />
+                        ) : (
+                          <span
+                            aria-hidden
+                            className={cn(
+                              'grid size-5 shrink-0 place-items-center rounded-full border',
+                              on ? 'border-transparent bg-primary' : 'border-line-control bg-control',
+                            )}
+                          >
+                            {on && <span className="size-2 rounded-full bg-fg" />}
+                          </span>
+                        )}
                         <span className="flex flex-1 flex-col gap-1">
                           <span className="text-base font-medium">{v.name}</span>
                           <span className="text-sm text-fg-muted">Agent online · Last seen {v.lastSeen}</span>
                         </span>
                         <span className="rounded-md bg-control px-2 py-1 text-xs font-medium">{v.kind}</span>
+                        {!multi && v.id === routed && (
+                          <span className="rounded-md bg-[var(--tone-blue-bg)] px-2 py-1 text-xs font-medium text-[var(--tone-blue-fg)]">
+                            Recommended
+                          </span>
+                        )}
                       </button>
                     )
                   })}
                 </div>
                 {touched && picked.length === 0 && <p className="text-xs text-error">Pick at least one vendor.</p>}
-                <p className="text-xs text-fg-muted">
-                  Routing policy for this tenant: {policy[0]} first{policy[1] ? `. ${policy[1]} as fallback` : ''}.
-                  {overridden && picked.length > 0 && ' You overrode the routing.'}
-                </p>
+                {!multi && overridden && picked.length > 0 && (
+                  <>
+                    <NotificationBanner tone="info" title="You’re overriding the routing policy.">
+                      Recommended vendor for this host: {vendors[0].name}.
+                    </NotificationBanner>
+                    <TextAreaField
+                      label="Reason for override"
+                      optional
+                      rows={2}
+                      value={reason}
+                      onChange={(e) => setReason(e.target.value)}
+                      help="Saved to the audit trail."
+                      disabled={busy}
+                    />
+                  </>
+                )}
               </>
             )}
+            <p className="text-xs text-fg-muted">
+              Routing policy for this tenant: {routingOrder[0]} first. {routingOrder[1]} as fallback.
+            </p>
           </div>
         )}
       </div>

@@ -80,7 +80,7 @@ export function TagsMenu({ value, onApply, label = 'Tags' }: { value: string[]; 
         <DropListItem key={t} label={t} selection="checkbox" checked={sel.includes(t)} onSelect={() => setSel((s) => (s.includes(t) ? s.filter((x) => x !== t) : [...s, t]))} />
       ))}
       <DropListFooter>
-        <span className="flex-1 text-xs text-fg-muted">{sel.length} selected</span>
+        <span className="flex-1 text-xs whitespace-nowrap text-fg-muted">{sel.length} selected</span>
         <DropListFooterButton variant="secondary" onClick={() => setSel([])}>
           Clear
         </DropListFooterButton>
@@ -145,7 +145,7 @@ export function ThreatDialogs({
     case 'containment':
       return <ContainmentModal kind={dialog.kind} threat={dialog.threat} onClose={onClose} />
     case 'add-case':
-      return <AddToExistingCaseModal threatIds={dialog.threats.map((t) => t.id)} org={dialog.threats[0]?.org} onClose={onClose} />
+      return <AddToExistingCaseModal threatIds={dialog.threats.map((t) => t.id)} org={dialog.threats[0]?.org} onClose={onClose} onDone={(c) => dialog.threats.forEach((t) => onChanged({ ...t, cases: [...new Set([...t.cases, c.id])] }))} />
     case 'delete':
       return <DeleteThreatsModal threats={dialog.threats} onClose={onClose} onDone={(ids) => (onDeleted?.(ids), onClose())} />
   }

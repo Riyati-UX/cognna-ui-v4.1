@@ -6,11 +6,10 @@ import { Icon } from '@/components/ui/Icon'
 import { useToast } from '@/components/ui/Toast'
 import { useMockQuery } from '@/hooks/useMockQuery'
 import { cn } from '@/lib/cn'
-import { withFlags } from '@/lib/url'
 import { api } from '@/mocks/api'
 import { currentRole } from '@/mocks/session'
 import { assetNames, type CaseRecord } from '@/mocks/respond/cases'
-import { Avatar, Field, fmtDate, fmtDur, initialsOf, severityLabel, SeveritySelector, StatusSelector } from './caseMeta'
+import { Avatar, Field, fmtDate, fmtDur, initialsOf, severityLabel, SeveritySelector, StatusSelector, caseHref } from './caseMeta'
 import type { CaseAction } from './CaseDialogs'
 import { FloatingMenu } from './FloatingMenu'
 import { AssignPanel, TagsPanel, WatchersPanel } from './Pickers'
@@ -127,7 +126,7 @@ export function CaseHeader({
   onClose?: () => void
 }) {
   const toast = useToast()
-  const pageLink = withFlags(`/respond/cases/${c.id}`)
+  const pageLink = caseHref(`/respond/cases/${c.id}`)
   const copy = () => {
     void navigator.clipboard?.writeText(`${window.location.origin}/respond/cases/${c.id}`).catch(() => undefined)
     toast({ tone: 'success', title: 'Link copied', body: `The link to ${c.id} is on your clipboard.` })
@@ -226,7 +225,7 @@ export function VerdictCard({ c }: { c: CaseRecord }) {
           <Field label="Approved by">
             {v.approvedBy} · {v.at}
           </Field>
-          <Link to={withFlags(`/detect/threats/${v.threat}`)} className="col-span-2 text-center text-sm font-medium text-link underline underline-offset-4">
+          <Link to={caseHref(`/detect/threats/${v.threat}`)} className="col-span-2 text-center text-sm font-medium text-link underline underline-offset-4">
             Open the verdict on {v.threat}
           </Link>
         </div>
@@ -241,7 +240,7 @@ export function ThreatChips({ c, onAdd, onRemove }: { c: CaseRecord; onAdd?: () 
     <div className="flex flex-wrap items-center gap-2">
       {c.threats.map((t) => (
         <span key={t} className="animate-pop inline-flex h-8 items-center gap-1 rounded-md bg-control px-2 text-sm font-medium text-fg-secondary">
-          <Link to={withFlags(`/detect/threats/${t}`)} className="hover:text-link hover:underline">
+          <Link to={caseHref(`/detect/threats/${t}`)} className="hover:text-link hover:underline">
             {t}
           </Link>
           {onRemove && (
@@ -370,7 +369,7 @@ export function CaseFields({ c, onChange, cols = 2, extra }: { c: CaseRecord; on
       <Field label="Assets">
         <span className="flex flex-wrap gap-x-2">
           {c.assets.map((a) => (
-            <Link key={a} to={withFlags(`/discover/assets/${a}`)} className="text-link hover:underline">
+            <Link key={a} to={caseHref(`/discover/assets/${a}`)} className="text-link hover:underline">
               {assetNames[a] ?? a}
             </Link>
           ))}
@@ -379,7 +378,7 @@ export function CaseFields({ c, onChange, cols = 2, extra }: { c: CaseRecord; on
       {c.hunts.length > 0 && (
         <Field label="Hunts">
           {c.hunts.map((h) => (
-            <Link key={h} to={withFlags(`/investigate/hunting/${h}`)} className="text-link hover:underline">
+            <Link key={h} to={caseHref(`/investigate/hunting/${h}`)} className="text-link hover:underline">
               {h}
             </Link>
           ))}

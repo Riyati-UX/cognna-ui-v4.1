@@ -7,6 +7,7 @@ import { RuleRequestsTable } from '@/patterns/custom-detections/RuleRequestsTabl
 import { CveDetails, CveDetailsSkeleton } from '@/patterns/vuln-detections/CveDetails'
 import { CveList } from '@/patterns/vuln-detections/CveList'
 import { ExportAsPanel } from '@/patterns/vuln-detections/ExportMenu'
+import { IntelFeedCard, IntelPost } from '@/patterns/detect/OverviewWidgets'
 import { DateRangePicker } from './DateRangePicker'
 import { TimeRangePanel } from './IntelFilterMenu'
 import { IntelKpiCard } from './MitreMatrixPage'
@@ -109,6 +110,20 @@ export function DetectExtrasGallery() {
           </V>
           <V name="Custom date range">
             <DateRangePicker initial={{ from: '2026-10-14', to: '2026-10-30' }} onApply={noop} onCancel={noop} />
+          </V>
+        </div>
+      </S>
+      <S title="Detect / Intel feed · Intel post" node="311:69097 · 311:69053">
+        <div className="flex flex-wrap items-start gap-8">
+          <V name="Intel post">
+            <ul className="w-[420px]">
+              <IntelPost post={{ id: 'g1', liked: 'Mohammed R liked', time: '3h', text: 'New IOC set published: 14 C2 domains tied to the APT39 phishing wave now block automatically across your tenants.', comments: 46, reposts: 18, likes: 363 }} />
+            </ul>
+          </V>
+          <V name="Intel feed (Detect overview card)">
+            <div className="w-[545px]">
+              <IntelFeedCard />
+            </div>
           </V>
         </div>
       </S>

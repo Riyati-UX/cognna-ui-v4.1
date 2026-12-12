@@ -149,7 +149,7 @@ export function RulesTable({
         key: 'value',
         header: 'Value',
         cell: (r) => (
-          <span className="block max-w-[420px] truncate font-mono text-xs text-fg" title={r.value}>
+          <span className="block max-w-[420px] truncate text-fg" title={r.value}>
             {r.value}
           </span>
         ),

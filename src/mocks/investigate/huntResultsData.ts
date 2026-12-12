@@ -4,6 +4,8 @@
  * Organizations are fictional (same names as Respond › Cases).
  */
 
+import { hunts } from './huntingData'
+
 export type HuntResultStatus = 'Cancelled' | 'In progress' | 'Failed' | 'Finished with error(s)' | 'Finished'
 export type HuntSeverity = 'critical' | 'high' | 'medium' | 'low' | 'custom'
 export type HuntType = 'Custom hunt' | 'Threat Intelligence'
@@ -181,8 +183,45 @@ const seeds: Seed[] = [
 
 export const huntResults: HuntResult[] = seeds.map((s, i) => {
   const { assetCount, hits, ...rest } = s
+  // A result is one run of a hunt: show the hunt's own name and type (Investigate › Hunting).
+  const hunt = hunts.find((h) => h.id === s.huntId)
+  if (hunt) {
+    rest.title = hunt.name
+    rest.huntType = hunt.huntType === 'Threat Intelligence Hunt' ? 'Threat Intelligence' : 'Custom hunt'
+  }
   const assets = makeAssets(assetCount, s.status, i * 3)
   const r: HuntResult = { ...rest, description: desc(s.title), assets, detections: [] }
   r.detections = makeDetections(r, hits)
   return r
 })
+
+let runSeq = 201 + huntResults.length
+
+/** Adds an "In progress" result for a hunt that was just started (hunt builder · Hunt now). Returns its id. */
+export function addHuntRun(input: {
+  huntId: string
+  title: string
+  severity: HuntSeverity
+  huntType: HuntType
+  org: string
+  startedBy: string
+  rulesAdded: number
+  query: string
+  hosts: { id: string; name: string; os: string; ip: string; status: 'Active' | 'Inactive' }[]
+}): string {
+  while (huntResults.some((r) => r.id === `HR-${runSeq}`)) runSeq++
+  const id = `HR-${runSeq++}`
+  const { hosts, ...rest } = input
+  huntResults.unshift({
+    ...rest,
+    id,
+    description: desc(input.title),
+    createdAt: new Date().toISOString(),
+    endedAt: null,
+    status: 'In progress',
+    progress: { done: 0, total: hosts.length },
+    assets: hosts.map((h) => ({ id: h.id, hostname: h.name, os: h.os === 'Mac' ? 'macOS' : h.os, ip: h.ip, status: h.status, scan: 'In progress' as const })),
+    detections: [],
+  })
+  return id
+}

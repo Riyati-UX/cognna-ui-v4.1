@@ -1,3 +1,4 @@
+import { caseHref } from './caseMeta'
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { Activity01Icon, ArrowDown01Icon, Copy01Icon, InformationCircleIcon, Note01Icon, Shield01Icon } from '@hugeicons/core-free-icons'
@@ -7,7 +8,6 @@ import { TableEmptyState } from '@/components/blocks/TableEmptyState'
 import { useToast } from '@/components/ui/Toast'
 import { useMockQuery } from '@/hooks/useMockQuery'
 import { cn } from '@/lib/cn'
-import { withFlags } from '@/lib/url'
 import { api } from '@/mocks/api'
 import type { CaseRecord, ClaimProbe, Coverage } from '@/mocks/respond/cases'
 
@@ -80,7 +80,7 @@ function PathGraph({ entities, relations, steps }: { entities: { kind: string; n
         )
         const cls = 'absolute top-[34%] flex w-[18%] -translate-x-1/2 -translate-y-1/2 flex-col rounded-md border border-line-brand bg-raised px-2 py-1.5'
         return e.asset ? (
-          <Link key={e.name} to={withFlags(`/discover/assets/${e.asset}`)} className={cn(cls, 'hover:border-line-focus')} style={{ left: `${ex(i)}%`, top: '40%' }}>
+          <Link key={e.name} to={caseHref(`/discover/assets/${e.asset}`)} className={cn(cls, 'hover:border-line-focus')} style={{ left: `${ex(i)}%`, top: '40%' }}>
             {inner}
           </Link>
         ) : (

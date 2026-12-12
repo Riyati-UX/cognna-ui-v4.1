@@ -91,6 +91,8 @@ export interface ContainRequest {
   action: ContainActionId
   vendorIds: string[]
   domain?: string
+  /** Why the routing policy was overridden (audit trail). */
+  reason?: string
 }
 
 export const assetsApi = {

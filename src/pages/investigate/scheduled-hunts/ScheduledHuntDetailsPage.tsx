@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useBlocker, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { Alert02Icon, ArrowLeft02Icon, ArrowRight02Icon } from '@hugeicons/core-free-icons'
+import { Alert02Icon } from '@hugeicons/core-free-icons'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
@@ -12,15 +12,16 @@ import { api } from '@/mocks/api'
 import type { ScheduledHunt } from '@/mocks/investigate/hunting'
 import type { HuntHost, HuntRule } from '@/mocks/investigate/huntingData'
 import { AddRuleModal, type AddRuleResult } from '@/patterns/hunting/AddRuleModal'
-import { HuntActionBar } from '@/patterns/hunting/HuntActionBar'
+import { BackIcon, BarButton, HuntActionBar, NextIcon } from '@/patterns/hunt-builder/HuntActionBar'
 import { HuntConfiguration } from '@/patterns/hunting/HuntConfiguration'
 import { ConfirmDialog, useAction } from '@/patterns/hunting/HuntDialogs'
-import { HuntSteps, type HuntStep } from '@/patterns/hunting/HuntSteps'
-import { HuntSummaryPanel, HuntSummarySkeleton } from '@/patterns/hunting/HuntSummaryPanel'
+import { HuntSteps } from '@/patterns/hunt-builder/HuntSteps'
+import { HuntSummaryPanel, HuntSummarySkeleton, summaryOfListed } from '@/patterns/hunt-builder/HuntSummaryPanel'
 import { AddHostModal, HostsTable } from '@/patterns/hunting/HostsTable'
-import { RulesTable } from '@/patterns/hunting/RulesTable'
+import { RulesTable } from '@/patterns/hunt-builder/RulesTable'
 import { ScheduleHuntModal } from '@/patterns/hunting/ScheduleHuntModal'
 
+type HuntStep = 'rules' | 'hosts' | 'configurations'
 type Draft = Pick<ScheduledHunt, 'rules' | 'hosts' | 'config' | 'notifications' | 'repeat'>
 let ruleSeq = 9000
 
@@ -113,9 +114,10 @@ export function ScheduledHuntDetailsPage() {
   }
 
   const crumbs = [
+    { label: 'Home', to: withFlags('/') },
     { label: mod.label, to: withFlags(mod.to) },
     { label: 'Scheduled Hunting', to: withFlags('/investigate/scheduled-hunts', ['state', 'access']) },
-    { label: 'Details' },
+    { label: q.data?.title ?? 'Details' },
   ]
   const back = () => navigate(withFlags('/investigate/scheduled-hunts', ['state', 'access']))
 
@@ -142,17 +144,18 @@ export function ScheduledHuntDetailsPage() {
       <PageHeader title="Hunt now" breadcrumb={crumbs} />
       <div className="flex items-start gap-6">
         {huntQ.status === 'success' ? (
-          <HuntSummaryPanel key={step} hunt={huntQ.data} open={step === 'rules' ? ['name'] : ['description']} ruleCount={draft?.rules.length} />
+          <HuntSummaryPanel key={step} hunt={summaryOfListed(huntQ.data).hunt} rules={draft?.rules ?? summaryOfListed(huntQ.data).rules} open={step === 'rules' ? 'name' : 'description'} />
         ) : (
           <HuntSummarySkeleton />
         )}
         <div className="flex min-w-0 flex-1 flex-col gap-6">
-          <HuntSteps current={step} onStep={go} />
+          <HuntSteps current={step === 'configurations' ? 'config' : step} onStep={(s) => go(s === 'config' ? 'configurations' : s)} freeNav />
           {!draft ? (
             <div className="skeleton h-[560px] rounded-[20px]" />
           ) : step === 'rules' ? (
             <RulesTable
               rules={draft.rules}
+              huntName={q.data?.title}
               status="success"
               readOnly={readOnly}
               onAdd={() => setRuleModal({})}
@@ -178,35 +181,35 @@ export function ScheduledHuntDetailsPage() {
 
       <HuntActionBar onCancel={back}>
         {step === 'rules' && !readOnly && (
-          <Button variant="secondary" size="lg" onClick={() => navigate(withFlags(`/investigate/hunting/new?from=${q.data?.huntId ?? ''}&step=schedule`, ['state']))} disabled={!q.data}>
+          <BarButton onClick={() => navigate(withFlags(`/investigate/hunting/${q.data?.huntId ?? ''}`, ['state', 'access']))} disabled={!q.data}>
             Edit
-          </Button>
+          </BarButton>
         )}
         {step !== 'rules' && (
-          <Button variant="secondary" size="lg" onClick={() => go(step === 'configurations' ? 'hosts' : 'rules')} leftIcon={<Icon icon={ArrowLeft02Icon} size={20} />}>
+          <BarButton onClick={() => go(step === 'configurations' ? 'hosts' : 'rules')} leftIcon={BackIcon}>
             Back
-          </Button>
+          </BarButton>
         )}
         {step !== 'configurations' && (
-          <Button variant="secondary" size="lg" onClick={() => go(step === 'rules' ? 'hosts' : 'configurations')} rightIcon={<Icon icon={ArrowRight02Icon} size={20} />}>
+          <BarButton onClick={() => go(step === 'rules' ? 'hosts' : 'configurations')} rightIcon={NextIcon}>
             Next
-          </Button>
+          </BarButton>
         )}
         {step === 'configurations' && !readOnly && (
-          <Button variant="secondary" size="lg" disabled={!dirty} onClick={() => (saveAct.reset(), setConfirmSave(true))}>
+          <BarButton disabled={!dirty} onClick={() => (saveAct.reset(), setConfirmSave(true))}>
             Save
-          </Button>
+          </BarButton>
         )}
-        <Button size="lg" onClick={huntNow} loading={huntAct.busy} disabled={!draft}>
+        <BarButton variant="primary" onClick={huntNow} loading={huntAct.busy} disabled={!draft}>
           Hunt now
-        </Button>
+        </BarButton>
       </HuntActionBar>
 
       {ruleModal && <AddRuleModal initial={ruleModal.edit} onClose={() => setRuleModal(null)} onSubmit={submitRule} />}
       {removeRule && draft && (
         <ConfirmDialog
           title="Remove rule"
-          description="Are you sure you want remove this rule from the list?"
+          description="Remove this rule from the scheduled hunt? Save to apply the change."
           onClose={() => setRemoveRule(null)}
           onConfirm={() => {
             patch({ rules: draft.rules.filter((r) => r.id !== removeRule.id) })
@@ -229,7 +232,7 @@ export function ScheduledHuntDetailsPage() {
       {removeHost && draft && (
         <ConfirmDialog
           title="Remove host"
-          description="Are you sure you want remove this host from the list?"
+          description="Remove this host from the scheduled hunt? Save to apply the change."
           onClose={() => setRemoveHost(null)}
           onConfirm={() => {
             patch({ hosts: draft.hosts.filter((h) => h.id !== removeHost.id) })
@@ -241,7 +244,7 @@ export function ScheduledHuntDetailsPage() {
       {confirmSave && (
         <ConfirmDialog
           title="Save changes"
-          description="Are you sure you want save your edits?"
+          description="The next scheduled run will use your updated rules, hosts and settings."
           tone="default"
           busy={saveAct.busy}
           error={saveAct.error}

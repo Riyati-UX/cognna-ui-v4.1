@@ -47,10 +47,11 @@ export function ThreatPage() {
   const onAction = useMoreAction(setDialog)
   useEffect(() => setThreat(q.data ?? null), [q.data])
   const home = moduleById('home')
+  const detect = moduleById('detect')
   const active = (tabs.some((t) => t.id === tab) ? tab : 'overview') as TabId
   const go = (t: TabId) => navigate(threatLink(id, t === 'overview' ? undefined : t))
 
-  const crumbs = [{ label: home.label, to: withFlags(home.to) }, { label: 'Detect', to: withFlags('/detect') }, { label: 'Threat Detections', to: withFlags('/detect/threats') }, { label: 'Threat details' }]
+  const crumbs = [{ label: home.label, to: withFlags(home.to) }, { label: detect.label, to: withFlags(detect.to) }, { label: detect.pages[1].label, to: withFlags(detect.pages[1].to, ['state', 'fail', 'widget', 'threat']) }, { label: 'Threat details' }]
 
   if (q.status === 'error')
     return (

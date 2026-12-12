@@ -157,20 +157,16 @@ export function TechniqueDrawer({
               </span>
             )}
             <div className="flex items-center justify-between gap-4">
-              <button
-                type="button"
-                onClick={() =>
-                  toast({
-                    tone: 'info',
-                    title: `${code} on MITRE ATT&CK`,
-                    body: 'The MITRE ATT&CK knowledge base opens outside the platform.',
-                  })
-                }
+              <a
+                href={`https://attack.mitre.org/techniques/${code}/`}
+                target="_blank"
+                rel="noreferrer"
+                title={`${code} on MITRE ATT&CK (opens in a new tab)`}
                 className="inline-flex items-center gap-2 text-left text-lg font-medium text-link hover:underline"
               >
                 {t.name}
                 <Icon icon={SquareArrowUpRightIcon} size={18} />
-              </button>
+              </a>
               <Link
                 to={withFlags(`/investigate/hunting/new?technique=${code}`)}
                 className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md border border-line-overlay bg-control px-3 text-sm font-medium transition-colors hover:bg-secondary-hover"

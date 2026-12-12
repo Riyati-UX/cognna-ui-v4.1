@@ -75,7 +75,7 @@ export function HuntResultDetailsPage() {
   if (q.status === 'error' || (q.status === 'success' && !r)) {
     return (
       <div className="flex flex-col gap-[30px]">
-        <Breadcrumb items={[...crumbs.slice(0, 2), { label: 'Hunt results', to: withFlags('/investigate/hunt-results', ['state']) }, { label: id }]} />
+        <Breadcrumb items={[...crumbs, { label: id }]} />
         <div className="rounded-[20px] border border-[var(--table-border)] bg-alpha-50">
           <TableEmptyState type="error" title={q.status === 'error' ? 'Couldn’t load this hunt result' : 'Hunt result not found'} body={q.error?.message ?? `${id} doesn’t exist or you don’t have access to it.`} onAction={q.refetch} />
           <div className="-mt-8 flex justify-center pb-10">
@@ -90,7 +90,7 @@ export function HuntResultDetailsPage() {
 
   return (
     <div className="flex flex-col gap-[30px]">
-      <Breadcrumb items={[...crumbs.slice(0, 2), { label: 'Hunt results' }]} />
+      <Breadcrumb items={[...crumbs, { label: r ? `${r.id} · ${r.title}` : id }]} />
       {!r ? (
         <DetailsSkeleton />
       ) : (

@@ -67,7 +67,7 @@ function KpiTile({ kpi, index }: { kpi: StreamKpi; index: number }) {
       <span className="text-xs text-fg-secondary">{kpi.label}</span>
       <span className="flex items-center gap-3">
         <span className="text-xl font-bold">{kpi.value}</span>
-        <DeltaBadge delta={kpi.delta} goodWhenDown={false} />
+        {kpi.delta !== 0 && <DeltaBadge delta={kpi.delta} goodWhenDown={false} />}
       </span>
       <Sparkline values={kpi.trend} tone={bad ? 'red' : 'green'} width={288} height={20} wave />
       <span className="text-xs text-fg-muted">vs last session</span>

@@ -1,5 +1,6 @@
 /** Dummy data — Detect › Vulnerability detections (CVEs found on assets). Hosts are fictional. */
 import type { Severity } from '../types'
+import { assetsSeed } from '../discover/assetsData'
 
 export type CvePatchStatus = 'Patched' | 'Unpatched'
 
@@ -80,20 +81,13 @@ const seeds: Seed[] = [
   ['CVE-2024-43451', 'NTLM hash disclosure spoofing', 'Minimal interaction with a crafted file discloses the NTLMv2 hash of the user.', 'medium', 6.5, 'windows-mshtml 11.0.22621'],
 ]
 
-/** Asset ids follow the shared ast-001… scheme (names match the Assets mocks where they exist). */
-const assets: [id: string, name: string][] = [
-  ['ast-001', 'FIN-WS-042'],
-  ['ast-002', 'FIN-SRV-02'],
-  ['ast-007', 'WEB-PORTAL-01'],
-  ['ast-008', 'VPN-GW-01'],
-  ['ast-009', 'FILE-SRV-07'],
-  ['ast-005', 'HR-LT-117'],
-  ['ast-010', 'VPN-GW-02'],
-  ['ast-011', 'BUILD-SRV-03'],
-  ['ast-006', 'DB-PCI-07'],
-  ['ast-003', 'FW-EDGE-02'],
-  ['ast-004', 'WIN-FIN-0231'],
-]
+/** Asset ids follow the shared ast-001… scheme; names come from Discover › Assets so the link lands on the same host. */
+const assetName = (id: string) => assetsSeed.find((a) => a.id === id)?.hostname ?? id
+const assets: [id: string, name: string][] = (
+  [
+    'ast-001', 'ast-002', 'ast-007', 'ast-008', 'ast-009', 'ast-005', 'ast-010', 'ast-011', 'ast-006', 'ast-003', 'ast-004',
+  ]
+).map((id) => [id, assetName(id)])
 const software = ['Windows-23', 'Windows-22', 'Windows-21', 'Windows-20', 'Windows-19', 'Windows-18', 'Windows-17', 'Windows-16', 'Ubuntu-22.04', 'RHEL-9']
 
 const DAY = 86_400_000

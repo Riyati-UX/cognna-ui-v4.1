@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { Breadcrumb } from '@/components/layout/Breadcrumb'
 import { moduleById } from '@/lib/modules'
 import { withFlags } from '@/lib/url'
@@ -31,7 +32,21 @@ import {
 export function DetectOverviewPage() {
   const home = moduleById('home')
   const detect = moduleById('detect')
-  const [range, setRange] = useState(() => presetRanges.find((r) => r.id === new URLSearchParams(window.location.search).get('range')) ?? defaultRange)
+  const [sp, setSp] = useSearchParams()
+  const [range, setRangeState] = useState(() => presetRanges.find((r) => r.id === sp.get('range')) ?? defaultRange)
+  // Keep the preset in the URL so Back from the threats list restores it (custom ranges stay in memory).
+  const setRange = (r: typeof range) => {
+    setRangeState(r)
+    setSp(
+      (p) => {
+        const n = new URLSearchParams(p)
+        if (r.id === 'custom' || r.id === defaultRange.id) n.delete('range')
+        else n.set('range', r.id)
+        return n
+      },
+      { replace: true },
+    )
+  }
 
   return (
     <div className="flex flex-col gap-[30px]">

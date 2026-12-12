@@ -18,6 +18,12 @@ interface UploadItem {
   progress: number
   state: 'uploading' | 'done' | 'error'
 }
+/** Rule content checks for the single-value types (hash length, IPv4, domain). */
+const contentPatterns: Partial<Record<RuleType, { re: RegExp; msg: string }>> = {
+  Hash: { re: /^[a-f0-9]{32}$|^[a-f0-9]{40}$|^[a-f0-9]{64}$/i, msg: 'Enter an MD5, SHA-1 or SHA-256 hash.' },
+  IP: { re: /^(\d{1,3}\.){3}\d{1,3}$/, msg: 'Enter a valid IPv4 address, e.g. 203.0.113.24.' },
+  Domain: { re: /^[a-z0-9-]+(\.[a-z0-9-]+)+$/i, msg: 'Enter a domain, e.g. update-check.example.' },
+}
 const supported = /\.(pdf|csv|xlsx?|docx?|html?)$/i
 let seq = 0
 
@@ -28,6 +34,7 @@ export type AddRuleResult = { kind: 'manual'; rule: RuleInput } | { kind: 'impor
  * Manually: Severity *, Rule type * → Rule content * (Hash · File name · Domain · IP) or YAML content +
  * MITRE Att&ck tactic * (SIGMA · YARA) [2]–[2.3]. Import: URL or file upload, password-protected files,
  * upload progress / uploaded / error with retry [2.4]–[2.7]. Editing a rule reuses the manual tab.
+ * Shared by Hunting details, Scheduled hunts and the hunt builder (Add new hunt · Start hunt, via `useRuleEditor`).
  */
 export function AddRuleModal({
   onClose,
@@ -36,6 +43,7 @@ export function AddRuleModal({
   error,
   initial,
   initialTab = 'manual',
+  existing = [],
 }: {
   onClose: () => void
   onSubmit: (r: AddRuleResult) => void
@@ -43,6 +51,8 @@ export function AddRuleModal({
   error?: string | null
   initial?: HuntRule
   initialTab?: 'manual' | 'import'
+  /** Rules already in the hunt (duplicate check). */
+  existing?: Pick<HuntRule, 'id' | 'type' | 'value'>[]
 }) {
   const [tab, setTab] = useState<'manual' | 'import'>(initial ? 'manual' : initialTab)
   const [severity, setSeverity] = useState<HuntSeverity | ''>(initial?.severity ?? '')
@@ -60,7 +70,15 @@ export function AddRuleModal({
   const errs = {
     severity: !severity ? 'Severity is required.' : undefined,
     type: !type ? 'Rule type is required.' : undefined,
-    content: type && !content.trim() ? 'Rule content is required.' : undefined,
+    content: !type
+      ? undefined
+      : !content.trim()
+        ? 'Rule content is required.'
+        : contentPatterns[type] && !contentPatterns[type]!.re.test(content.trim())
+          ? contentPatterns[type]!.msg
+          : existing.some((r) => r.id !== initial?.id && r.type === type && r.value.toLowerCase() === content.trim().toLowerCase())
+            ? 'This rule is already in the hunt.'
+            : undefined,
     mitre: yaml && !mitre.length ? 'Pick at least one tactic.' : undefined,
     source: !url.trim() && !files.some((f) => f.state === 'done') ? 'Add a URL or upload a file.' : undefined,
     url: url.trim() && !/^https?:\/\/\S+\.\S+/.test(url.trim()) ? 'Enter a valid URL, e.g. https://intel.example/rules.csv' : undefined,

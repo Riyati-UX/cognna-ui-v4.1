@@ -230,8 +230,17 @@ function TreeView({ chain, host }: { chain: ProcessNode[]; host: string }) {
 }
 
 function Node({ p, active, hovered, onHover, onSelect, alert }: { p: ProcessNode; active: boolean; hovered: boolean; onHover: (h: boolean) => void; onSelect: () => void; alert: boolean }) {
+  // The full command line opens below the node, or above it when there's no room before the viewport edge.
+  const [above, setAbove] = useState(false)
   return (
-    <div className="relative" onMouseEnter={() => onHover(true)} onMouseLeave={() => onHover(false)}>
+    <div
+      className="relative"
+      onMouseEnter={(e) => {
+        setAbove(e.currentTarget.getBoundingClientRect().bottom + 160 > window.innerHeight)
+        onHover(true)
+      }}
+      onMouseLeave={() => onHover(false)}
+    >
       <button
         type="button"
         data-alert={alert || undefined}
@@ -257,7 +266,7 @@ function Node({ p, active, hovered, onHover, onSelect, alert }: { p: ProcessNode
         </span>
       </button>
       {hovered && p.cmd.length > 48 && (
-        <div role="tooltip" className="animate-fade absolute top-full left-0 z-20 mt-2 w-[460px] rounded-md bg-tooltip p-3 font-mono text-xs break-all text-fg-secondary shadow-tooltip">
+        <div role="tooltip" className={cn('animate-fade absolute left-0 z-20 w-[460px] rounded-md bg-tooltip p-3 font-mono text-xs break-all text-fg-secondary shadow-tooltip', above ? 'bottom-full mb-2' : 'top-full mt-2')}>
           {p.cmd}
         </div>
       )}

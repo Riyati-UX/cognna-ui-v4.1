@@ -77,8 +77,9 @@ export interface NewCaseInput {
 export const casesApi = {
   list: () => respond(visible(), []),
   get: (id: string) => {
-    const c = cases.find((x) => x.id === id)
-    return c ? respond(c, c) : Promise.reject(new Error(`${id} doesn’t exist or was deleted.`))
+    // Client users only see their own organisation's cases (same rule as the list).
+    const c = visible().find((x) => x.id === id)
+    return c ? respond(c, c) : wait().then(() => Promise.reject(new Error(`${id} doesn’t exist, was deleted, or isn’t shared with your organization.`)))
   },
   analysts: () => respond(analysts, analysts),
   threats: () => respond(threats, threats),

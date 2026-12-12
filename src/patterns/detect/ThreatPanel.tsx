@@ -99,9 +99,9 @@ export function ThreatPanel({ threat, onClose, onChanged, setDialog, onAction }:
           <Link to={threatLink(threat.id)} className="inline-flex w-fit items-center gap-1.5 text-sm font-medium text-link underline underline-offset-2">
             {threat.title} <Icon icon={LinkSquare02Icon} size={16} />
           </Link>
-          <p className="text-sm font-medium">
+          <div className="flex items-center gap-1 text-sm font-medium">
             Associated case(s): <CasesLink threat={threat} />
-          </p>
+          </div>
           <div className="flex flex-wrap items-center gap-2">
             <Popover align="start" trigger={({ open, toggle }) => (
               <button type="button" aria-label={`Severity: ${threat.severity}. Change`} aria-expanded={open} onClick={toggle} className="flex items-center gap-1">

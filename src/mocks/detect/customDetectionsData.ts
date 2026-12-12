@@ -52,7 +52,8 @@ const seed: Omit<RuleRequest, 'id' | 'createdOn' | 'organization'>[] = [
   { name: 'Phish Click', description: 'Alert when a user opens a link flagged by the mail gateway after delivery.', severity: 'medium', requestedBy: 'Khaled Aymen', status: 'Declined' },
 ]
 
-const orgs = ['Najd Logistics Co.', 'Tihama Retail Group', 'Qamar Health Holding', 'Sahel Energy Services']
+// Same organizations as the rest of the platform (Respond › Cases), so ?role=client can scope to its own.
+const orgs = ['Nexus Financial', 'Najd Energy', 'Gulf Retail', 'Nimbus Health']
 
 export const ruleRequests: RuleRequest[] = seed.map((r, i) => ({
   ...r,

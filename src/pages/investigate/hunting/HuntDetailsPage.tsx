@@ -11,11 +11,11 @@ import { withFlags } from '@/lib/url'
 import { api } from '@/mocks/api'
 import type { HuntRule } from '@/mocks/investigate/huntingData'
 import { AddRuleModal, type AddRuleResult } from '@/patterns/hunting/AddRuleModal'
-import { HuntActionBar } from '@/patterns/hunting/HuntActionBar'
+import { BarButton, HuntActionBar } from '@/patterns/hunt-builder/HuntActionBar'
 import { ConfirmDialog, HuntLimitDialog, useAction } from '@/patterns/hunting/HuntDialogs'
 import { HuntInformationForm, validateHuntInfo, type HuntInfo, type HuntInfoErrors } from '@/patterns/hunting/HuntInformationForm'
-import { HuntSummaryPanel, HuntSummarySkeleton } from '@/patterns/hunting/HuntSummaryPanel'
-import { RulesTable } from '@/patterns/hunting/RulesTable'
+import { HuntSummaryPanel, HuntSummarySkeleton, summaryOfListed } from '@/patterns/hunt-builder/HuntSummaryPanel'
+import { RulesTable } from '@/patterns/hunt-builder/RulesTable'
 
 /**
  * Figma: Investigate › Hunting details (page 1:15512) — "[1] Hunting details" (357:124985),
@@ -68,6 +68,7 @@ export function HuntDetailsPage() {
     if (rulesQ.status === 'success') setRules(rulesQ.data)
   }, [rulesQ.status, rulesQ.data])
 
+  const intel = huntQ.data?.huntType === 'Threat Intelligence Hunt'
   const dirty = !!info && !!saved && JSON.stringify(info) !== JSON.stringify(saved)
   const blocker = useBlocker(({ currentLocation, nextLocation }) => dirty && !leaving.current && currentLocation.pathname !== nextLocation.pathname)
 
@@ -121,10 +122,10 @@ export function HuntDetailsPage() {
 
   const start = async () => {
     if (!info) return
-    const e = validateHuntInfo(info)
+    const e = validateHuntInfo(info, intel)
     setErrors(e)
     if (Object.keys(e).length) {
-      toast({ tone: 'error', title: 'Fill in the required fields', body: 'Hunt title, Origin Country and Sector are required to start hunting.' })
+      toast({ tone: 'error', title: 'Fill in the required fields', body: intel ? 'Hunt title, Origin Country and Sector are required to start hunting.' : 'Hunt title is required to start hunting.' })
       return
     }
     setStarting(true)
@@ -135,7 +136,7 @@ export function HuntDetailsPage() {
       }
       const ok = await api.hunting.canStartHunt()
       if (!ok) return setLimit(true)
-      leave(`/investigate/hunting/new?from=${id}&step=start`)
+      leave(`/investigate/hunting/new/start?hunt=${id}`)
     } catch (err) {
       toast({ tone: 'error', title: 'Couldn’t save the hunt', body: (err as Error).message })
     } finally {
@@ -144,9 +145,10 @@ export function HuntDetailsPage() {
   }
 
   const crumbs = [
+    { label: 'Home', to: withFlags('/') },
     { label: mod.label, to: withFlags(mod.to) },
     { label: 'Hunting', to: withFlags('/investigate/hunting') },
-    { label: 'Details' },
+    { label: huntQ.data?.name ?? 'Details' },
   ]
 
   if (huntQ.status === 'error')
@@ -171,16 +173,17 @@ export function HuntDetailsPage() {
     <div className="flex flex-col gap-[30px]">
       <Breadcrumb items={crumbs} />
       <div className="flex items-start gap-6">
-        {huntQ.status === 'success' ? <HuntSummaryPanel hunt={huntQ.data} ruleCount={rules?.length} /> : <HuntSummarySkeleton />}
+        {huntQ.status === 'success' ? <HuntSummaryPanel hunt={summaryOfListed(huntQ.data).hunt} rules={rules ?? summaryOfListed(huntQ.data).rules} /> : <HuntSummarySkeleton />}
         <div className="flex min-w-0 flex-1 flex-col gap-6">
           {info ? (
             <HuntInformationForm
               value={info}
               onChange={(v) => {
                 setInfo(v)
-                if (Object.keys(errors).length) setErrors(validateHuntInfo(v))
+                if (Object.keys(errors).length) setErrors(validateHuntInfo(v, intel))
               }}
               errors={errors}
+              intel={intel}
               disabled={starting}
             />
           ) : (
@@ -188,6 +191,7 @@ export function HuntDetailsPage() {
           )}
           <RulesTable
             rules={rules}
+            huntName={huntQ.data?.name}
             status={rulesQ.status === 'success' && rules ? 'success' : rulesQ.status === 'error' ? 'error' : 'loading'}
             onRetry={rulesQ.refetch}
             onAdd={() => (ruleAct.reset(), setRuleModal({}))}
@@ -197,12 +201,12 @@ export function HuntDetailsPage() {
         </div>
       </div>
       <HuntActionBar onCancel={() => navigate(withFlags('/investigate/hunting', ['state', 'modal', 'rules']))}>
-        <Button variant="secondary" size="lg" onClick={() => (delAct.reset(), setDeleteHunt(true))} disabled={huntQ.status !== 'success'} leftIcon={<Icon icon={Delete02Icon} size={20} />}>
+        <BarButton onClick={() => (delAct.reset(), setDeleteHunt(true))} disabled={huntQ.status !== 'success'} leftIcon={<Icon icon={Delete02Icon} size={20} />}>
           Delete
-        </Button>
-        <Button size="lg" onClick={start} loading={starting} disabled={huntQ.status !== 'success'}>
+        </BarButton>
+        <BarButton variant="primary" onClick={start} loading={starting} disabled={huntQ.status !== 'success'}>
           Start Hunting
-        </Button>
+        </BarButton>
       </HuntActionBar>
 
       {ruleModal && (
@@ -231,7 +235,7 @@ export function HuntDetailsPage() {
       {deleteHunt && (
         <ConfirmDialog
           title="Delete Hunt"
-          description="You will delete this hunt, please make sure before to do that"
+          description="This permanently deletes the hunt and its rules. Its past runs stay in Hunt Results."
           busy={delAct.busy}
           error={delAct.error}
           onConfirm={confirmDeleteHunt}

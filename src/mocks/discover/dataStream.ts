@@ -25,7 +25,12 @@ let streams: StreamRow[] = structuredClone(seedStreams)
 let views: SavedView[] = structuredClone(seedViews)
 
 export const dataStreamApi = {
-  overview: () => respond<StreamKpi[]>(streamKpis, streamKpis),
+  // Empty state: no sources connected → zeroed KPIs (consistent with the empty table).
+  overview: () =>
+    respond<StreamKpi[]>(
+      streamKpis,
+      streamKpis.map((k) => ({ ...k, value: k.id === 'ingested' ? '0 GB' : '0', delta: 0, trend: k.trend.map(() => 0) })),
+    ),
   list: () => respond<StreamRow[]>(streams, []),
   tagPool: () => streamTagPool,
   setTags: (id: string, tags: string[]) =>

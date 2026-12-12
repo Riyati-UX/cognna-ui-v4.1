@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState, type ReactNode } from 'react'
-import { Alert02Icon, ArrowDown01Icon, ComputerTerminal01Icon, Edit02Icon, Shield01Icon } from '@hugeicons/core-free-icons'
+import { Alert02Icon, ArrowDown01Icon, Edit02Icon } from '@hugeicons/core-free-icons'
 import { Modal } from '@/components/ui/Modal'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
@@ -9,6 +9,8 @@ import { useToast } from '@/components/ui/Toast'
 import { useMockQuery } from '@/hooks/useMockQuery'
 import { cn } from '@/lib/cn'
 import { api } from '@/mocks/api'
+import type { Asset } from '@/mocks/discover/assets'
+import { ContainModal } from '@/patterns/assets/AssetDialogs'
 import { closeReasons, type CaseRecord, type CaseStatus, type ThreatRef } from '@/mocks/respond/cases'
 import type { Severity } from '@/mocks/types'
 import { MenuSelect, severityLabel, severityOrder, statusMeta } from './caseMeta'
@@ -349,44 +351,55 @@ export function FalsePositiveModal({ c, onClose, onDone, unmark }: { c: CaseReco
   )
 }
 
-/** Quarantine / Run a command — reuse Discover › Assets Management [7] (same copy and flow). */
-export function ResponseActionModal({ c, kind, onClose }: { c: CaseRecord; kind: 'quarantine' | 'command'; onClose: () => void }) {
-  const toast = useToast()
-  const [cmd, setCmd] = useState('')
-  const [err, setErr] = useState<string | null>(null)
-  const [busy, setBusy] = useState(false)
-  const run = () => {
-    if (kind === 'command' && !cmd.trim()) return setErr('Enter a command to run.')
-    setBusy(true)
-    api.cases
-      .update(c.id, {})
-      .then(() => {
-        toast({
-          tone: 'success',
-          title: kind === 'quarantine' ? 'Quarantine requested' : 'Command sent',
-          body: kind === 'quarantine' ? `${c.assets.length} asset(s) on ${c.id} will be isolated in a few seconds.` : `“${cmd.trim()}” was sent to ${c.assets.length} asset(s). Results show in the audit trail.`,
-        })
-        onClose()
-      })
-      .catch((e: Error) => toast({ tone: 'error', title: 'Couldn’t run the action', body: e.message }))
-      .finally(() => setBusy(false))
-  }
-  return kind === 'quarantine' ? (
-    <Modal
-      icon={Shield01Icon}
-      tone="warning"
-      title="Quarantine assets?"
-      description={`${c.assets.length} asset(s) linked to ${c.id} lose network access except to Cognna until you release them.`}
-      onClose={onClose}
-      busy={busy}
-      footer={<FooterPair onCancel={onClose} busy={busy} label="Quarantine" onConfirm={run} />}
-    />
-  ) : (
-    <Modal title="Run a command" description={`Runs on the ${c.assets.length} asset(s) linked to ${c.id}.`} width={500} onClose={onClose} busy={busy} footer={<FooterPair onCancel={onClose} busy={busy} label="Run" onConfirm={run} />}>
-      <TextAreaField label="Command" required placeholder="e.g. Get-Process | Sort-Object CPU -Descending" value={cmd} error={err ?? undefined} onChange={(e) => (setCmd(e.target.value), setErr(null))} />
-      <p className="mt-3 flex items-center gap-2 text-xs text-fg-muted">
-        <Icon icon={ComputerTerminal01Icon} size={14} /> Commands run with the sensor’s service account.
-      </p>
+/**
+ * Quarantine / Run a command — Figma reuses Discover › Assets Management [7] ("Pattern / Assets / Containment form").
+ * Loads the case's assets; with more than one, asks which host first, then opens the shared ContainModal
+ * (Quarantine preselected, or the action list for Run a command).
+ */
+export function CaseContainModal({ c, kind, onClose }: { c: CaseRecord; kind: 'quarantine' | 'command'; onClose: () => void }) {
+  const fetch = useCallback(() => Promise.all(c.assets.map((id) => api.assets.get(id))), [c.assets])
+  const q = useMockQuery(fetch)
+  const [picked, setPicked] = useState<Asset | null>(null)
+  const only = q.status === 'success' && q.data.length === 1 ? q.data[0] : null
+  const target = picked ?? only
+  if (target) return <ContainModal asset={target} initialAction={kind === 'quarantine' ? 'quarantine' : undefined} onClose={onClose} onDone={() => undefined} />
+  const title = kind === 'quarantine' ? 'Quarantine an asset' : 'Run a command'
+  if (!c.assets.length || (q.status === 'success' && !q.data.length))
+    return (
+      <Modal icon={Alert02Icon} tone="warning" title={title} description={`No assets are linked to ${c.id}. Link a threat with an affected host first.`} onClose={onClose} footer={<Button variant="secondary" size="lg" onClick={onClose}>Close</Button>} />
+    )
+  return (
+    <Modal title={title} description={`${c.id} has ${c.assets.length} linked assets. Choose the host to act on.`} width={500} onClose={onClose} footer={<Button variant="secondary" size="lg" className="w-full" onClick={onClose}>Cancel</Button>}>
+      {q.status === 'error' ? (
+        <NotificationBanner tone="error" title="Couldn’t load the linked assets" action={<Button size="sm" variant="secondary" onClick={q.refetch}>Retry</Button>}>
+          {q.error.message}
+        </NotificationBanner>
+      ) : q.status === 'loading' ? (
+        <div className="flex flex-col gap-3" aria-busy aria-label="Loading assets">
+          {c.assets.map((a) => <span key={a} className="skeleton h-[68px] rounded-lg" />)}
+        </div>
+      ) : (
+        <div role="list" className="flex flex-col gap-3">
+          {q.data.map((a) => (
+            <button
+              key={a.id}
+              type="button"
+              role="listitem"
+              onClick={() => setPicked(a)}
+              className="flex items-center gap-4 rounded-lg border border-line px-4 py-3 text-left transition-colors hover:border-line-strong hover:bg-control-hover"
+            >
+              <span className="flex flex-1 flex-col gap-1">
+                <span className="text-base font-medium">{a.hostname}</span>
+                <span className="text-sm text-fg-muted">
+                  {a.type} · {a.privateIps[0]}
+                  {a.protectedTarget ? ' · Protected target' : ''}
+                </span>
+              </span>
+              <span className="rounded-md bg-control px-2 py-1 text-xs font-medium">{a.status}</span>
+            </button>
+          ))}
+        </div>
+      )}
     </Modal>
   )
 }
@@ -495,9 +508,9 @@ export function useCaseActions({ onChanged, onDeleted }: { onChanged: (c: CaseRe
       case 'unmark-false-positive':
         return <FalsePositiveModal {...p} unmark />
       case 'quarantine':
-        return <ResponseActionModal c={open.c} kind="quarantine" onClose={close} />
+        return <CaseContainModal c={open.c} kind="quarantine" onClose={close} />
       case 'command':
-        return <ResponseActionModal c={open.c} kind="command" onClose={close} />
+        return <CaseContainModal c={open.c} kind="command" onClose={close} />
       case 'add-threats':
         return <AddThreatModal {...p} />
     }

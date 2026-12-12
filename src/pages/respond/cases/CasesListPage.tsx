@@ -14,6 +14,9 @@ import { CaseKpis, SlaSummary, type KpiFilter, type SlaFilter } from '@/patterns
 import { CasesTable } from '@/patterns/cases/CasesTable'
 import { slaBucket } from '@/patterns/cases/caseMeta'
 
+/** List-only params that shouldn't follow the user to other pages. */
+const listParams = () => ['state', 'case', 'tab', 'kpi', 'sla', 'range', 'action', 'id', 'modal', 'threats', ...[...new URLSearchParams(window.location.search).keys()].filter((k) => k.startsWith('f_'))]
+
 const days: Record<DateRange, number> = { '7d': 7, '30d': 30, '60d': 60, '90d': 90 }
 const NOW = new Date('2026-12-12T12:00:00Z').getTime()
 
@@ -85,7 +88,7 @@ export function CasesListPage() {
   return (
     <div className="flex flex-col gap-[30px]">
       <div className="flex flex-col gap-4">
-        <Breadcrumb items={[{ label: 'Home', to: withFlags('/') }, { label: mod.label, to: withFlags(mod.to) }, { label: 'Case Management' }]} />
+        <Breadcrumb items={[{ label: 'Home', to: withFlags('/', listParams()) }, { label: mod.label, to: withFlags(mod.to, listParams()) }, { label: 'Case Management' }]} />
         <h1 className="text-2xl font-medium">Case Management</h1>
       </div>
       <CaseKpis rows={inRange} status={status} value={kpi} onChange={(k) => setParam({ kpi: k === 'all' ? null : k })} />
@@ -101,7 +104,7 @@ export function CasesListPage() {
         onRowClick={(c) => setParam({ case: c.id, tab: null }, false)}
         onAction={(a, c) => (a === 'view' ? setParam({ case: c.id, tab: null }, false) : handle(a, c))}
         onChanged={changed}
-        onCreate={() => navigate(withFlags('/respond/cases/new', ['state', 'case', 'tab']))}
+        onCreate={() => navigate(withFlags('/respond/cases/new', listParams()))}
         initialFilters={initialFilters}
       />
       {openCase && (

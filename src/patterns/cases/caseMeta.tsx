@@ -1,3 +1,4 @@
+import { withFlags } from '@/lib/url'
 import type { ReactNode } from 'react'
 import { ArrowDown01Icon, Cancel01Icon, CheckmarkCircle02Icon, Tick02Icon } from '@hugeicons/core-free-icons'
 import { Badge, type Tone } from '@/components/ui/Badge'
@@ -289,4 +290,25 @@ export function Chip({ children, onRemove, to, removeLabel }: { children: ReactN
       )}
     </span>
   )
+}
+
+/** Case-area params (drawer, filters, review flags) that must not follow a link to another page. */
+export const caseOnlyParams = () => [
+  ...['state', 'tabState', 'case', 'tab', 'kpi', 'sla', 'range', 'action', 'id', 'modal', 'threats', 'panel', 'ai', 'from', 'errors'],
+  ...[...new URLSearchParams(window.location.search).keys()].filter((k) => k.startsWith('f_')),
+]
+/** `withFlags` for links out of a case view: keeps ?role= and the failure flags, drops the case-view state. */
+export const caseHref = (to: string) => withFlags(to, caseOnlyParams())
+
+/** Real CSV download for Export (list toolbar, row ⋯ › Export). */
+export function downloadCasesCsv(name: string, rows: CaseRecord[]) {
+  const head = ['Case ID', 'Status', 'Title', 'Severity', 'SLA', 'Organization', 'Created', 'Created by', 'Assigned to', 'Threats', 'Tags']
+  const esc = (v: string) => (/[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v)
+  const lines = rows.map((r) =>
+    [r.id, statusMeta[r.status].label, r.title, r.severity, slaBucket(r), r.org, r.createdAt, r.createdBy, r.assignee ?? 'Unassigned', r.threats.join(' '), r.tags.join(' ')].map(esc).join(','),
+  )
+  const url = URL.createObjectURL(new Blob([[head.join(','), ...lines].join('\n')], { type: 'text/csv' }))
+  const a = Object.assign(document.createElement('a'), { href: url, download: name })
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
 }

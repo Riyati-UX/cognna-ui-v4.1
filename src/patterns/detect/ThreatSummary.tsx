@@ -1,7 +1,8 @@
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { ArrowDown01Icon, PlusSignIcon, Shield01Icon } from '@hugeicons/core-free-icons'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
+import { DropListItem, DropListPanel } from '@/components/ui/DropList'
 import { Icon } from '@/components/ui/Icon'
 import { Popover } from '@/components/ui/Popover'
 import { SeverityBadge } from '@/components/ui/SeverityBadge'
@@ -49,14 +50,36 @@ export function TagEditor({ threat, onChanged, size = 'sm' }: { threat: Threat; 
   )
 }
 
-/** Associated case(s): count links to the case (one) or the filtered cases list (several). */
+/** Associated case(s): the count opens the case (one) or a menu listing every linked case (several). */
 export function CasesLink({ threat }: { threat: Threat }) {
+  const navigate = useNavigate()
   const n = threat.cases.length
   if (!n) return <span className="text-fg-muted">0</span>
+  if (n === 1)
+    return (
+      <Link to={withFlags(`/respond/cases/${threat.cases[0]}`)} onClick={(e) => e.stopPropagation()} className="font-medium text-link hover:underline" title={`Open ${threat.cases[0]}`}>
+        {n}
+      </Link>
+    )
   return (
-    <Link to={withFlags(n === 1 ? `/respond/cases/${threat.cases[0]}` : `/respond/cases?search=${threat.id}`)} onClick={(e) => e.stopPropagation()} className="font-medium text-link hover:underline" title={threat.cases.join(', ')}>
-      {n}
-    </Link>
+    <span onClick={(e) => e.stopPropagation()} className="inline-flex">
+      <Popover
+        align="start"
+        trigger={({ open, toggle }) => (
+          <button type="button" aria-haspopup="menu" aria-expanded={open} onClick={toggle} className="font-medium text-link hover:underline" title={threat.cases.join(', ')} aria-label={`${n} associated cases`}>
+            {n}
+          </button>
+        )}
+      >
+        {({ close }) => (
+          <DropListPanel width={200} className="animate-pop" label="Associated cases">
+            {threat.cases.map((c) => (
+              <DropListItem key={c} label={c} onSelect={() => (close(), navigate(withFlags(`/respond/cases/${c}`)))} />
+            ))}
+          </DropListPanel>
+        )}
+      </Popover>
+    </span>
   )
 }
 

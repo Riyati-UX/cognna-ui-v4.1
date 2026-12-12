@@ -1,5 +1,5 @@
 import { InputField, SelectField, TextAreaField } from '@/components/forms/Fields'
-import { countries, sectors } from '@/mocks/investigate/huntingData'
+import { countryOptions as countries, sectorOptions as sectors } from '@/mocks/investigate/huntingData'
 import { Section } from './meta'
 
 export interface HuntInfo {
@@ -12,11 +12,12 @@ export interface HuntInfo {
 }
 export type HuntInfoErrors = Partial<Record<keyof HuntInfo, string>>
 
-export function validateHuntInfo(v: HuntInfo): HuntInfoErrors {
+/** Origin Country and Sector are required for Threat Intelligence hunts only (as in Add new hunt). */
+export function validateHuntInfo(v: HuntInfo, intel = true): HuntInfoErrors {
   const e: HuntInfoErrors = {}
   if (!v.name.trim()) e.name = 'Hunt title is required.'
-  if (!v.originCountry) e.originCountry = 'Origin country is required.'
-  if (!v.sector) e.sector = 'Sector is required.'
+  if (intel && !v.originCountry) e.originCountry = 'Origin country is required.'
+  if (intel && !v.sector) e.sector = 'Sector is required.'
   return e
 }
 
@@ -31,7 +32,9 @@ export function HuntInformationForm({
   onChange,
   errors = {},
   disabled,
+  intel = true,
 }: {
+  intel?: boolean
   value: HuntInfo
   onChange: (v: HuntInfo) => void
   errors?: HuntInfoErrors
@@ -46,8 +49,8 @@ export function HuntInformationForm({
         <InputField label="Category" value={value.category} onChange={set('category')} placeholder="Category" disabled={disabled} />
         <div className="grid grid-cols-3 gap-4">
           <SelectField label="Observed Countries" value={value.observedCountries} onChange={set('observedCountries')} options={opts(countries)} placeholder="Select from list" disabled={disabled} />
-          <SelectField label="Origin Country" required value={value.originCountry} onChange={set('originCountry')} options={opts(countries)} placeholder="Select from list" error={errors.originCountry} disabled={disabled} />
-          <SelectField label="Sector" required value={value.sector} onChange={set('sector')} options={opts(sectors)} placeholder="Select from list" error={errors.sector} disabled={disabled} />
+          <SelectField label="Origin Country" required={intel} value={value.originCountry} onChange={set('originCountry')} options={opts(countries)} placeholder="Select from list" error={errors.originCountry} disabled={disabled} />
+          <SelectField label="Sector" required={intel} value={value.sector} onChange={set('sector')} options={opts(sectors)} placeholder="Select from list" error={errors.sector} disabled={disabled} />
         </div>
       </div>
     </Section>

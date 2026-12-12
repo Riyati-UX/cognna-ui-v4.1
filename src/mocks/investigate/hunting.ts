@@ -7,6 +7,8 @@
  *   ?limit=reached               Start Hunting → "Can not Start Hunting"
  */
 import { mutate, param, respond, delay } from '../respond'
+import { currentRole } from '../session'
+import { recordRun } from './huntResults'
 import {
   allHosts,
   hunts,
@@ -31,7 +33,7 @@ const summarize = (h: Hunt): HuntSummary => {
   return { ...rest, ruleCount: rules.length, ruleSummary }
 }
 
-const notFound = () => Promise.reject(new Error('This hunt no longer exists. It may have been deleted.'))
+const notFound = () => Promise.reject(new Error('This hunt doesn’t exist, was deleted, or you don’t have access to it.'))
 
 export interface RuleInput {
   type: RuleType
@@ -40,12 +42,18 @@ export interface RuleInput {
   mitre?: string[]
 }
 
+/** The client role (Nexus Financial) sees Cognna's hunts and its own organization's — never other customers'. */
+const CLIENT_ORG = 'Nexus Financial'
+const isClient = () => currentRole() === 'client'
+const visibleHunts = () => (isClient() ? hunts.filter((h) => h.createdBy.org === 'Cognna' || h.createdBy.org === CLIENT_ORG) : hunts)
+const visibleScheduled = () => (isClient() ? scheduledHunts.filter((s) => s.organization === CLIENT_ORG || s.organization === 'Cognna') : scheduledHunts)
+
 export const huntingApi = {
   /* ---------- hunts ---------- */
-  listHunts: () => respond(hunts.map(summarize), []),
+  listHunts: () => respond(visibleHunts().map(summarize), []),
 
   getHunt: (id: string) => {
-    const h = hunts.find((x) => x.id === id)
+    const h = visibleHunts().find((x) => x.id === id)
     return h ? respond(summarize(h), summarize(h)) : notFound()
   },
 
@@ -114,10 +122,10 @@ export const huntingApi = {
     }, 'rules_save'),
 
   /* ---------- scheduled hunts ---------- */
-  listScheduled: () => respond(scheduledHunts.map(({ rules, hosts, notifications, config, ...s }) => ({ ...s, ruleCount: rules.length })), []),
+  listScheduled: () => respond(visibleScheduled().map(({ rules, hosts, notifications, config, ...s }) => ({ ...s, ruleCount: rules.length })), []),
 
   getScheduled: (id: string) => {
-    const s = scheduledHunts.find((x) => x.id === id)
+    const s = visibleScheduled().find((x) => x.id === id)
     return s ? respond(s, s) : notFound()
   },
 
@@ -151,7 +159,22 @@ export const huntingApi = {
     }, 'save'),
 
   /** Runs a scheduled hunt now — the results open in Hunt Results. */
-  huntNow: (id: string) => mutate(() => scheduledHunts.find((x) => x.id === id)?.huntId ?? '', 'hunt'),
+  huntNow: (id: string) =>
+    mutate(() => {
+      const s = scheduledHunts.find((x) => x.id === id)
+      if (!s) throw new Error('This scheduled hunt no longer exists.')
+      recordRun({
+        huntId: s.huntId,
+        title: s.title,
+        severity: s.severity,
+        huntType: s.huntType === 'Threat Intelligence Hunt' ? 'Threat Intelligence' : 'Custom hunt',
+        org: s.hosts[0]?.org,
+        rulesAdded: s.rules.length,
+        query: s.rules.map((r) => `${r.type.toLowerCase().replace(' ', '_')}:"${r.value.split('\n')[0]}"`).join(' OR '),
+        hosts: s.hosts.map((h) => ({ id: h.assetId, name: h.name, os: h.os, ip: h.ip, status: h.status })),
+      })
+      return s.huntId
+    }, 'hunt'),
 
   listHosts: () => respond(allHosts, []),
 }

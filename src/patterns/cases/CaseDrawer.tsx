@@ -1,3 +1,4 @@
+import { caseHref, downloadCasesCsv } from './caseMeta'
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
@@ -5,7 +6,6 @@ import { Tabs } from '@/components/ui/Tabs'
 import { TableEmptyState } from '@/components/blocks/TableEmptyState'
 import { useToast } from '@/components/ui/Toast'
 import { useMockQuery } from '@/hooks/useMockQuery'
-import { withFlags } from '@/lib/url'
 import { api } from '@/mocks/api'
 import type { CaseRecord } from '@/mocks/respond/cases'
 import { CaseActivity } from './caseTabs'
@@ -23,9 +23,12 @@ export function useMenuHandler(run: (a: CaseAction, c: CaseRecord) => void, extr
   const toast = useToast()
   return useCallback(
     (a: MenuAction, c: CaseRecord) => {
-      if (a === 'view' || a === 'open-page') return navigate(withFlags(`/respond/cases/${c.id}`, ['state', 'case', 'tab', 'action', 'id']))
-      if (a === 'timeline') return extra?.onTimeline ? extra.onTimeline(c) : navigate(withFlags(`/respond/cases/${c.id}/timeline`, ['state', 'case', 'tab']))
-      if (a === 'export' || a === 'export-csv') return toast({ tone: 'info', title: `Exporting ${c.id}…`, body: 'The file will download when it’s ready.' })
+      if (a === 'view' || a === 'open-page') return navigate(caseHref(`/respond/cases/${c.id}`))
+      if (a === 'timeline') return extra?.onTimeline ? extra.onTimeline(c) : navigate(caseHref(`/respond/cases/${c.id}/timeline`))
+      if (a === 'export' || a === 'export-csv') {
+        downloadCasesCsv(`${c.id}.csv`, [c])
+        return toast({ tone: 'success', title: `${c.id} exported`, body: `${c.id}.csv is in your downloads.` })
+      }
       if (a === 'export-pdf') return extra?.onExportPdf ? extra.onExportPdf(c) : toast({ tone: 'info', title: 'Exporting case as PDF…', body: `${c.id} will download when it’s ready.` })
       run(a, c)
     },
@@ -174,7 +177,7 @@ export function CaseDrawer({
                   </div>
                 </div>
               ) : (
-                <CaseActivity c={c} tab={tab} variant="drawer" onFullDetails={() => navigate(withFlags(`/respond/cases/${c.id}/reasoning-trail`, ['state', 'case', 'tab']))} />
+                <CaseActivity c={c} tab={tab} variant="drawer" onFullDetails={() => navigate(caseHref(`/respond/cases/${c.id}/reasoning-trail`))} />
               )}
             </div>
           </>

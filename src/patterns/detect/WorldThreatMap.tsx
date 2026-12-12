@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { formatNumber } from '@/lib/format'
 import { withFlags } from '@/lib/url'
+import type { DetectRange } from '@/mocks/detect/overviewData'
 import { WORLD_H, WORLD_W, worldCountries } from './worldMapPaths'
 
 /**
@@ -9,7 +10,7 @@ import { WORLD_H, WORLD_W, worldCountries } from './worldMapPaths'
  * tone/blue; threat origins tinted violet by volume (the top origin is solid). Hover shows the
  * country and its threat count; click opens the threats list filtered by that origin country.
  */
-export function WorldThreatMap({ origins }: { origins: { country: string; count: number }[] }) {
+export function WorldThreatMap({ origins, range }: { origins: { country: string; count: number }[]; range?: DetectRange }) {
   const navigate = useNavigate()
   const [hover, setHover] = useState<{ name: string; x: number; y: number } | null>(null)
   const max = Math.max(1, ...origins.map((o) => o.count))
@@ -30,7 +31,7 @@ export function WorldThreatMap({ origins }: { origins: { country: string; count:
                 const r = (e.currentTarget.ownerSVGElement as SVGSVGElement).getBoundingClientRect()
                 setHover({ name, x: e.clientX - r.left, y: e.clientY - r.top })
               }}
-              onClick={n ? () => navigate(withFlags(`/detect/threats?country=${encodeURIComponent(name)}`)) : undefined}
+              onClick={n ? () => navigate(withFlags(`/detect/threats?country=${encodeURIComponent(name)}${range && range.id !== 'custom' ? `&range=${range.id}` : ''}`)) : undefined}
               className="transition-[fill-opacity,filter] duration-150 hover:brightness-125"
               style={{
                 fill: n ? 'var(--chart-3)' : 'var(--chart-1)',

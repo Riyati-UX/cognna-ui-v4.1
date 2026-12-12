@@ -6,6 +6,7 @@
  */
 import type { Severity } from '../types'
 import { organizations } from '../data/organizations'
+import { allHosts } from './huntingData'
 
 export type RuleType = 'Hash' | 'File Name' | 'Domain' | 'IP' | 'SIGMA' | 'YARA'
 export type RuleSeverity = Exclude<Severity, 'info'> | 'custom'
@@ -15,6 +16,8 @@ export interface HuntRule {
   type: RuleType
   value: string
   severity: RuleSeverity
+  /** SIGMA / YARA: MITRE ATT&CK tactics. */
+  mitre?: string[]
 }
 
 export interface HuntHost {
@@ -98,8 +101,7 @@ export const severityOptions = [
   { value: 'critical', label: 'Critical' },
 ]
 export const ruleTypes: RuleType[] = ['Hash', 'File Name', 'Domain', 'IP', 'SIGMA', 'YARA']
-export const countries = ['China', 'Iran', 'North Korea', 'Russia', 'Saudi Arabia', 'United Arab Emirates', 'United States', 'Vietnam']
-export const sectorOptions = ['Energy', 'Finance', 'Government', 'Healthcare', 'Telecom', 'Education', 'Retail', 'Manufacturing']
+export { countryOptions as countries, sectorOptions } from './huntingData'
 export const cpuOptions = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]
 
 // ---------------------------------------------------------------- rule values
@@ -132,16 +134,15 @@ export function makeRules(n: number, seed = 0, types: RuleType[] = ['Hash']): Hu
 }
 
 // ---------------------------------------------------------------- hosts
-const hostNames = ['WINSERVER91', 'FIN-WS-042', 'HR-LAPTOP-07', 'DC-01', 'MAC-DESIGN-03', 'WEB-PROD-02', 'SQL-CLUSTER-1', 'DEV-UBUNTU-11']
-const orgNames = ['Sahra Energy Company', 'Mamlaka-Corp', 'Najd Logistics']
-export const hosts: HuntHost[] = hostNames.map((name, i) => ({
-  id: `ast-${String(i + 1).padStart(3, '0')}`,
+/** Same hosts as the scheduled hunts (./huntingData `allHosts`) so names match across the builder and Scheduled Hunting. */
+export const hosts: HuntHost[] = allHosts.slice(0, 8).map((h, i) => ({
+  id: h.assetId,
   no: String(i + 1).padStart(2, '0'),
-  name,
-  os: name.startsWith('MAC') ? 'Mac' : name.includes('UBUNTU') || name.startsWith('WEB') ? 'Linux' : 'Windows',
-  ip: `192.168.200.${150 + i}`,
-  org: orgNames[i % orgNames.length],
-  status: i % 3 === 1 ? 'Inactive' : 'Active',
+  name: h.name,
+  os: h.os,
+  ip: h.ip,
+  org: h.org,
+  status: h.status,
 }))
 
 // ---------------------------------------------------------------- notifications

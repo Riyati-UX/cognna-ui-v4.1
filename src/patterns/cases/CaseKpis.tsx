@@ -87,8 +87,8 @@ export function SlaSummary({ rows, filtered, status, value, onChange }: { rows?:
           <span className="skeleton h-8 w-48 rounded-sm" />
         ) : (
           <span className="flex items-baseline gap-2">
-            <span className="text-2xl font-bold">{status === 'error' ? '—' : `${rate.toFixed(1)}%`}</span>
-            {status === 'success' && <span className="text-sm text-fg-secondary">({met} of {evaluated.length} evaluated)</span>}
+            <span className="text-2xl font-bold">{status === 'error' || !evaluated.length ? '—' : `${rate.toFixed(1)}%`}</span>
+            {status === 'success' && <span className="text-sm text-fg-secondary">{evaluated.length ? `(${met} of ${evaluated.length} evaluated)` : '(No closed or breached cases yet)'}</span>}
           </span>
         )}
       </div>
@@ -98,7 +98,7 @@ export function SlaSummary({ rows, filtered, status, value, onChange }: { rows?:
           <span className="skeleton h-8 w-40 rounded-sm" />
         ) : (
           <span className="flex items-baseline gap-2">
-            <span className="text-2xl font-bold">{status === 'error' ? '—' : fmtDur(avg)}</span>
+            <span className="text-2xl font-bold">{status === 'error' || !mttrs.length ? '—' : fmtDur(avg)}</span>
             {status === 'success' && <span className="text-sm text-fg-secondary">(Filtered cases)</span>}
           </span>
         )}

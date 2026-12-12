@@ -211,6 +211,7 @@ export function NewCaseForm({
           <InputField label="Case title" required placeholder="Ex. Checking the case" value={title} error={e.title} onChange={(ev) => setTitle(ev.target.value)} className="[&_input]:h-12 [&_input]:text-base" />
           <TextAreaField
             label="Description"
+            required
             labelExtra={
               <Button size="md" loading={generating} leftIcon={<Icon icon={AiMagicIcon} size={18} />} onClick={generate}>
                 {generating ? '' : desc ? 'Re-generate' : 'Generate'}

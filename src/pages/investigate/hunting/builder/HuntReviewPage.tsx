@@ -10,6 +10,7 @@ import { useMockQuery } from '@/hooks/useMockQuery'
 import { api } from '@/mocks/api'
 import type { HuntHost, HuntRecord, HuntSchedule, Repeat } from '@/mocks/investigate/huntBuilder'
 import { withFlags } from '@/lib/url'
+import { currentRole } from '@/mocks/session'
 import { BarButton, HuntActionBar } from '@/patterns/hunt-builder/HuntActionBar'
 import { ScheduleRow } from '@/patterns/hunt-builder/HuntConfiguration'
 import { HuntScheduledModal } from '@/patterns/hunt-builder/HuntResults'
@@ -85,7 +86,7 @@ function Review({ hunt, hosts = [], hostsStatus, onRetryHosts }: { hunt: HuntRec
   return (
     <>
       <div className="flex items-start gap-6">
-        <HuntSummaryPanel hunt={hunt} open="rules" />
+        <HuntSummaryPanel hunt={hunt} rules={hunt.rules} open="rules" />
         <div className="flex min-w-0 flex-1 flex-col gap-6">
           <RulesTable rules={hunt.rules} readOnly huntName={hunt.name} />
           <div className="flex flex-col gap-2">
@@ -121,6 +122,7 @@ function Review({ hunt, hosts = [], hostsStatus, onRetryHosts }: { hunt: HuntRec
         </div>
       </div>
       <HuntActionBar onCancel={() => navigate(withFlags(`/investigate/hunting/${hunt.id}`))}>
+        {currentRole() !== 'client' && <BarButton onClick={() => navigate(withFlags(`/investigate/hunting/new/publish?hunt=${hunt.id}`, ['state', 'modal', 'repeat', 'scheduled']))}>Publish</BarButton>}
         <BarButton variant="primary" onClick={edit}>
           Edit
         </BarButton>

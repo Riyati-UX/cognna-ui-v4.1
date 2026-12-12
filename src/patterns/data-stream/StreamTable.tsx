@@ -183,6 +183,7 @@ export function StreamTable({
       onRetry={onRetry}
       initialFilters={initialFilters}
       initialQuery={initialQuery}
+      focusKey={initialExpanded}
       hidden={streamColumns.map((c) => c.key).filter((k) => !view.columns.includes(k))}
       searchPlaceholder="Search by integration, source, or data type.."
       onVisibleRows={setVisibleRows}

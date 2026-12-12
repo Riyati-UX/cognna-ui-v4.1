@@ -6,7 +6,8 @@ import { moduleById } from '@/lib/modules'
 import { withFlags } from '@/lib/url'
 import { api } from '@/mocks/api'
 import type { Threat } from '@/mocks/detect/threats'
-import { rangeEnd, rangeStart } from '@/mocks/detect/overviewData'
+import { techniqueCode } from '@/mocks/detect/threatIntel'
+import { presetRanges, rangeEnd, rangeStart } from '@/mocks/detect/overviewData'
 import { defaultColumns, severityLabel, threatStatusMeta, type ThreatStatus } from '@/mocks/detect/threatsData'
 import type { Severity } from '@/mocks/types'
 import { DetectDateFilter, defaultRange } from '@/patterns/detect/DetectDateFilter'
@@ -21,7 +22,7 @@ function initialFilters(sp: URLSearchParams): Filters {
   const list = (k: string) => sp.get(k)?.split(',').filter(Boolean) ?? []
   if (sp.get('severity')) f.severity = list('severity').map((s) => severityLabel[s as Severity] ?? s)
   if (sp.get('status')) f.status = list('status').map((s) => threatStatusMeta[s as ThreatStatus]?.label ?? s)
-  for (const k of ['host', 'org', 'tactic', 'category', 'hostType', 'country', 'ai', 'detectionType', 'tags']) if (sp.get(k)) f[k] = list(k)
+  for (const k of ['host', 'org', 'tactic', 'technique', 'category', 'hostType', 'country', 'ai', 'detectionType', 'tags']) if (sp.get(k)) f[k] = list(k)
   return f
 }
 
@@ -33,6 +34,8 @@ function initialFilters(sp: URLSearchParams): Filters {
  *
  * URL: /detect/threats?threat=THR-1001 (side panel) · filters ?severity=critical,high&status=new,in_progress
  *      &host=…&org=…&tactic=…&category=…&hostType=…&country=…&ai=Held · ?q=<search>
+ *      &range=today|24h|7d|30d (date filter; the overview passes its range through)
+ *      &technique=T1548 · ?rule=<rule id> (Threat Intelligence rules: filters by the rule's MITRE techniques)
  * Flags: ?state=loading|empty|error · ?save=error (writes fail) · ?export=error · ?role=client (no Organization)
  */
 export function ThreatDetectionsPage() {
@@ -44,8 +47,21 @@ export function ThreatDetectionsPage() {
   useEffect(() => setRows(q.data), [q.data])
   const [filters, setFilters] = useState<Filters>(() => initialFilters(sp))
   const [query, setQuery] = useState(sp.get('q') ?? '')
-  const [columns, setColumns] = useState(defaultColumns)
-  const [range, setRange] = useState(defaultRange)
+  // ?rule=<id> (Threat Intelligence › rule name): show the threats on that rule's MITRE techniques.
+  const ruleId = sp.get('rule')
+  useEffect(() => {
+    if (!ruleId) return
+    api.threatIntel.rules().then(
+      (rs) => {
+        const codes = [...new Set(rs.find((r) => r.id === ruleId)?.techniqueIds.map(techniqueCode) ?? [])]
+        if (codes.length) setFilters((f) => ({ ...f, technique: codes }))
+      },
+      () => {},
+    )
+  }, [ruleId])
+  // A technique filter from the URL (?technique= / ?rule=) also shows its column, so the filter is visible.
+  const [columns, setColumns] = useState(() => (sp.get('technique') || sp.get('rule') ? [...defaultColumns, 'technique'] : defaultColumns))
+  const [range, setRange] = useState(() => presetRanges.find((r) => r.id === sp.get('range')) ?? defaultRange)
   const [dialog, setDialog] = useState<ThreatDialog | null>(null)
   const onAction = useMoreAction(setDialog)
   const home = moduleById('home')
@@ -83,7 +99,7 @@ export function ThreatDetectionsPage() {
   return (
     <div className="flex flex-col gap-[30px]">
       <div className="flex flex-col gap-4">
-        <Breadcrumb items={[{ label: home.label, to: withFlags(home.to) }, { label: detect.label, to: withFlags(detect.to) }, { label: 'Threat detections' }]} />
+        <Breadcrumb items={[{ label: home.label, to: withFlags(home.to) }, { label: detect.label, to: withFlags(detect.to) }, { label: detect.pages[1].label }]} />
         <div className="flex items-center justify-between">
           <h1 className="text-2xl font-medium">Threat detections</h1>
           <DetectDateFilter value={range} onChange={setRange} />
@@ -111,6 +127,7 @@ export function ThreatDetectionsPage() {
         onChanged={patch}
         onAction={onAction}
         onBulk={(kind, threats) => setDialog({ kind, threats })}
+        onAddToCase={(threats) => setDialog({ kind: 'add-case', threats })}
         onNewCase={(ids) => navigate(withFlags(`/respond/cases/new?threats=${ids.join(',')}`))}
       />
       {open && <ThreatPanel threat={open} onClose={() => setOpen(null)} onChanged={patch} setDialog={setDialog} onAction={(a) => onAction(open, a)} />}

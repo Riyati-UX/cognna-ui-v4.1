@@ -6,7 +6,7 @@ import type { HuntSummary } from '@/mocks/investigate/hunting'
 import { AnchoredMenu } from '@/patterns/users/AnchoredMenu'
 import { ContentRow, fmtLong, HuntSeverityBadge, HuntStatusBadge } from './meta'
 
-export type HuntCardAction = 'details' | 'edit' | 'delete'
+export type HuntCardAction = 'details' | 'edit' | 'publish' | 'delete'
 
 /**
  * Figma: "Pattern / Investigate / Hunt card" (349:107951). Header on ui/alpha-50: name, Published /
@@ -19,6 +19,7 @@ export function HuntCard({
   onAction,
   onStart,
   starting,
+  canPublish,
   style,
 }: {
   hunt: HuntSummary
@@ -26,6 +27,8 @@ export function HuntCard({
   onAction: (a: HuntCardAction) => void
   onStart: () => void
   starting?: boolean
+  /** Super user / MSSP: "Publishing" opens Hunt Status (publish to organizations). */
+  canPublish?: boolean
   style?: React.CSSProperties
 }) {
   return (
@@ -43,7 +46,7 @@ export function HuntCard({
         </h3>
         <HuntStatusBadge status={hunt.status} />
         <AnchoredMenu
-          estimatedHeight={130}
+          estimatedHeight={canPublish ? 170 : 130}
           trigger={({ open, toggle, anchorRef }) => (
             <button
               ref={anchorRef}
@@ -62,6 +65,7 @@ export function HuntCard({
             <DropListPanel width={260} label={`Actions for ${hunt.name}`}>
               <DropListItem label="More details" onSelect={() => (close(), onAction('details'))} />
               <DropListItem label="Edit" onSelect={() => (close(), onAction('edit'))} />
+              {canPublish && <DropListItem label="Publishing" onSelect={() => (close(), onAction('publish'))} />}
               <DropListItem label="Delete" destructive onSelect={() => (close(), onAction('delete'))} />
             </DropListPanel>
           )}

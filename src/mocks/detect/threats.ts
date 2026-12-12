@@ -5,7 +5,8 @@
  *   ?triage=error                Start AI Triage fails · ?ai=error  Summarize fails
  */
 import type { Severity } from '../types'
-import { currentUser } from '../session'
+import { currentRole, currentUser } from '../session'
+import { CLIENT_ORG } from '../respond/casesData'
 import { mutate, param, respond, wait } from '../respond'
 import {
   alertFields,
@@ -27,18 +28,21 @@ const find = (id: string) => {
   return t
 }
 const stamp = () => new Date().toISOString()
+/** ?role=client only sees its own organization's threats. */
+export const visibleThreats = () => (currentRole() === 'client' ? threats.filter((t) => t.org === CLIENT_ORG) : threats)
 
 export const threatsApi = {
-  list: () => respond(threats, []),
+  list: () => respond(visibleThreats(), []),
   get: (id: string) => {
-    const t = threats.find((x) => x.id === id)
+    const t = visibleThreats().find((x) => x.id === id)
     return t ? respond<Threat | null>(t, null) : respond<Threat | null>(null, null)
   },
   alertFields: (id: string) => respond(alertFields(find(id)), []),
-  prioritized: () => respond(prioritizedIds().map((id) => find(id)), []),
+  prioritized: () => respond(prioritizedIds().map((id) => find(id)).filter((t) => visibleThreats().includes(t)), []),
 
   /** Header widgets on the threats page. */
   summary: () => {
+    const threats = visibleThreats()
     const bySev = (['critical', 'high', 'medium', 'low'] as Severity[]).map((s) => ({ key: s, label: severityLabel[s], value: threats.filter((t) => t.severity === s).length * 37 + 11 }))
     const names = new Map<string, { title: string; org: string; count: number }>()
     threats.forEach((t, i) => {

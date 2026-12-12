@@ -10,7 +10,7 @@ import { Modal } from '@/components/ui/Modal'
 import { cn } from '@/lib/cn'
 import type { HuntConfig, HuntNotification } from '@/mocks/investigate/huntingData'
 import { Section } from './meta'
-import { IconAction } from './RulesTable'
+import { IconAction } from '@/patterns/hunt-builder/RulesTable'
 
 function Setting({
   checked,
@@ -157,7 +157,7 @@ export function HuntConfiguration({
         ) : (
           <span className="text-sm text-fg-muted">Runs once, at the starting date</span>
         )}
-        {!readOnly && <IconAction icon={Edit02Icon} label="Edit schedule" onClick={onEditSchedule} />}
+        {!readOnly && <IconAction icon={Edit02Icon} tone="outline" label="Edit schedule" onClick={onEditSchedule} />}
       </div>
 
       <TableBlock
@@ -189,7 +189,7 @@ export function HuntConfiguration({
                   cell: (n: HuntNotification) => (
                     <div className="flex gap-2">
                       <IconAction icon={PencilEdit02Icon} tone="primary" label={`Edit notification ${n.id}`} onClick={() => setEditing(n)} />
-                      <IconAction icon={Delete02Icon} label={`Delete notification ${n.id}`} onClick={() => onNotifications(notifications.filter((x) => x.id !== n.id))} />
+                      <IconAction icon={Delete02Icon} tone="outline" label={`Delete notification ${n.id}`} onClick={() => onNotifications(notifications.filter((x) => x.id !== n.id))} />
                     </div>
                   ),
                 },

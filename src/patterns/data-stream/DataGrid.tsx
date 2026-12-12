@@ -1,7 +1,8 @@
-import { Fragment, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { Cancel01Icon, FilterHorizontalIcon, InformationCircleIcon, Search01Icon } from '@hugeicons/core-free-icons'
+import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { ArrowDown01Icon, ArrowUp01Icon, Cancel01Icon, InformationCircleIcon, Search01Icon } from '@hugeicons/core-free-icons'
 import { Pagination } from '@/components/blocks/Pagination'
 import { TableEmptyState } from '@/components/blocks/TableEmptyState'
+import { ColumnFilterIcon } from '@/components/ui/ColumnFilterIcon'
 import { Icon, type IconSvgElement } from '@/components/ui/Icon'
 import { Popover } from '@/components/ui/Popover'
 import { Tooltip } from '@/components/ui/Tooltip'
@@ -78,6 +79,8 @@ interface Props<T> {
   pageSize?: number
   /** Called with the rows after search / filters / sort (Export). */
   onVisibleRows?: (rows: T[]) => void
+  /** Row key to bring into view once rows load (jumps to its page, e.g. ?expand=ds-009). */
+  focusKey?: string
   className?: string
 }
 
@@ -103,6 +106,7 @@ export function DataGrid<T>({
   rowClassName,
   pageSize: initialPageSize = 8,
   onVisibleRows,
+  focusKey,
   className,
 }: Props<T>) {
   const [query, setQuery] = useState(initialQuery)
@@ -154,6 +158,16 @@ export function DataGrid<T>({
     onVisibleRows?.(filtered)
   }, [filtered, onVisibleRows])
 
+  // Jump to the page holding `focusKey` once, when the rows first arrive.
+  const focused = useRef<string | undefined>(undefined)
+  useEffect(() => {
+    if (!focusKey || focused.current === focusKey || status !== 'success') return
+    const idx = filtered.findIndex((r) => rowKey(r) === focusKey)
+    if (idx < 0) return
+    focused.current = focusKey
+    setPage(Math.floor(idx / pageSize) + 1)
+  }, [focusKey, filtered, status, rowKey, pageSize])
+
   const pages = Math.max(1, Math.ceil(filtered.length / pageSize))
   const current = Math.min(page, pages)
   const visible = filtered.slice((current - 1) * pageSize, current * pageSize)
@@ -181,8 +195,8 @@ export function DataGrid<T>({
           {title !== undefined && (
             <h2 className="flex items-center gap-2 text-lg font-medium whitespace-nowrap">
               {title}
-              {status !== 'error' && (
-                <span className="font-normal text-fg-muted">({status === 'loading' ? '…' : (count ?? rows?.length ?? 0)})</span>
+              {status === 'success' && (
+                <span className="font-normal text-fg-secondary">( {count ?? rows?.length ?? 0} )</span>
               )}
             </h2>
           )}
@@ -343,7 +357,7 @@ export function DataGrid<T>({
         ))}
 
       {status === 'loading' && <LoadingFooter />}
-      {status === 'success' && filtered.length > 0 && (
+      {status === 'success' && filtered.length > Math.min(8, pageSize) && (
         <Pagination
           bare
           page={current}
@@ -358,16 +372,6 @@ export function DataGrid<T>({
         />
       )}
     </div>
-  )
-}
-
-/** Sort glyph: two triangles, the active direction in text/primary. */
-function SortIcon({ dir }: { dir: 'asc' | 'desc' | null }) {
-  return (
-    <svg width={16} height={16} viewBox="0 0 16 16" aria-hidden className="shrink-0">
-      <path d="M4.33 7.07h7.34L8 3 4.33 7.07Z" fill="currentColor" opacity={dir === 'desc' ? 0.3 : 1} className={cn(dir === 'asc' && 'text-fg')} />
-      <path d="M4.33 8.93h7.34L8 13 4.33 8.93Z" fill="currentColor" opacity={dir === 'asc' ? 0.3 : 1} className={cn(dir === 'desc' && 'text-fg')} />
-    </svg>
   )
 }
 
@@ -397,9 +401,18 @@ function HeaderCell<T>({
           <button
             type="button"
             onClick={onSort}
-            className={cn('flex min-w-0 flex-1 items-center gap-1 text-xs text-[var(--table-head-text)] outline-none focus-visible:underline', c.align === 'right' && 'flex-row-reverse')}
+            aria-label={`Sort by ${c.header}${sort ? (sort === 'asc' ? ', ascending' : ', descending') : ''}`}
+            className={cn(
+              'group/sort flex min-w-0 flex-1 items-center gap-1 text-xs text-[var(--table-head-text)] outline-none hover:text-fg focus-visible:underline',
+              c.align === 'right' && 'flex-row-reverse',
+            )}
           >
             <span className="truncate">{c.header}</span>
+            <Icon
+              icon={sort === 'desc' ? ArrowDown01Icon : ArrowUp01Icon}
+              size={14}
+              className={cn('shrink-0 transition-opacity', sort ? 'text-fg opacity-100' : 'opacity-40 group-hover/sort:opacity-80')}
+            />
           </button>
         ) : (
           <span className={cn('min-w-0 flex-1 truncate text-xs text-[var(--table-head-text)]', c.align === 'right' && 'text-right')}>{c.header}</span>
@@ -413,7 +426,7 @@ function HeaderCell<T>({
             )}
           </Tooltip>
         )}
-        {filterMenu && (
+        {filterMenu ? (
           <Popover
             trigger={({ open, toggle }) => (
               <button
@@ -424,23 +437,22 @@ function HeaderCell<T>({
                 aria-pressed={filterActive}
                 onClick={toggle}
                 className={cn(
-                  'grid size-6 place-items-center rounded-sm transition-opacity',
-                  filterActive || open
-                    ? 'bg-[var(--surface-selected)] text-fg opacity-100'
-                    : 'text-fg-muted opacity-0 group-hover:opacity-100 hover:text-fg focus-visible:opacity-100',
+                  'grid size-6 shrink-0 place-items-center rounded-sm',
+                  filterActive || open ? 'bg-[var(--surface-selected)] text-fg' : 'text-fg-muted hover:text-fg-secondary',
                 )}
               >
-                <Icon icon={FilterHorizontalIcon} size={14} />
+                <ColumnFilterIcon />
               </button>
             )}
           >
             {({ close }) => filterMenu(close)}
           </Popover>
-        )}
-        {onSort && (
-          <button type="button" onClick={onSort} aria-label={`Sort by ${c.header}`} className="text-fg-muted hover:text-fg-secondary">
-            <SortIcon dir={sort} />
-          </button>
+        ) : (
+          c.filter && (
+            <span className="shrink-0 text-fg-muted opacity-50">
+              <ColumnFilterIcon />
+            </span>
+          )
         )}
       </div>
     </th>

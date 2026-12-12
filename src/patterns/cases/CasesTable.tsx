@@ -10,13 +10,12 @@ import { Tooltip } from '@/components/ui/Tooltip'
 import { useToast } from '@/components/ui/Toast'
 import { useMockQuery } from '@/hooks/useMockQuery'
 import { cn } from '@/lib/cn'
-import { withFlags } from '@/lib/url'
 import { api } from '@/mocks/api'
 import { currentRole } from '@/mocks/session'
 import type { CaseRecord } from '@/mocks/respond/cases'
 import { DateRangeFilter } from '@/patterns/home/DateRangeFilter'
 import type { DateRange } from '@/mocks/data/home'
-import { CaseStatusBadge, OptionRow, SlaBadge, fmtShort, severityLabel, severityOrder, slaBucket, slaBuckets, statusMeta, statusOrder } from './caseMeta'
+import { CaseStatusBadge, OptionRow, SlaBadge, fmtShort, severityLabel, severityOrder, slaBucket, slaBuckets, statusMeta, statusOrder, caseHref, downloadCasesCsv } from './caseMeta'
 import { ActionsList, rowMenuItems, type MenuAction } from './CaseRecord'
 import { FloatingMenu } from './FloatingMenu'
 import { TagsPanel } from './Pickers'
@@ -27,7 +26,7 @@ function TagsCell({ c, onChanged }: { c: CaseRecord; onChanged: (c: CaseRecord) 
   const all = useMockQuery(api.cases.tags)
   return (
     <span className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
-      {c.tags[0] && <span className="inline-flex h-8 max-w-[120px] items-center truncate rounded-md bg-control px-2 text-sm font-medium text-fg">{c.tags[0]}</span>}
+      {c.tags[0] && <span className="inline-flex h-8 max-w-[88px] items-center rounded-md bg-control px-2 text-sm font-medium text-fg" title={c.tags[0]}><span className="truncate">{c.tags[0]}</span></span>}
       {c.tags.length > 1 && <span className="inline-flex h-8 items-center rounded-md bg-control px-2 text-xs font-medium">+{c.tags.length - 1}</span>}
       <FloatingMenu
         align="end"
@@ -150,7 +149,7 @@ export function CasesTable({
         header: 'CASE-ID',
         width: '110px',
         cell: (r) => (
-          <Link to={withFlags(`/respond/cases/${r.id}`, ['state', 'case', 'tab'])} onClick={(e) => e.stopPropagation()} className="whitespace-nowrap text-link hover:underline">
+          <Link to={caseHref(`/respond/cases/${r.id}`)} onClick={(e) => e.stopPropagation()} className="whitespace-nowrap text-link hover:underline">
             {r.id}
           </Link>
         ),
@@ -162,7 +161,7 @@ export function CasesTable({
         cell: (r) => <CaseStatusBadge status={r.status} />,
         filter: { value: (r) => statusMeta[r.status].label, options: statusOrder.map((s) => ({ value: statusMeta[s].label, label: statusMeta[s].label })) },
       },
-      { key: 'title', header: 'Case title', width: '240px', cell: (r) => <span className="block w-[240px] truncate text-fg" title={r.title}>{r.title}</span> },
+      { key: 'title', header: 'Case title', width: '116px', cell: (r) => <span className="block w-[116px] truncate text-fg" title={r.title}>{r.title}</span> },
       {
         key: 'sla',
         label: 'SLA',
@@ -181,23 +180,23 @@ export function CasesTable({
         cell: (r) => <SlaBadge c={r} />,
         filter: { value: slaBucket, options: slaBuckets.map((b) => ({ value: b, label: b })) },
       },
-      { key: 'created', header: 'Created date', cell: (r) => <span className="whitespace-nowrap">{fmtShort(r.createdAt)}</span> },
-      { key: 'createdBy', header: 'Created by', cell: (r) => <span className="whitespace-nowrap">{r.createdBy}</span>, filter: { value: (r) => r.createdBy } },
+      { key: 'created', header: 'Created date', cell: (r) => <span className="whitespace-nowrap" title={`${fmtShort(r.createdAt)} UTC`}>{fmtShort(r.createdAt).slice(0, 10)}</span>, sort: (r) => r.createdAt },
+      { key: 'createdBy', header: 'Created by', cell: (r) => <span className="block max-w-[104px] truncate whitespace-nowrap" title={r.createdBy}>{r.createdBy}</span>, filter: { value: (r) => r.createdBy } },
       {
         key: 'severity',
         header: 'Severity',
         cell: (r) => <SeverityBadge level={r.severity} label={severityLabel[r.severity]} />,
         filter: { value: (r) => severityLabel[r.severity], options: [...severityOrder].reverse().map((s) => ({ value: severityLabel[s], label: severityLabel[s] })) },
       },
-      { key: 'org', header: 'Organization', cell: (r) => <span className="whitespace-nowrap">{r.org}</span>, filter: { value: (r) => r.org, search: true } },
-      { key: 'assignee', header: 'Assigned to', cell: (r) => <span className={cn('whitespace-nowrap', !r.assignee && 'text-fg-muted')}>{r.assignee ?? 'Unassigned'}</span>, filter: { value: (r) => r.assignee ?? 'Unassigned', search: true } },
+      { key: 'org', header: 'Organization', cell: (r) => <span className="block max-w-[104px] truncate whitespace-nowrap" title={r.org}>{r.org}</span>, filter: { value: (r) => r.org, search: true } },
+      { key: 'assignee', header: 'Assigned to', cell: (r) => <span className={cn('block max-w-[104px] truncate whitespace-nowrap', !r.assignee && 'text-fg-muted')} title={r.assignee ?? 'Unassigned'}>{r.assignee ?? 'Unassigned'}</span>, filter: { value: (r) => r.assignee ?? 'Unassigned', search: true } },
       {
         key: 'threats',
         header: 'Threats included',
         cell: (r) =>
           r.threats.length ? (
             <span className="flex items-center gap-1 whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
-              <Link to={withFlags(`/detect/threats/${r.threats[0]}`)} className="hover:text-link hover:underline">
+              <Link to={caseHref(`/detect/threats/${r.threats[0]}`)} className="hover:text-link hover:underline">
                 {r.threats[0]}
               </Link>
               {r.threats.length > 1 && <span className="text-xs text-fg-muted">+{r.threats.length - 1}</span>}
@@ -241,7 +240,7 @@ export function CasesTable({
       onRetry={onRetry}
       onRowClick={onRowClick}
       rowClassName={(r) => cn('group/row', r.id === selectedId && 'bg-selected-wash')}
-      searchPlaceholder="Search by (Case ID, Title or Description)"
+      searchPlaceholder="Search by ID, title or description"
       initialFilters={initialFilters}
       empty={{
         title: 'No cases yet',
@@ -266,7 +265,19 @@ export function CasesTable({
             {({ close }) => (
               <DropListPanel width={260} label="Export as">
                 {['PDF', 'CSV'].map((f) => (
-                  <OptionRow key={f} label={f} onSelect={() => (close(), toast({ tone: 'info', title: `Exporting cases as ${f}…`, body: `${rows?.length ?? 0} cases will download when the file is ready.` }))} />
+                  <OptionRow
+                    key={f}
+                    label={f}
+                    onSelect={() => {
+                      close()
+                      if (f === 'CSV') {
+                        downloadCasesCsv('cases.csv', rows ?? [])
+                        return toast({ tone: 'success', title: 'CSV exported', body: `${rows?.length ?? 0} cases are in cases.csv in your downloads.` })
+                      }
+                      toast({ tone: 'info', title: 'Preparing PDF…', body: `${rows?.length ?? 0} cases will download when the file is ready.` })
+                      setTimeout(() => toast({ tone: 'success', title: 'PDF exported', body: 'cases.pdf is in your downloads.' }), 1600)
+                    }}
+                  />
                 ))}
               </DropListPanel>
             )}

@@ -1,9 +1,10 @@
 import { useCallback, useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { Alert02Icon } from '@hugeicons/core-free-icons'
 import { StateMessage } from '@/components/blocks/StateMessage'
 import { Breadcrumb } from '@/components/layout/Breadcrumb'
 import { Button } from '@/components/ui/Button'
+import { NotificationBanner } from '@/components/ui/NotificationBanner'
 import { useToast } from '@/components/ui/Toast'
 import { useMockQuery } from '@/hooks/useMockQuery'
 import { api } from '@/mocks/api'
@@ -24,11 +25,21 @@ import { huntCrumbs } from './crumbs'
 export function AddHuntPage() {
   const [params] = useSearchParams()
   const from = params.get('from')
-  const load = useCallback(() => api.huntBuilder.draft(from), [from])
+  const technique = params.get('technique')
+  const load = useCallback(() => api.huntBuilder.draft(from, technique), [from, technique])
   const q = useMockQuery(load)
+  // Older links (?from=HNT-101&step=start) meant "start this hunt", not "copy it".
+  if (from && params.get('step') === 'start') return <Navigate to={withFlags(`/investigate/hunting/new/start?hunt=${from}`, ['state', 'from', 'step'])} replace />
   return (
     <div className="flex flex-col gap-[30px]">
       <Breadcrumb items={huntCrumbs({ label: 'Add Hunt' })} />
+      {technique && q.status === 'success' && (
+        <div className="mx-auto w-[1000px]">
+          <NotificationBanner tone="info" title={`Prefilled from MITRE ATT&CK ${technique.toUpperCase()}`}>
+            Review the name, severity and rules taken from Threat Intelligence, then save the hunt.
+          </NotificationBanner>
+        </div>
+      )}
       {q.status === 'loading' && (
         <div className="mx-auto flex w-[1000px] flex-col gap-6" aria-busy>
           <div className="skeleton h-[373px] rounded-lg" />

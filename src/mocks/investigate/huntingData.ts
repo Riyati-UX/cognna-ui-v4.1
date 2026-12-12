@@ -1,3 +1,5 @@
+import { currentRole } from '../session'
+
 /**
  * Dummy data for Investigate › Hunting, Hunting details and Scheduled Hunting.
  * Pages read it only through `api.hunting` (./hunting.ts).
@@ -121,9 +123,9 @@ export const huntUsers: HuntUser[] = [
   { name: 'Khalil Hashem', email: 'khalil.hashem@najd-energy.example', org: 'Najd Energy' },
   { name: 'Lina Haddad', email: 'lina.haddad@falcon-logistics.example', org: 'Falcon Logistics' },
   { name: 'Omar Nasser', email: 'omar.nasser@gulfbank.example', org: 'Gulf Coast Bank' },
-  { name: 'Rana Saleh', email: 'rana.saleh@oasis-health.example', org: 'Oasis Health' },
+  { name: 'Rana Saleh', email: 'rana.saleh@nexus-financial.example', org: 'Nexus Financial' },
 ]
-export const huntOrgs = ['Cognna', 'Najd Energy', 'Falcon Logistics', 'Gulf Coast Bank', 'Oasis Health']
+export const huntOrgs = ['Cognna', 'Najd Energy', 'Falcon Logistics', 'Gulf Coast Bank', 'Nexus Financial']
 
 /* ---------- deterministic helpers ---------- */
 
@@ -208,6 +210,10 @@ const descriptions = [
 const categories = ['Credential theft', 'Malware', 'Lateral movement', 'Exfiltration', 'Persistence', 'Phishing']
 export const countries = ['Albania', 'Bahrain', 'Egypt', 'Jordan', 'Kuwait', 'Oman', 'Qatar', 'Saudi Arabia', 'United Arab Emirates']
 export const sectors = ['Other', 'Energy', 'Finance', 'Government', 'Healthcare', 'Logistics', 'Telecom']
+/** Options for the hunt forms (Add new hunt · Hunting details): one list so values saved in one show in the other. */
+const threatOrigins = ['China', 'Iran', 'North Korea', 'Russia', 'United States', 'Vietnam']
+export const countryOptions = [...new Set([...countries, ...threatOrigins])].sort()
+export const sectorOptions = [...new Set([...sectors.filter((s) => s !== 'Other'), 'Education', 'Retail', 'Manufacturing'])].sort().concat('Other')
 
 function isoDaysAgo(days: number, hour = 15, min = 56) {
   const d = new Date(Date.UTC(2026, 11, 10, hour, min, 35))
@@ -347,3 +353,19 @@ export const scheduledHunts: ScheduledHunt[] = offsets.map((off, i) => {
 scheduledHunts[3].hosts = []
 scheduledHunts[3].rules = []
 scheduledHunts[3].notifications = []
+
+/**
+ * Puts a hunt on the Scheduled Hunting calendar (or takes it off with `startAt = null`).
+ * A hunt has one schedule: earlier entries for the same hunt are replaced. Used by the hunt builder.
+ */
+export function setHuntSchedule(huntId: string, startAt: string | null, repeat: string | null, hostIds?: string[]) {
+  for (let i = scheduledHunts.length - 1; i >= 0; i--) if (scheduledHunts[i].huntId === huntId) scheduledHunts.splice(i, 1)
+  const h = hunts.find((x) => x.id === huntId)
+  if (h) h.schedule = startAt ? repeat : null
+  if (!h || !startAt) return
+  const s = scheduledFrom(h, startAt, repeat)
+  s.status = 'Open'
+  s.organization = currentRole() === 'client' ? 'Nexus Financial' : me.org
+  if (hostIds?.length) s.hosts = allHosts.filter((x) => hostIds.includes(x.assetId)).map((x) => ({ ...x }))
+  scheduledHunts.unshift(s)
+}

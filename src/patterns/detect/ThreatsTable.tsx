@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import {
   ArrowDown01Icon,
+  Briefcase01Icon,
   Cancel01Icon,
   Delete02Icon,
   FileExportIcon,
@@ -80,6 +81,7 @@ export const threatColumns: ThreatColumn[] = [
   { key: 'detectionType', label: 'Detection type', width: '140px', cell: (t) => <span className="block max-w-[120px] truncate" title={t.detectionType}>{t.detectionType}</span>, filter: { value: (t) => t.detectionType } },
   { key: 'tags', label: 'Tags', width: '170px', cell: () => null, filter: { value: (t) => t.tags, options: threatTags.map((x) => ({ value: x, label: x })) } },
   { key: 'tactic', label: 'Attack tactics', width: '140px', cell: (t) => <span className="block max-w-[120px] truncate" title={t.mitre.map((m) => m.tactic).join(', ')}>{t.mitre[0]?.tactic ?? '—'}</span>, filter: { value: (t) => t.mitre.map((m) => m.tactic) } },
+  { key: 'technique', label: 'Attack technique', width: '150px', cell: (t) => <span className="block max-w-[130px] truncate" title={t.mitre.map((m) => `${m.techniqueId} ${m.technique}`).join(', ')}>{t.mitre[0]?.techniqueId ?? '—'}</span>, filter: { value: (t) => t.mitre.map((m) => m.techniqueId), search: true } },
   { key: 'status', label: 'Status', width: '140px', cell: (t) => <ThreatStatusBadge status={t.status} />, filter: { value: (t) => threatStatusMeta[t.status].label, options: threatStatuses.map((s) => ({ value: threatStatusMeta[s].label, label: threatStatusMeta[s].label })) } },
   { key: 'ai', label: 'AI verdict', width: '150px', cell: (t) => (t.ai ? `${t.ai.disposition}` : '—'), filter: { value: (t) => (t.ai ? aiLabel[t.ai.review] : 'Not triaged') } },
   { key: 'hostType', label: 'Host type', width: '130px', cell: (t) => t.hostType, filter: { value: (t) => t.hostType } },
@@ -107,6 +109,7 @@ export function ThreatsTable({
   onChanged,
   onAction,
   onBulk,
+  onAddToCase,
   onNewCase,
 }: {
   rows: Threat[] | undefined
@@ -123,6 +126,8 @@ export function ThreatsTable({
   onChanged: (t: Threat | Threat[]) => void
   onAction: (t: Threat, a: MoreAction) => void
   onBulk: (kind: 'delete', threats: Threat[]) => void
+  /** Bulk "Add to existing case" (Figma [6]). */
+  onAddToCase?: (threats: Threat[]) => void
   onNewCase: (ids: string[]) => void
 }) {
   const toast = useToast()
@@ -133,6 +138,8 @@ export function ThreatsTable({
   const [selected, setSelected] = useState<string[]>([])
   const [pickMode, setPickMode] = useState(false)
   useEffect(() => setPage(1), [filters, query])
+  // Drop selected ids that left the list (deleted), so the bulk bar never counts ghosts.
+  useEffect(() => setSelected((s) => (rows ? s.filter((id) => rows.some((r) => r.id === id)) : s)), [rows])
 
   const visibleCols = threatColumns.filter((c) => columns.includes(c.key) && !(client && c.key === 'org'))
   const filtered = useMemo(() => {
@@ -221,6 +228,7 @@ export function ThreatsTable({
             <Popover trigger={({ toggle: tg }) => <BarBtn icon={RefreshIcon} label="Change status" onClick={tg} />}>
               {({ close }) => <StatusMenu onPick={(s) => (close(), bulkPatch({ status: s }, `Status set to ${threatStatusMeta[s].label}.`))} />}
             </Popover>
+            {onAddToCase && <BarBtn icon={Briefcase01Icon} label="Add to existing case" onClick={() => onAddToCase(selThreats)} />}
             <Popover trigger={({ toggle: tg }) => <BarBtn icon={FileExportIcon} label="Export" onClick={tg} />}>
               {({ close }) => <ExportMenu onPick={(f) => (close(), exportAs(f, selected.length))} />}
             </Popover>
@@ -357,7 +365,8 @@ export function ThreatsTable({
         ) : (
           <TableEmptyState type="no-filter-results" onAction={() => onFilters({})} actionLabel="Reset filters" />
         ))}
-      {status === 'success' && filtered.length > 0 && (
+      {/* Like TableBlock: pagination only when the rows don't fit the smallest page. */}
+      {status === 'success' && filtered.length > 8 && (
         <Pagination bare page={cur} pageSize={pageSize} total={filtered.length} onPage={setPage} onPageSize={(s) => (setPageSize(s), setPage(1))} />
       )}
     </div>

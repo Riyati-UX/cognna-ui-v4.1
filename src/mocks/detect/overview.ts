@@ -4,7 +4,7 @@
  *   ?state=loading|empty|error   all widgets · ?widget=<name>&state=…  is not needed: use the global flag
  */
 import { respond } from '../respond'
-import { threats } from './threatsData'
+import { visibleThreats } from './threats'
 import { overviewBase as b, rangeEnd, rangeScale, rangeStart, type DetectRange } from './overviewData'
 
 export type { DetectRange }
@@ -39,7 +39,7 @@ export const detectOverviewApi = {
   topCritical: (r: DetectRange) => {
     const from = rangeStart(r)
     const to = rangeEnd(r)
-    const rows = threats
+    const rows = visibleThreats()
       .filter((t) => (t.severity === 'critical' || t.severity === 'high') && new Date(t.timestamp).getTime() >= from && new Date(t.timestamp).getTime() <= to)
       .sort((a, b2) => b2.timestamp.localeCompare(a.timestamp))
       .slice(0, 9)

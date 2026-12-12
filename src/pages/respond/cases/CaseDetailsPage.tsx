@@ -17,6 +17,7 @@ import { useMenuHandler } from '@/patterns/cases/CaseDrawer'
 import { CaseFields, CaseHeader, SystemNote, TagChips, TextBlock, ThreatChips } from '@/patterns/cases/CaseRecord'
 import { CaseActivity, type CaseTab } from '@/patterns/cases/caseTabs'
 import { ExecutiveSummary } from '@/patterns/cases/ExecutiveSummary'
+import { caseHref } from '@/patterns/cases/caseMeta'
 
 const tabs: { id: CaseTab; label: string; path: string }[] = [
   { id: 'comments', label: 'Comments', path: '' },
@@ -63,7 +64,7 @@ export function CaseDetailsPage({ tab }: { tab: CaseTab }) {
   const tabsRef = useRef<HTMLDivElement>(null)
   const handle = useMenuHandler(actions.run, {
     onExportPdf: exportPdf,
-    onTimeline: (x) => (navigate(withFlags(`/respond/cases/${x.id}/timeline`)), setTimeout(() => tabsRef.current?.scrollIntoView({ behavior: 'smooth' }), 50)),
+    onTimeline: (x) => (navigate(caseHref(`/respond/cases/${x.id}/timeline`)), setTimeout(() => tabsRef.current?.scrollIntoView({ behavior: 'smooth' }), 50)),
   })
   // Deep links to a tab path (/attachments, /timeline …) land on the tab, not the top of the record.
   const scrolled = useRef(false)
@@ -87,8 +88,9 @@ export function CaseDetailsPage({ tab }: { tab: CaseTab }) {
   const mod = moduleById('respond')
   const crumbs = useMemo(
     () => [
-      { label: mod.label, to: withFlags(mod.to) },
-      { label: 'Case Management', to: withFlags('/respond/cases', ['state', 'tabState']) },
+      { label: 'Home', to: withFlags('/', ['state', 'tabState', 'panel', 'action', 'ai']) },
+      { label: mod.label, to: withFlags(mod.to, ['state', 'tabState', 'panel', 'action', 'ai']) },
+      { label: 'Case Management', to: withFlags('/respond/cases', ['state', 'tabState', 'panel', 'action', 'ai']) },
       { label: id },
     ],
     [mod, id],
@@ -172,7 +174,7 @@ export function CaseDetailsPage({ tab }: { tab: CaseTab }) {
             />
           </div>
           <div role="tabpanel" key={tab}>
-            <CaseActivity c={c} tab={tab} variant="page" onFullDetails={c.verdict ? () => navigate(withFlags(`/detect/threats/${c.verdict!.threat}`)) : undefined} />
+            <CaseActivity c={c} tab={tab} variant="page" onFullDetails={c.verdict ? () => navigate(caseHref(`/detect/threats/${c.verdict!.threat}`)) : undefined} />
           </div>
         </div>
       )}

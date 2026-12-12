@@ -85,6 +85,10 @@ function Wizard({ hunt, hosts }: { hunt: HuntRecord; hosts: HostsQuery }) {
   const [busy, setBusy] = useState(false)
   const [done, setDone] = useState(false)
 
+  // Leaving only asks when something was changed (rules, hosts, settings, schedule or notifications).
+  const dirty =
+    ed.rules !== hunt.rules ||
+    JSON.stringify([selected, settings, schedule, notifications]) !== JSON.stringify([hunt.hostIds, hunt.settings, hunt.schedule, hunt.notifications])
   const all = hosts.data ?? []
   const active = all.filter((h) => h.status === 'Active')
   const inactive = all.filter((h) => h.status === 'Inactive')
@@ -118,7 +122,12 @@ function Wizard({ hunt, hosts }: { hunt: HuntRecord; hosts: HostsQuery }) {
       const res = await api.huntBuilder.startHunt(hunt.id, { rules: ed.rules, hostIds: chosen, settings, schedule, notifications }, text)
       setDone(true)
       if (schedule) {
-        toast({ tone: 'success', title: 'Hunt scheduled', body: `${text}.` })
+        toast({
+          tone: 'success',
+          title: 'Hunt scheduled',
+          body: `${text}.`,
+          action: { label: 'Scheduled Hunting', onClick: () => navigate(withFlags(`/investigate/scheduled-hunts?date=${schedule.startDate}`, ['state', 'hunt', 'step', 'modal'])) },
+        })
         setTimeout(() => navigate(withFlags(`/investigate/hunting/new/review?hunt=${res.id}`)), 0)
       } else {
         toast({
@@ -260,7 +269,7 @@ function Wizard({ hunt, hosts }: { hunt: HuntRecord; hosts: HostsQuery }) {
           }}
         />
       )}
-      <UnsavedChangesGuard when={!done && !busy} body="The hunt hasn’t started. If you leave now, your rule, host and setting changes are lost." />
+      <UnsavedChangesGuard when={dirty && !done && !busy} body="The hunt hasn’t started. If you leave now, your rule, host and setting changes are lost." />
     </>
   )
 }

@@ -87,13 +87,15 @@ function MatrixRoute() {
 
 function RulesRoute() {
   const [params] = useSearchParams()
+  const home = moduleById('home')
   const detect = moduleById('detect')
   return (
     <div className="flex flex-col gap-[30px]">
       <Breadcrumb
         items={[
+          { label: home.label, to: withFlags(home.to) },
           { label: detect.label, to: withFlags(detect.to) },
-          { label: 'Threat Intelligence', to: withFlags('/detect/threat-intelligence') },
+          { label: 'Threat Intelligence', to: withFlags('/detect/threat-intelligence', ['state', 'fail', 'widget', 'technique', 'rules']) },
           { label: 'Rules' },
         ]}
       />

@@ -12,7 +12,7 @@ import { withFlags } from '@/lib/url'
 import { api } from '@/mocks/api'
 import type { HuntHost } from '@/mocks/investigate/huntingData'
 import { HuntStatusBadge } from './meta'
-import { IconAction } from './RulesTable'
+import { IconAction } from '@/patterns/hunt-builder/RulesTable'
 
 const baseColumns = (): Column<HuntHost>[] => [
   { key: 'id', header: 'ID', width: '80px', cell: (h) => h.id },
@@ -43,7 +43,7 @@ export function HostsTable({ hosts, onAdd, onRemove, readOnly }: { hosts: HuntHo
       key: 'action',
       header: 'Action',
       width: '96px',
-      cell: (h) => <IconAction icon={Delete02Icon} label={`Remove ${h.name}`} onClick={() => onRemove(h)} />,
+      cell: (h) => <IconAction icon={Delete02Icon} tone="outline" label={`Remove ${h.name}`} onClick={() => onRemove(h)} />,
     })
   return (
     <TableBlock

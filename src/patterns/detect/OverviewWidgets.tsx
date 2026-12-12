@@ -50,8 +50,14 @@ function useRangeQuery<T>(fn: (r: DetectRange) => Promise<T>, range: DetectRange
 const st = (status: 'loading' | 'error' | 'success', empty: boolean): ChartStatus => (status === 'success' ? (empty ? 'empty' : 'success') : status)
 const emptyCopy = { title: 'No data for this period', body: 'Try a longer time range or clear the filters.' }
 
+/** Threats-list URL that carries the overview's date range (`?range=`), so the list opens on the same period. */
+export function threatsUrl(path: string, range: DetectRange) {
+  if (range.id === 'custom') return withFlags(path)
+  return withFlags(`${path}${path.includes('?') ? '&' : '?'}range=${range.id}`)
+}
+
 /** "More" (⋯) on every Detect overview card: View threats + Export as CSV. */
-function CardMenu({ to, title }: { to: string; title: string }) {
+function CardMenu({ to, title, range }: { to: string; title: string; range: DetectRange }) {
   const navigate = useNavigate()
   const toast = useToast()
   return (
@@ -65,7 +71,7 @@ function CardMenu({ to, title }: { to: string; title: string }) {
     >
       {({ close }) => (
         <DropListPanel width={200} className="animate-pop origin-top-right">
-          <DropListItem label="View threats" onSelect={() => navigate(withFlags(to))} />
+          <DropListItem label="View threats" onSelect={() => (close(), navigate(threatsUrl(to, range)))} />
           <DropListItem
             label="Export as CSV"
             onSelect={() => {
@@ -83,8 +89,8 @@ function CardMenu({ to, title }: { to: string; title: string }) {
 export function ObservedThreatsCard({ range, index = 0 }: { range: DetectRange; index?: number }) {
   const q = useRangeQuery(api.detectOverview.observed, range)
   return (
-    <ChartCard title="Observed Threats" index={index} status={st(q.status, false)} onRetry={q.refetch} menu={<CardMenu to="/detect/threats" title="Observed Threats" />}>
-      <Link to={withFlags('/detect/threats')} className="group flex flex-1 flex-col items-center justify-center gap-4 rounded-lg py-10 hover:bg-hover-wash">
+    <ChartCard title="Observed Threats" index={index} status={st(q.status, false)} onRetry={q.refetch} menu={<CardMenu to="/detect/threats" title="Observed Threats" range={range} />}>
+      <Link to={threatsUrl('/detect/threats', range)} className="group flex flex-1 flex-col items-center justify-center gap-4 rounded-lg py-10 hover:bg-hover-wash">
         <p className="flex items-baseline gap-2">
           <span className="text-4xl font-bold">{formatNumber(q.data?.total ?? 0)}</span>
           <span className="text-lg">Threats</span>
@@ -103,9 +109,9 @@ export function SeverityCard({ range, index = 1 }: { range: DetectRange; index?:
   const data = (q.data ?? []).map((d) => ({ ...d, color: sevColor[d.key] }))
   const total = data.reduce((s, d) => s + d.value, 0)
   const shown = active ? data.find((d) => d.key === active) : null
-  const go = (k: string) => k !== 'custom' && navigate(withFlags(`/detect/threats?severity=${k}`))
+  const go = (k: string) => k !== 'custom' && navigate(threatsUrl(`/detect/threats?severity=${k}`, range))
   return (
-    <ChartCard title="Threats by Severity" index={index} status={st(q.status, total === 0)} empty={emptyCopy} onRetry={q.refetch} menu={<CardMenu to="/detect/threats" title="Threats by Severity" />}>
+    <ChartCard title="Threats by Severity" index={index} status={st(q.status, total === 0)} empty={emptyCopy} onRetry={q.refetch} menu={<CardMenu to="/detect/threats" title="Threats by Severity" range={range} />}>
       <div className="flex flex-1 items-center gap-8">
         <DonutChart
           data={data}
@@ -134,7 +140,7 @@ export function TrendCard({ range, index = 2 }: { range: DetectRange; index?: nu
   const vals = q.data?.values ?? []
   const max = Math.max(30, Math.ceil(Math.max(...vals, 0) / 30) * 30)
   return (
-    <ChartCard title="Threats Trend" index={index} status={st(q.status, vals.length === 0)} empty={emptyCopy} onRetry={q.refetch} menu={<CardMenu to="/detect/threats" title="Threats Trend" />}>
+    <ChartCard title="Threats Trend" index={index} status={st(q.status, vals.length === 0)} empty={emptyCopy} onRetry={q.refetch} menu={<CardMenu to="/detect/threats" title="Threats Trend" range={range} />}>
       <LineChart labels={q.data?.labels ?? []} series={vals} max={max} name="Threats" animateKey={range} />
     </ChartCard>
   )
@@ -153,14 +159,14 @@ export function OpenClosedCard({ range, index = 3 }: { range: DetectRange; index
   ]
   const pct = open + closed ? Math.round((open / (open + closed)) * 100) : 0
   return (
-    <ChartCard title="Open v.s Closed" index={index} status={st(q.status, open + closed === 0)} empty={emptyCopy} onRetry={q.refetch} menu={<CardMenu to="/detect/threats?status=new,in_progress" title="Open v.s Closed" />}>
+    <ChartCard title="Open v.s Closed" index={index} status={st(q.status, open + closed === 0)} empty={emptyCopy} onRetry={q.refetch} menu={<CardMenu to="/detect/threats?status=new,in_progress" title="Open v.s Closed" range={range} />}>
       <div className="flex flex-1 items-center gap-8">
         <DonutChart
           data={data}
           label="Open versus closed threats"
           active={active}
           onActiveChange={setActive}
-          onSelect={(k) => navigate(withFlags(`/detect/threats?status=${k === 'open' ? 'new,in_progress' : 'closed,resolved'}`))}
+          onSelect={(k) => navigate(threatsUrl(`/detect/threats?status=${k === 'open' ? 'new,in_progress' : 'closed,resolved'}`, range))}
           animateKey={range}
           center={
             <span className="flex flex-col items-center">
@@ -181,7 +187,7 @@ export function HostTypeCard({ range, index = 4 }: { range: DetectRange; index?:
   const vals = q.data?.values ?? []
   const max = Math.max(50, Math.ceil(Math.max(0, ...vals.map((r) => r.reduce((s, v) => s + v, 0))) / 50) * 50)
   return (
-    <ChartCard title="Threats by Host type" index={index} status={st(q.status, vals.length === 0)} empty={emptyCopy} onRetry={q.refetch} menu={<CardMenu to="/detect/threats" title="Threats by Host type" />}>
+    <ChartCard title="Threats by Host type" index={index} status={st(q.status, vals.length === 0)} empty={emptyCopy} onRetry={q.refetch} menu={<CardMenu to="/detect/threats" title="Threats by Host type" range={range} />}>
       <ColumnChart label="Threats by host type" labels={q.data?.labels ?? []} keys={q.data?.keys ?? []} values={vals} max={max} animateKey={range} />
     </ChartCard>
   )
@@ -192,8 +198,8 @@ export function MitreCard({ range, index = 5 }: { range: DetectRange; index?: nu
   const q = useRangeQuery(api.detectOverview.mitre, range)
   const navigate = useNavigate()
   return (
-    <ChartCard title="MITRE ATT&CK" index={index} status={st(q.status, (q.data ?? []).length === 0)} empty={emptyCopy} onRetry={q.refetch} menu={<CardMenu to="/detect/threats" title="MITRE ATT&CK" />}>
-      <BarList label="Threats by MITRE tactic" rows={q.data ?? []} onSelect={(l) => navigate(withFlags(`/detect/threats?tactic=${encodeURIComponent(l)}`))} animateKey={range} />
+    <ChartCard title="MITRE ATT&CK" index={index} status={st(q.status, (q.data ?? []).length === 0)} empty={emptyCopy} onRetry={q.refetch} menu={<CardMenu to="/detect/threats" title="MITRE ATT&CK" range={range} />}>
+      <BarList label="Threats by MITRE tactic" rows={q.data ?? []} onSelect={(l) => navigate(threatsUrl(`/detect/threats?tactic=${encodeURIComponent(l)}`, range))} animateKey={range} />
     </ChartCard>
   )
 }
@@ -202,8 +208,8 @@ export function MitreCard({ range, index = 5 }: { range: DetectRange; index?: nu
 export function ThreatMapCard({ range, index = 6 }: { range: DetectRange; index?: number }) {
   const q = useRangeQuery(api.detectOverview.origins, range)
   return (
-    <ChartCard title="Threats Intelligence map" index={index} status={st(q.status, (q.data ?? []).length === 0)} empty={emptyCopy} onRetry={q.refetch} menu={<CardMenu to="/detect/threats" title="Threats Intelligence map" />}>
-      <WorldThreatMap origins={q.data ?? []} />
+    <ChartCard title="Threats Intelligence map" index={index} status={st(q.status, (q.data ?? []).length === 0)} empty={emptyCopy} onRetry={q.refetch} menu={<CardMenu to="/detect/threats" title="Threats Intelligence map" range={range} />}>
+      <WorldThreatMap origins={q.data ?? []} range={range} />
     </ChartCard>
   )
 }
@@ -243,7 +249,7 @@ export function RelevantThreatsCard({ index = 7 }: { index?: number }) {
       <ul className="flex flex-col">
         {items.map((t, i) => (
           <li key={t.id} className="animate-enter stagger border-b border-line last:border-0" style={{ ['--i' as string]: i }}>
-            <Link to={withFlags(`/detect/threat-intelligence?item=${t.id}`)} className="flex min-h-[68px] items-center gap-3 rounded-md px-0 text-sm font-medium hover:bg-hover-wash">
+            <Link to={withFlags('/detect/threat-intelligence')} title={`${t.title} · open Threat Intelligence`} className="flex min-h-[68px] items-center gap-3 rounded-md px-0 text-sm font-medium hover:bg-hover-wash">
               <span className="flex-1 truncate">{t.title}</span>
               {'custom' in t && t.custom ? <SeverityBadge level="info" label="Custom" /> : <SeverityBadge level={t.severity as Severity} />}
             </Link>
@@ -280,7 +286,7 @@ export function TopCriticalThreats({ range }: { range: DetectRange }) {
       title="Top critical threats"
       noSearch
       toolbar={
-        <Link to={withFlags('/detect/threats?severity=critical,high')} className="flex h-12 items-center gap-3 rounded-md border border-line-brand px-5 text-base font-medium hover:bg-control-hover">
+        <Link to={threatsUrl('/detect/threats?severity=critical,high', range)} className="flex h-12 items-center gap-3 rounded-md border border-line-brand px-5 text-base font-medium hover:bg-control-hover">
           <Icon icon={RefreshIcon} size={22} /> View all
         </Link>
       }
@@ -298,55 +304,67 @@ export function TopCriticalThreats({ range }: { range: DetectRange }) {
   )
 }
 
-/** Figma: "Cognna Threats Intelligence Feed" — posts link to Detect › Threat Intelligence. */
+type FeedPost = { id: string; liked?: string; time: string; text: string; comments: number; reposts: number; likes: number }
+
+/** Figma: "Pattern / Detect / Intel post" (311:69053) — one Cognna intel post: like (toggle), share (copies the text), comments / reposts counts. */
+export function IntelPost({ post: p, index = 0 }: { post: FeedPost; index?: number }) {
+  const toast = useToast()
+  const [liked, setLiked] = useState(false)
+  return (
+    <li className="animate-enter stagger flex gap-3" style={{ ['--i' as string]: index }}>
+      <span className="grid size-9 shrink-0 place-items-center rounded-full bg-primary text-sm font-bold" aria-hidden>
+        C
+      </span>
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        {p.liked && (
+          <span className="flex items-center gap-1 text-xs text-fg-muted">
+            <Icon icon={FavouriteIcon} size={14} /> {p.liked}
+          </span>
+        )}
+        <span className="text-sm">
+          <span className="font-medium">Cognna</span> <span className="text-xs text-fg-muted">@cognnasa · {p.time}</span>
+        </span>
+        <p className="text-base text-fg">{p.text}</p>
+        <div className="mt-1 flex items-center gap-5 text-xs text-fg-muted">
+          <button
+            type="button"
+            aria-label={`${p.comments} comments`}
+            onClick={() => toast({ tone: 'info', title: 'Comments live on the Cognna intel feed', body: 'Replies to Cognna posts open in the Cognna community, outside this workspace.' })}
+            className="flex items-center gap-1 hover:text-fg"
+          >
+            <Icon icon={Comment01Icon} size={16} /> {p.comments}
+          </button>
+          <span className="flex items-center gap-1" aria-label={`${p.reposts} reposts`}>
+            <Icon icon={RepeatIcon} size={16} /> {p.reposts}
+          </span>
+          <button type="button" aria-pressed={liked} aria-label={liked ? 'Unlike post' : 'Like post'} onClick={() => setLiked((l) => !l)} className={cn('flex items-center gap-1 hover:text-fg', liked && 'text-[var(--tone-red-fg)]')}>
+            <Icon icon={FavouriteIcon} size={16} /> {p.likes + (liked ? 1 : 0)}
+          </button>
+          <button
+            type="button"
+            aria-label="Share post"
+            onClick={() => {
+              navigator.clipboard?.writeText(`Cognna intel · ${p.text}`).catch(() => {})
+              toast({ tone: 'success', title: 'Post copied', body: 'Paste it to share it with your team.' })
+            }}
+            className="hover:text-fg"
+          >
+            <Icon icon={Share08Icon} size={16} />
+          </button>
+        </div>
+      </div>
+    </li>
+  )
+}
+
+/** Figma: "Pattern / Detect / Intel feed" (311:69097) — "Cognna Threats Intelligence Feed" card: a list of IntelPost. */
 export function IntelFeedCard({ index = 9 }: { index?: number }) {
   const q = useMockQuery(api.detectOverview.feed)
-  const toast = useToast()
-  const [liked, setLiked] = useState<Record<string, boolean>>({})
   return (
     <ChartCard title="Cognna Threats Intelligence Feed" index={index} status={st(q.status, (q.data ?? []).length === 0)} empty={{ title: 'No posts yet', body: 'Cognna intel posts for your region appear here.' }} onRetry={q.refetch}>
       <ul className="flex flex-col gap-6">
         {(q.data ?? []).map((p, i) => (
-          <li key={p.id} className="animate-enter stagger flex gap-3" style={{ ['--i' as string]: i }}>
-            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-primary text-sm font-bold" aria-hidden>
-              C
-            </span>
-            <div className="flex min-w-0 flex-1 flex-col gap-1">
-              {p.liked && (
-                <span className="flex items-center gap-1 text-xs text-fg-muted">
-                  <Icon icon={FavouriteIcon} size={14} /> {p.liked}
-                </span>
-              )}
-              <span className="text-sm">
-                <span className="font-medium">Cognna</span> <span className="text-xs text-fg-muted">@cognnasa · {p.time}</span>
-              </span>
-              <Link to={withFlags(`/detect/threat-intelligence?post=${p.id}`)} className="text-base text-fg hover:underline">
-                {p.text}
-              </Link>
-              <div className="mt-1 flex items-center gap-5 text-xs text-fg-muted">
-                <Link to={withFlags(`/detect/threat-intelligence?post=${p.id}`)} className="flex items-center gap-1 hover:text-fg" aria-label={`${p.comments} comments`}>
-                  <Icon icon={Comment01Icon} size={16} /> {p.comments}
-                </Link>
-                <span className="flex items-center gap-1" aria-label={`${p.reposts} reposts`}>
-                  <Icon icon={RepeatIcon} size={16} /> {p.reposts}
-                </span>
-                <button type="button" aria-pressed={!!liked[p.id]} onClick={() => setLiked((l) => ({ ...l, [p.id]: !l[p.id] }))} className={cn('flex items-center gap-1 hover:text-fg', liked[p.id] && 'text-[var(--tone-red-fg)]')}>
-                  <Icon icon={FavouriteIcon} size={16} /> {p.likes + (liked[p.id] ? 1 : 0)}
-                </button>
-                <button
-                  type="button"
-                  aria-label="Share post"
-                  onClick={() => {
-                    navigator.clipboard?.writeText(`${window.location.origin}/detect/threat-intelligence?post=${p.id}`).catch(() => {})
-                    toast({ tone: 'success', title: 'Link copied', body: 'Share it with your team.' })
-                  }}
-                  className="hover:text-fg"
-                >
-                  <Icon icon={Share08Icon} size={16} />
-                </button>
-              </div>
-            </div>
-          </li>
+          <IntelPost key={p.id} post={p} index={i} />
         ))}
       </ul>
     </ChartCard>

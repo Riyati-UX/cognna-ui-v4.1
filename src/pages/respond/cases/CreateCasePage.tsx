@@ -24,20 +24,22 @@ export function CreateCasePage() {
   const [dirty, setDirty] = useState(false)
   const blocker = useBlocker(({ currentLocation, nextLocation }) => dirty && currentLocation.pathname !== nextLocation.pathname)
   const onDirty = useCallback((d: boolean) => setDirty(d), [])
+  const drop = ['state', 'from', 'threats', 'errors']
   const mod = moduleById('respond')
   const detect = moduleById('detect')
   const crumbs = from
     ? [
-        { label: detect.label, to: withFlags(detect.to) },
-        { label: 'Threat details', to: withFlags(`/detect/threats/${from}`) },
+        { label: detect.label, to: withFlags(detect.to, drop) },
+        { label: 'Threat details', to: withFlags(`/detect/threats/${from}`, drop) },
         { label: 'New case' },
       ]
     : [
-        { label: mod.label, to: withFlags(mod.to) },
-        { label: 'Case Management', to: withFlags('/respond/cases') },
+        { label: 'Home', to: withFlags('/', drop) },
+        { label: mod.label, to: withFlags(mod.to, drop) },
+        { label: 'Case Management', to: withFlags('/respond/cases', drop) },
         { label: 'New case' },
       ]
-  const back = () => navigate(from ? withFlags(`/detect/threats/${from}`, ['state', 'from', 'threats', 'errors']) : withFlags('/respond/cases', ['state', 'from', 'threats', 'errors']))
+  const back = () => navigate(from ? withFlags(`/detect/threats/${from}`, drop) : withFlags('/respond/cases', drop))
 
   return (
     <div className="flex flex-col gap-[30px]">

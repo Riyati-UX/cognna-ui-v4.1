@@ -3,7 +3,7 @@
  * (same title / severity / organization for THR-1001…1036), hosts are ast-001… assets.
  */
 import type { Severity } from '../types'
-import { assetNames, analysts, threats as caseThreats } from '../respond/casesData'
+import { assetNames, analysts, casesSeed, threats as caseThreats } from '../respond/casesData'
 
 export type ThreatStatus = 'new' | 'in_progress' | 'resolved' | 'ignored' | 'closed'
 export type AiReview = 'awaiting' | 'held' | 'monitoring' | 'decided'
@@ -174,7 +174,8 @@ function build(): Threat[] {
     const hasAi = i % 4 !== 3
     const disp = dispositions[i % dispositions.length]
     const fp = i % 11 === 1
-    const cases = ref?.linkedCase ? [`CASE-${311 + (i % 12)}`] : i % 3 === 0 ? [`CASE-${311 + (i % 12)}`, `CASE-${312 + (i % 11)}`] : i % 3 === 1 ? [`CASE-${311 + ((i * 5) % 14)}`] : []
+    // Cases that really include this threat (Respond › Cases mock), so both directions resolve.
+    const cases = casesSeed.filter((c) => c.threats.includes(`THR-${1001 + i}`)).map((c) => c.id)
     const destIp = `198.51.100.${(i * 13) % 250 + 3}`
     const sourceIp = `10.${4 + (i % 3)}.${(i * 7) % 200}.${(i * 11) % 250 + 2}`
     const assetIp = `192.168.1.${(i * 3) % 50 + 3}`

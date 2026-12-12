@@ -19,7 +19,7 @@ import { Calendar, startOfDay } from '@/patterns/hunting/Calendar'
 import { ExportMenu } from '@/patterns/hunting/ExportMenu'
 import { ConfirmDialog, RescheduledDialog, useAction } from '@/patterns/hunting/HuntDialogs'
 import { fmtDay, fmtDots, fmtShort, HuntSeverityBadge, HuntStatusBadge, severityLabel, severityOptions } from '@/patterns/hunting/meta'
-import { IconAction } from '@/patterns/hunting/RulesTable'
+import { IconAction } from '@/patterns/hunt-builder/RulesTable'
 import { ScheduleHuntModal } from '@/patterns/hunting/ScheduleHuntModal'
 import { AnchoredMenu } from '@/patterns/users/AnchoredMenu'
 
@@ -73,6 +73,7 @@ const colLabels: Record<ColKey, string> = {
  *
  * Review flags:
  *   ?range=today|week|next-week|month|next-month|custom   starting-date preset (default Today)
+ *   ?date=2026-12-18                  that day only (custom range) — linked from the hunt builder after scheduling
  *   ?filtered=1                       [1.1] custom range with Severity / Status / Organization filters
  *   ?state=loading|empty|error        [1.4] / [1.2] / [1.5]  (no search results: type in the search)
  *   ?modal=cancel&id=01               [5.2] / [5.3] cancel (repeating hunts ask which occurrences) · ?cancel=error fails
@@ -85,8 +86,14 @@ export function ScheduledHuntsPage() {
   const toast = useToast()
   const [params, setParams] = useSearchParams()
   const figma = !!params.get('filtered')
-  const [preset, setPreset] = useState<Preset>(() => (figma ? 'custom' : ((presets.find((p) => p.id === params.get('range'))?.id ?? 'today') as Preset)))
-  const [range, setRange] = useState(() => presetRange(preset))
+  // ?date=2026-12-18 (from the hunt builder's "Hunt scheduled" toast) opens that day as a custom range.
+  const dateParam = /^\d{4}-\d{2}-\d{2}$/.test(params.get('date') ?? '') ? params.get('date')! : null
+  const [preset, setPreset] = useState<Preset>(() => (figma || dateParam ? 'custom' : ((presets.find((p) => p.id === params.get('range'))?.id ?? 'today') as Preset)))
+  const [range, setRange] = useState(() => {
+    if (!dateParam) return presetRange(preset)
+    const [y, m, d] = dateParam.split('-').map(Number)
+    return { from: new Date(y, m - 1, d), to: new Date(y, m - 1, d) }
+  })
   const [pending, setPending] = useState<Date | null>(null)
   const [cols, setCols] = useState<ColKey[]>(() =>
     figma ? ['id', 'start', 'created', 'title', 'by', 'severity', 'type', 'status', 'org'] : ['id', 'start', 'created', 'title', 'by', 'severity', 'type'],

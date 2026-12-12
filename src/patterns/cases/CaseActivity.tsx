@@ -27,12 +27,11 @@ import { NotificationBanner } from '@/components/ui/NotificationBanner'
 import { useToast } from '@/components/ui/Toast'
 import { useMockQuery, type QueryState } from '@/hooks/useMockQuery'
 import { cn } from '@/lib/cn'
-import { withFlags } from '@/lib/url'
 import { api } from '@/mocks/api'
 import { param } from '@/mocks/respond'
 import type { AuditRow, CaseRecord, TimelineEvent, TimelineKind } from '@/mocks/respond/cases'
 import { SeverityBadge } from '@/components/ui/SeverityBadge'
-import { Avatar, initialsOf, severityLabel } from './caseMeta'
+import { Avatar, initialsOf, severityLabel, caseHref } from './caseMeta'
 import { FloatingMenu } from './FloatingMenu'
 
 /** ?tab=loading|empty|error forces the state of the case tab contents only (timeline, audit trail …). */
@@ -261,7 +260,7 @@ export function LinkedAlerts({ c }: { c: CaseRecord }) {
       {q.data.map((a) => (
         <article key={a.id} className="animate-enter flex flex-col gap-3 rounded-xl border border-line bg-alpha-50 p-4">
           <header className="flex flex-wrap items-center gap-2">
-            <Link to={withFlags(`/detect/threats/${a.id}`)} className="text-sm font-bold hover:text-link hover:underline">
+            <Link to={caseHref(`/detect/threats/${a.id}`)} className="text-sm font-bold hover:text-link hover:underline">
               {a.id}
             </Link>
             <span className="rounded-md border border-line-brand px-2 py-0.5 text-xs font-medium text-fg-secondary">{a.rule}</span>

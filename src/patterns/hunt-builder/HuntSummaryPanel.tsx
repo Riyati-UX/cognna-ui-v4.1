@@ -1,6 +1,7 @@
 import { Badge, type Tone } from '@/components/ui/Badge'
-import { SeverityBadge } from '@/components/ui/SeverityBadge'
-import type { HuntRecord, HuntRule } from '@/mocks/investigate/huntBuilder'
+import type { RuleSeverity } from '@/mocks/investigate/huntBuilder'
+import type { HuntSummary } from '@/mocks/investigate/hunting'
+import { RuleSeverityBadge } from './RulesTable'
 import { DetailRow, Section } from './Section'
 
 export const fmtDateTime = (iso: string) => {
@@ -27,8 +28,31 @@ export function HuntStatusBadge({ status, size = 28 }: { status: string; size?: 
   )
 }
 
+/** What the summary panel shows — the builder's HuntRecord fits as is; the hunting list maps its HuntSummary. */
+export interface SummaryHunt {
+  /** Shown as "ID" (the hunt's long id when it has one). */
+  id: string
+  name: string
+  description: string
+  createdAt: string
+  modifiedAt: string
+  /** "Ahmed Sami from Cognna" */
+  createdBy: string
+  status: string
+  severity: RuleSeverity
+  type: string
+}
+
+/** Hunting list / details / scheduled hunts → summary panel data (long id, "Name from Org"). */
+export function summaryOfListed(h: HuntSummary): { hunt: SummaryHunt; rules: { type: string }[] } {
+  return {
+    hunt: { id: h.uuid, name: h.name, description: h.description, createdAt: h.createdAt, modifiedAt: h.modifiedAt, createdBy: `${h.createdBy.name} from ${h.createdBy.org}`, status: h.status, severity: h.severity, type: h.huntType },
+    rules: Object.entries(h.ruleSummary).flatMap(([type, n]) => Array.from({ length: n }, () => ({ type }))),
+  }
+}
+
 /** "[05] Sigma" — rule counts per type, two columns. */
-export function RulesSummary({ rules }: { rules: HuntRule[] }) {
+export function RulesSummary({ rules }: { rules: { type: string }[] }) {
   const counts = new Map<string, number>()
   rules.forEach((r) => counts.set(r.type, (counts.get(r.type) ?? 0) + 1))
   if (!counts.size) return <p className="text-sm text-fg-muted">No rules yet.</p>
@@ -46,11 +70,11 @@ export function RulesSummary({ rules }: { rules: HuntRule[] }) {
 export type SummarySection = 'name' | 'description' | 'rules'
 
 /**
- * Figma: "Pattern / Investigate / Hunt summary panel" (349:108072) — left column of Start hunt and the
- * Hunt now review: three accordions (Hunt name details · Description · Rules Summary (n)).
+ * Figma: "Pattern / Investigate / Hunt summary panel" (349:108072) — left column of Hunting details, Start hunt,
+ * the Hunt now review and a scheduled hunt: three accordions (Hunt name details · Description · Rules Summary (n)).
  * `open` picks the section expanded first (Rules step → Hunt name, Hosts / Config → Description, review → Rules).
  */
-export function HuntSummaryPanel({ hunt, rules = hunt.rules, open = 'name' }: { hunt: HuntRecord; rules?: HuntRule[]; open?: SummarySection }) {
+export function HuntSummaryPanel({ hunt, rules, open = 'name' }: { hunt: SummaryHunt; rules: { type: string }[]; open?: SummarySection }) {
   return (
     <aside className="flex w-[400px] shrink-0 flex-col gap-4" aria-label="Hunt summary">
       <Section title={hunt.name} collapsible defaultOpen={open === 'name'}>
@@ -63,7 +87,7 @@ export function HuntSummaryPanel({ hunt, rules = hunt.rules, open = 'name' }: { 
             <HuntStatusBadge status={hunt.status} />
           </DetailRow>
           <DetailRow label="Severity">
-            <SeverityBadge level={hunt.severity} />
+            <RuleSeverityBadge level={hunt.severity} />
           </DetailRow>
           <DetailRow label="Hunt type">{hunt.type}</DetailRow>
         </dl>

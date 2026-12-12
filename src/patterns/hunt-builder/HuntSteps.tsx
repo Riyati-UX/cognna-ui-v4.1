@@ -12,9 +12,10 @@ export type HuntStepId = (typeof huntSteps)[number]['id']
 
 /**
  * Figma: "Pattern / Investigate / Hunt steps" (349:111697) — DS Stepper, horizontal, 3 steps:
- * Rules → Hosts → Configurations. Completed steps show a check and can be revisited.
+ * Rules → Hosts → Configurations. Completed steps show a check and can be revisited (`freeNav`: every step).
+ * Shared by Start hunt and the scheduled hunt view (/investigate/scheduled-hunts/:id[/hosts|/configurations]).
  */
-export function HuntSteps({ current, onStep }: { current: HuntStepId; onStep?: (s: HuntStepId) => void }) {
+export function HuntSteps({ current, onStep, freeNav }: { current: HuntStepId; onStep?: (s: HuntStepId) => void; /** Any step can be opened (viewing a saved / scheduled hunt). */ freeNav?: boolean }) {
   const idx = huntSteps.findIndex((s) => s.id === current)
   return (
     <nav aria-label="Hunt steps" className="flex justify-center rounded-lg border border-line bg-card px-6 py-4">
@@ -48,7 +49,7 @@ export function HuntSteps({ current, onStep }: { current: HuntStepId; onStep?: (
                 </li>
               )}
               <li aria-current={status === 'current' ? 'step' : undefined}>
-                {status === 'completed' && onStep ? (
+                {(status === 'completed' || (freeNav && status === 'upcoming')) && onStep ? (
                   <button type="button" aria-label={name} onClick={() => onStep(s.id)} className="flex items-start gap-3 rounded-md p-2 transition-colors hover:bg-control-hover">
                     {inner}
                   </button>

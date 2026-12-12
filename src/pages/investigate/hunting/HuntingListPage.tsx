@@ -30,7 +30,7 @@ const filterOptions: Partial<Record<FilterKey, FilterOption[]>> = {
     { value: 'Unpublished', label: 'Unpublished' },
   ],
   severity: severityOptions,
-  user: huntUsers.map((u) => ({ value: u.name, label: u.name, description: u.email })),
+  user: huntUsers.filter((u) => currentRole() !== 'client' || ['Cognna', 'Nexus Financial'].includes(u.org)).map((u) => ({ value: u.name, label: u.name, description: u.email })),
   org: huntOrgs.map((o) => ({ value: o, label: o })),
   type: [
     { value: 'Custom Hunt', label: 'Custom Hunt' },
@@ -54,7 +54,7 @@ const figmaFilters = (): HuntFilters => {
  * Review flags:
  *   ?tab=all|cognna|mine                tabs [1]–[3]
  *   ?state=loading|empty|error          [1.1] / [1.2] / [1.4]
- *   ?q=Kerberoast                       search → [1.3] no results
+ *   ?search=Kerberoast                  search → [1.3] no results (not ?q=, which Log Discovery uses and links carry over)
  *   ?filtered=1                         All Hunts with the Figma filter chips
  *   ?panel=HNT-101[&collapsed=1]        Hunt details side panel [4] / [4.1]
  *   ?modal=delete&id=HNT-101            [5.1] Delete hunt (?delete=error → failure, ?delay=3000 → [5.2] submitting)
@@ -67,7 +67,7 @@ export function HuntingListPage() {
   const toast = useToast()
   const [params, setParams] = useSearchParams()
   const tab = (['cognna', 'mine'].includes(params.get('tab') ?? '') ? params.get('tab') : 'all') as Tab
-  const [query, setQuery] = useState(params.get('q') ?? '')
+  const [query, setQuery] = useState(params.get('search') ?? '')
   const [filters, setFilters] = useState<HuntFilters>(() => (params.get('filtered') ? figmaFilters() : emptyFilters))
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(6)
@@ -131,12 +131,13 @@ export function HuntingListPage() {
     const ok = await api.hunting.canStartHunt()
     setStarting(null)
     if (!ok) return setLimit(true)
-    navigate(withFlags(`/investigate/hunting/new?from=${h.id}&step=start`))
+    navigate(withFlags(`/investigate/hunting/new/start?hunt=${h.id}`, ['state', 'panel', 'collapsed', 'modal', 'id', 'tab', 'search', 'filtered']))
   }
 
   const onAction = (h: HuntSummary, a: HuntCardAction) => {
     if (a === 'details') setParam('panel', h.id)
-    if (a === 'edit') navigate(withFlags(`/investigate/hunting/${h.id}`))
+    if (a === 'edit') navigate(withFlags(`/investigate/hunting/${h.id}`, ['state', 'panel', 'collapsed', 'modal', 'id', 'tab', 'search', 'filtered']))
+    if (a === 'publish') navigate(withFlags(`/investigate/hunting/new/publish?hunt=${h.id}`, ['state', 'panel', 'collapsed', 'modal', 'id', 'tab', 'search', 'filtered']))
     if (a === 'delete') {
       del.reset()
       setDeleting(h)
@@ -201,7 +202,7 @@ export function HuntingListPage() {
                 setPage(1)
               }}
               disabled={q.status !== 'success' || tabRows.length === 0}
-              placeholder="Search by (Name, IP, MAC, USERNAME)"
+              placeholder="Search by name, ID or creator"
               aria-label="Search hunts"
               className="w-full bg-transparent text-xs text-fg outline-none placeholder:text-fg-muted"
             />
@@ -315,6 +316,7 @@ export function HuntingListPage() {
                 onAction={(a) => onAction(h, a)}
                 onStart={() => start(h)}
                 starting={starting === h.id}
+                canPublish={currentRole() !== 'client'}
               />
             ))}
           </div>
@@ -339,7 +341,7 @@ export function HuntingListPage() {
           onClose={() => setParam('panel', null)}
           onOpenPage={() => navigate(withFlags(`/investigate/hunting/${panelHunt.id}`, ['state', 'panel', 'collapsed']))}
           onCopyUrl={() => {
-            void navigator.clipboard?.writeText(`${window.location.origin}/settings/sensors?hunt=${panelHunt.id}`).catch(() => {})
+            void navigator.clipboard?.writeText(api.huntBuilder.sensorUrl(panelHunt.id)).catch(() => {})
             toast({ tone: 'success', title: 'URL copied', body: 'The sensor download link is on your clipboard.' })
           }}
           onDownloadSensor={() => navigate(withFlags('/settings/sensors', ['state', 'panel', 'collapsed']))}
@@ -349,7 +351,7 @@ export function HuntingListPage() {
       {deleteTarget && (
         <ConfirmDialog
           title="Delete Hunt"
-          description="You will delete this hunt, please make sure before to do that"
+          description="This permanently deletes the hunt and its rules. Its past runs stay in Hunt Results."
           busy={del.busy}
           error={del.error}
           onConfirm={confirmDelete}

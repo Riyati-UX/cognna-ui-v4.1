@@ -5,11 +5,14 @@
  *   ?schedule=error (Schedule Hunt modal) · ?publish=error (Publish More / End Publish)
  */
 import { mutate, respond } from '../respond'
-import { hunts, insertHunt } from './huntingData'
+import { hunts, insertHunt, setHuntSchedule } from './huntingData'
+import { recordRun } from './huntResults'
+import { rules as intelRules, tactics, techniqueCode, techniques as intelTechniques } from '../detect/threatIntelData'
 import {
   defaultSettings,
   hosts,
   makeHits,
+  newRuleId,
   publishableOrgs,
   records,
   seedRecord,
@@ -18,6 +21,7 @@ import {
   type HuntSchedule,
   type HuntSettings,
   type HuntNotification,
+  weeklySchedule,
 } from './huntBuilderData'
 
 export type {
@@ -49,6 +53,7 @@ function record(id: string): HuntRecord {
     rec.status = listed.status || rec.status
     if (listed.severity && listed.severity !== 'custom') rec.severity = listed.severity
     rec.type = listed.huntType === 'Threat Intelligence Hunt' ? 'Threat Intelligence' : 'Custom Hunt'
+    rec.schedule = listed.schedule ? (rec.schedule ?? weeklySchedule()) : null
     if (listed.rules?.length) rec.rules = listed.rules.map((r) => ({ id: r.id, type: r.type, value: r.value, severity: r.severity }))
   }
   return rec
@@ -93,6 +98,41 @@ export interface StartHuntInput {
   notifications: HuntNotification[]
 }
 
+function techniqueDraft(code: string): HuntDraft {
+  const t = intelTechniques.find((x) => techniqueCode(x.id) === code.toUpperCase())
+  if (!t) return { ...emptyDraft(), name: `Hunt for ${code}` }
+  const tactic = tactics.find((x) => x.id === t.tacticId)?.name ?? 'MITRE ATT&CK'
+  const mapped = intelRules.filter((r) => t.ruleIds.includes(r.id)).slice(0, 6)
+  return {
+    ...emptyDraft(),
+    name: `${t.name} (${code})`,
+    severity: t.severity === 'info' ? 'low' : t.severity,
+    description: `Looks for ${t.name} (${code}, ${tactic}) on managed endpoints. The rules come from the detections mapped to this technique in Threat Intelligence.`,
+    rules: mapped.map((r) => ({
+      id: newRuleId(),
+      type: 'SIGMA' as const,
+      value: r.name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, ''),
+      severity: t.severity === 'info' ? 'low' : t.severity,
+    })),
+  }
+}
+
+const scheduleStart = (s: HuntSchedule) => new Date(`${s.startDate}T${s.startTime || '00:00'}:00`).toISOString()
+
+/** A started hunt shows up in Hunt Results as an "In progress" run. */
+function startRun(rec: HuntRecord, hostIds: string[]) {
+  return recordRun({
+    huntId: rec.id,
+    title: rec.name,
+    severity: rec.severity,
+    huntType: rec.type === 'Threat Intelligence' ? 'Threat Intelligence' : 'Custom hunt',
+    org: hosts.find((h) => hostIds.includes(h.id))?.org,
+    rulesAdded: rec.rules.length,
+    query: ruleQuery(rec.rules),
+    hosts: hosts.filter((h) => hostIds.includes(h.id)),
+  })
+}
+
 const emptyDraft = (): HuntDraft => ({
   name: '',
   severity: '',
@@ -104,8 +144,12 @@ const emptyDraft = (): HuntDraft => ({
 const ruleQuery = (rules: HuntRule[]) => rules.map((r) => `${r.type.toLowerCase().replace(' ', '_')}:"${r.value}"`).join(' OR ')
 
 export const huntBuilderApi = {
-  /** Add new hunt form. `from` = copy an existing hunt (?from=HNT-101). */
-  draft: (from?: string | null) => {
+  /**
+   * Add new hunt form. `from` = copy an existing hunt (?from=HNT-101); `technique` = MITRE technique from
+   * Detect › Threat Intelligence ("Hunt for T1548") → name, severity, description and its mapped rules as SIGMA rules.
+   */
+  draft: (from?: string | null, technique?: string | null) => {
+    if (!from && technique) return respond(techniqueDraft(technique), emptyDraft())
     if (!from) return respond(emptyDraft(), emptyDraft())
     const r = record(from)
     return respond<HuntDraft>(
@@ -166,13 +210,17 @@ export const huntBuilderApi = {
       let huntId = id
       const status = input.schedule ? 'Scheduled' : 'In progress'
       if (!hunts.some((h) => h.id === id)) {
-        huntId = insertHunt({ name: rec.name, description: rec.description, query: ruleQuery(input.rules), schedule: scheduleText, status: 'Published' })
+        huntId = insertHunt({ name: rec.name, description: rec.description, query: ruleQuery(input.rules), schedule: scheduleText, status: 'Unpublished' })
         synced.add(huntId)
       }
       const next = { ...rec, ...input, id: huntId, status, modifiedAt: new Date().toISOString() }
       records.set(huntId, next)
-      syncListed(huntId, next, { status: 'Published', schedule: scheduleText })
-      return { id: huntId, hosts: input.hostIds.length, status }
+      // Running / scheduling doesn't publish the hunt to organizations (that's Hunt Status → Publish More).
+      syncListed(huntId, next, { schedule: scheduleText })
+      // Scheduled → on the Scheduled Hunting calendar; otherwise it runs now → a result in Hunt Results.
+      if (input.schedule) setHuntSchedule(huntId, scheduleStart(input.schedule), scheduleText, input.hostIds)
+      const runId = input.schedule ? null : startRun(next, input.hostIds)
+      return { id: huntId, hosts: input.hostIds.length, status, runId }
     }, 'start'),
 
   /** Schedule Hunt modal (review page) — saves the schedule on the hunt. */
@@ -182,6 +230,7 @@ export const huntBuilderApi = {
       rec.schedule = schedule
       rec.modifiedAt = new Date().toISOString()
       syncListed(id, rec, { schedule: scheduleText })
+      setHuntSchedule(id, schedule ? scheduleStart(schedule) : null, scheduleText, rec.hostIds)
       return rec
     }, 'schedule'),
 

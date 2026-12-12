@@ -22,7 +22,8 @@ export function HuntResultsListPage() {
   useEffect(() => setRows(q.data), [q.data])
 
   const rangeParam = params.get('range')
-  const range: RangeId = isRange(rangeParam) ? rangeParam : '7d'
+  // One hunt's runs (?hunt=) can be older than a week: widen the default range for that view.
+  const range: RangeId = isRange(rangeParam) ? rangeParam : params.get('hunt') ? '90d' : '7d'
   const setRange = (r: RangeId) =>
     setParams(
       (p) => {
@@ -33,15 +34,20 @@ export function HuntResultsListPage() {
     )
 
   const shown = useMemo(() => rows?.filter((r) => inRange(r.createdAt, range)), [rows, range])
+  // ?hunt=HNT-101 (from Hunting / Scheduled Hunting / the hunt builder) → the "Hunt title" column filter, so it shows
+  // as a removable chip like any other filter.
+  const huntId = params.get('hunt')
   const initialFilters = useMemo(() => {
     const f: Record<string, string[]> = {}
     filterKeys.forEach((k) => {
       const v = params.get(`f_${k}`)
       if (v) f[k] = v.split(',')
     })
+    const title = huntId ? api.huntResults.huntTitle(huntId) : null
+    if (title) f.title = [title]
     return f
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  }, [huntId])
 
   const onChanged = useCallback((x: HuntResult) => setRows((rs) => rs?.map((r) => (r.id === x.id ? { ...x } : r))), [])
   const { run, element, openAction } = useHuntResultActions(onChanged)
@@ -70,6 +76,7 @@ export function HuntResultsListPage() {
     <div className="flex flex-col gap-[30px]">
       <Breadcrumb items={[{ label: 'Home', to: withFlags('/') }, { label: mod.label, to: withFlags(mod.to) }, { label: 'Hunt results' }]} />
       <HuntResultsTable
+        key={huntId ?? ''}
         rows={shown}
         status={q.status === 'success' && !rows ? 'loading' : q.status}
         onRetry={q.refetch}

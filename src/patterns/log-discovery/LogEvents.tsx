@@ -61,7 +61,7 @@ export function LogEventsTable({
   const [hidden, setHidden] = useState<string[]>([])
   const columns = useMemo<Column<LogEvent>[]>(() => {
     const all: Column<LogEvent>[] = [
-      { key: 'time', header: 'Timestamp', width: '200px', cell: (e) => <span className="font-mono text-xs whitespace-nowrap text-fg">{fmtLogTime(e['@timestamp'])}</span> },
+      { key: 'time', header: 'Timestamp', width: '200px', sort: (e) => e['@timestamp'], cell: (e) => <span className="font-mono text-xs whitespace-nowrap text-fg">{fmtLogTime(e['@timestamp'])}</span> },
       {
         key: 'host',
         header: 'host.name',
@@ -80,9 +80,8 @@ export function LogEventsTable({
       {
         key: 'message',
         header: 'message',
-        width: '40%',
         cell: (e) => (
-          <span className="block max-w-[520px] truncate font-mono text-xs text-fg" title={e.message}>
+          <span className="block max-w-[340px] truncate font-mono text-xs text-fg" title={e.message}>
             {e.message}
           </span>
         ),
