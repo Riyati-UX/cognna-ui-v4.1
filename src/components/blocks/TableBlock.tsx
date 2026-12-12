@@ -1,5 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react'
-import { Cancel01Icon, Search01Icon } from '@hugeicons/core-free-icons'
+import { ArrowDown01Icon, ArrowUp01Icon, Cancel01Icon, Search01Icon } from '@hugeicons/core-free-icons'
 import { Icon, type IconSvgElement } from '@/components/ui/Icon'
 import { cn } from '@/lib/cn'
 import { MultiSelectMenu, type Option } from '@/patterns/menus/MultiSelectMenu'
@@ -35,6 +35,8 @@ export interface Column<T> {
   cell: (row: T) => ReactNode
   searchValue?: (row: T) => string
   filter?: ColumnFilter<T>
+  /** Makes the header sortable (click: ascending → descending → off). */
+  sort?: (row: T) => string | number
 }
 
 export interface TableEmptyCopy {
@@ -69,6 +71,10 @@ interface Props<T> {
   initialFilters?: Record<string, string[]>
   /** Highlight a row (selected / just changed). */
   rowClassName?: (row: T) => string | undefined
+  /** Screen-specific copy for "no search results". */
+  noResults?: (query: string) => { title: string; body?: string }
+  /** Row under the header (e.g. a bulk-action bar while rows are selected). */
+  subHeader?: ReactNode
   className?: string
 }
 
@@ -90,8 +96,11 @@ export function TableBlock<T>({
   error,
   initialFilters = {},
   rowClassName,
+  noResults,
+  subHeader,
   className,
 }: Props<T>) {
+  const [sort, setSort] = useState<{ key: string; dir: 'asc' | 'desc' } | null>(null)
   const [query, setQuery] = useState('')
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(initialPageSize)
@@ -123,9 +132,41 @@ export function TableBlock<T>({
     })
   }, [rows, query, columns, filters])
 
+  const sorted = useMemo(() => {
+    const c = sort && columns.find((x) => x.key === sort.key)
+    if (!c?.sort) return filtered
+    const k = c.sort
+    const m = sort!.dir === 'asc' ? 1 : -1
+    return [...filtered].sort((a, b) => {
+      const x = k(a), y = k(b)
+      return (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y), undefined, { numeric: true })) * m
+    })
+  }, [filtered, sort, columns])
+
+  const headerLabel = (c: Column<T>) => {
+    if (!c.sort) return c.header
+    const on = sort?.key === c.key ? sort.dir : null
+    const name = c.label ?? (typeof c.header === 'string' ? c.header : c.key)
+    return (
+      <button
+        type="button"
+        onClick={() => setSort(on === 'asc' ? { key: c.key, dir: 'desc' } : on === 'desc' ? null : { key: c.key, dir: 'asc' })}
+        aria-label={`Sort by ${name}${on ? (on === 'asc' ? ', ascending' : ', descending') : ''}`}
+        className="group inline-flex items-center gap-1 rounded-sm hover:text-fg"
+      >
+        {c.header}
+        <Icon
+          icon={on === 'desc' ? ArrowDown01Icon : ArrowUp01Icon}
+          size={14}
+          className={cn('transition-opacity', on ? 'text-fg opacity-100' : 'opacity-40 group-hover:opacity-80')}
+        />
+      </button>
+    )
+  }
+
   const pages = Math.max(1, Math.ceil(filtered.length / pageSize))
   const current = Math.min(page, pages)
-  const visible = filtered.slice((current - 1) * pageSize, current * pageSize)
+  const visible = sorted.slice((current - 1) * pageSize, current * pageSize)
   const optionLabel = (key: string, v: string) =>
     filterOptions(columns.find((c) => c.key === key)!).find((o) => o.value === v)?.label ?? v
 
@@ -180,6 +221,8 @@ export function TableBlock<T>({
         </div>
       )}
 
+      {subHeader}
+
       {activeFilters.length > 0 && (
         <div className="flex flex-wrap items-center gap-2 border-b border-[var(--table-border)] px-5 py-3" aria-label="Applied filters">
           {activeFilters.flatMap(([key, vals]) =>
@@ -211,8 +254,8 @@ export function TableBlock<T>({
                 c.filter ? (
                   <TableHeaderCell
                     key={c.key}
-                    label={c.header}
-                    name={c.label}
+                    label={headerLabel(c)}
+                    name={c.label ?? (typeof c.header === 'string' ? c.header : undefined)}
                     width={c.width}
                     active={(filters[c.key]?.length ?? 0) > 0}
                     filterMenu={(close) => (
@@ -238,7 +281,7 @@ export function TableBlock<T>({
                       c.align === 'center' ? 'text-center' : c.align === 'right' ? 'text-right' : 'text-left',
                     )}
                   >
-                    {c.header}
+                    {headerLabel(c)}
                   </th>
                 ),
               )}
@@ -297,8 +340,8 @@ export function TableBlock<T>({
         (query ? (
           <TableEmptyState
             type="no-search-results"
-            title={`No results for “${query}”`}
-            body="Check the spelling or try a different search term."
+            title={noResults?.(query).title ?? `No results for “${query}”`}
+            body={noResults ? noResults(query).body : 'Check the spelling or try a different search term.'}
             onAction={() => setQuery('')}
             actionLabel="Clear search"
           />
@@ -306,7 +349,7 @@ export function TableBlock<T>({
           <TableEmptyState type="no-filter-results" onAction={reset} actionLabel="Reset filters" />
         ))}
 
-      {status === 'success' && filtered.length > 0 && (
+      {status === 'success' && filtered.length > Math.min(...pageSizes, pageSize) && (
         <Pagination
           bare
           page={current}
