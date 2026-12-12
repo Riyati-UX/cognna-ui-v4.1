@@ -11,6 +11,7 @@ import { cn } from '@/lib/cn'
 import { api } from '@/mocks/api'
 import { dateRanges } from '@/mocks/data/home'
 import { coverageOf, type Coverage, type IntelKpi, type Technique } from '@/mocks/detect/threatIntel'
+import { fmtDay } from '@/patterns/custom-detections/format'
 import { ExportMenu, type ExportFormat } from '@/patterns/vuln-detections/ExportMenu'
 import { IntelFilterMenu, noIntelFilters, severityOptions, type IntelDate, type IntelFilters } from './IntelFilterMenu'
 import { TechniqueCard, TechniqueCardSkeleton, coverageLabel, coverageTone } from './TechniqueCard'
@@ -19,11 +20,10 @@ const DAY = 86_400_000
 const presetDays = { '7d': 7, '30d': 30, '60d': 60, '90d': 90 } as const
 /** Coverage "now" of the dummy data (end of Oct 2026). */
 const DATA_NOW = Date.UTC(2026, 9, 31, 23)
-const dayFmt = new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
 
 export function dateLabel(d: IntelDate) {
   if ('preset' in d) return dateRanges.find((r) => r.id === d.preset)!.label
-  const f = (s: string) => dayFmt.format(new Date(`${s}T00:00:00`))
+  const f = (s: string) => fmtDay(`${s}T00:00:00`)
   return `${f(d.from)} – ${f(d.to)}`
 }
 function inDate(iso: string, d: IntelDate) {
@@ -53,7 +53,7 @@ function Sparkline({ data }: { data: number[] }) {
 /** Figma: "KPI Card" on Threat Intelligence — label, value, green trend line. */
 export function IntelKpiCard({ kpi, index = 0 }: { kpi?: IntelKpi; index?: number }) {
   return (
-    <div className="animate-enter stagger flex flex-col gap-3 rounded-xl border border-[var(--tone-blue-border)] bg-alpha-50 px-4 pt-4 pb-3 backdrop-blur-[6px]" style={{ ['--i' as string]: index }}>
+    <div className="animate-enter stagger flex flex-col gap-3 rounded-xl border border-[var(--tone-blue-border)] bg-alpha-50 px-4 pt-4 pb-3" style={{ ['--i' as string]: index }}>
       <span className="text-xs text-fg-muted">{kpi?.label}</span>
       {kpi ? (
         <>

@@ -28,6 +28,6 @@ export const threatIntelApi = {
   coverage: () => respond<IntelCoverage>({ kpis: intelKpis(), tactics, techniques }, { kpis: intelKpis().map((k) => ({ ...k, value: 0 })), tactics, techniques: [] }),
   technique: (id: string) => respond<Technique | null>(techniques.find((t) => t.id === id) ?? null, null),
   techniqueRules: (id: string) => rulesRespond<IntelRule[]>(rules.filter((r) => r.techniqueIds.includes(id)), []),
-  rules: () => rulesRespond<IntelRule[]>(rules, []),
+  rules: () => rulesRespond<IntelRule[]>([...rules].sort((a, b) => Number(a.id) - Number(b.id)), []),
   exportCoverage: (format: 'PDF' | 'CSV') => mutate(() => ({ format }), 'export'),
 }

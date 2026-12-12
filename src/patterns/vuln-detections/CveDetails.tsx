@@ -10,15 +10,12 @@ import type { CveDetection } from '@/mocks/detect/vulnDetections'
 import { CvssSeverity, PatchBadge } from './CveList'
 import { ExportMenu, type ExportFormat } from './ExportMenu'
 
-const utc = new Intl.DateTimeFormat('en-GB', {
-  day: '2-digit',
-  month: 'short',
-  year: 'numeric',
-  hour: '2-digit',
-  minute: '2-digit',
-  hour12: true,
-  timeZone: 'UTC',
-})
+const utcTime = new Intl.DateTimeFormat('en-US', { hour: '2-digit', minute: '2-digit', hour12: true, timeZone: 'UTC' })
+const utcDay = new Intl.DateTimeFormat('en-US', { month: 'short', timeZone: 'UTC' })
+const utc = (iso: string) => {
+  const d = new Date(iso)
+  return `${String(d.getUTCDate()).padStart(2, '0')} ${utcDay.format(d)} ${d.getUTCFullYear()}, ${utcTime.format(d)}`
+}
 
 /** Section card of the details page: card surface with the diamond glow (Figma "Card / Section"). */
 function Section({ className, children }: { className?: string; children: ReactNode }) {
@@ -57,7 +54,7 @@ export function CveDetails({ cve, onExport, exporting }: { cve?: CveDetection; o
       <Section className="flex items-start gap-6">
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <h1 className="text-lg font-bold">{cve.cve}</h1>
-          <p className="text-sm text-fg-secondary">Timestamp: {utc.format(new Date(cve.timestamp)).replace(/ (am|pm)$/i, (m) => m.toUpperCase())} UTC</p>
+          <p className="text-sm text-fg-secondary">Timestamp: {utc(cve.timestamp)} UTC</p>
           <div className="mt-4 flex flex-wrap items-center gap-2">
             <CvssSeverity cve={cve} />
             <Badge size={28}>

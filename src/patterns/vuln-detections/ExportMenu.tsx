@@ -43,7 +43,7 @@ export function ExportMenu({
             'inline-flex items-center gap-2 rounded-md font-medium whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-50',
             variant === 'toolbar'
               ? cn('h-10 px-3 text-xs hover:bg-control-hover', open && 'bg-control-hover')
-              : cn('h-12 border border-line-brand px-6 text-sm hover:bg-control-hover', open && 'bg-control-hover'),
+              : cn('h-12 border border-[var(--tone-blue-solid)] px-6 text-sm hover:bg-control-hover', open && 'bg-control-hover'),
           )}
         >
           {variant === 'toolbar' && <Icon icon={FileExportIcon} size={20} />}

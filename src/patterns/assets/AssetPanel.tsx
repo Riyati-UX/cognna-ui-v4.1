@@ -90,7 +90,7 @@ export function AssetPanel({
     <SidePanel title={asset?.hostname ?? 'Asset'} onClose={onClose}>
       {asset && cov && (
         <div className="flex flex-col gap-4">
-          <div className="-mt-2 flex items-center gap-2 text-xs text-fg-secondary">
+          <div className="flex items-center gap-2 text-xs text-fg-secondary">
             <span>{asset.mac.toLowerCase()}</span>
             <span aria-hidden>|</span>
             <span>{asset.privateIps[0]}</span>

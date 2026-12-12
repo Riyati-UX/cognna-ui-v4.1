@@ -11,7 +11,7 @@ export function BarButton({ className, variant = 'secondary', ...p }: ButtonProp
       variant={variant}
       {...p}
       className={cn(
-        'h-14 min-w-[96px] rounded-lg px-7 text-base',
+        '!h-14 min-w-[96px] !rounded-lg !px-7 !text-base',
         variant === 'secondary' && '!bg-transparent hover:!bg-control-hover',
         className,
       )}

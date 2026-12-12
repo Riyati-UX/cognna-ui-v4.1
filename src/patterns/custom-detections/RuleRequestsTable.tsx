@@ -61,7 +61,7 @@ export function RuleRequestsTable({
 
   const columns: Column<RuleRequest>[] = [
     { key: 'id', header: 'ID', width: '160px', cell: (r) => r.id, searchValue: (r) => r.id, filter: { value: (r) => r.id, search: true } },
-    { key: 'name', header: 'Name', width: '160px', cell: (r) => <span className="text-fg">{r.name}</span>, searchValue: (r) => r.name, filter: { value: (r) => r.name, search: true } },
+    { key: 'name', header: 'Name', width: '160px', cell: (r) => <span className="block truncate text-fg" style={{ maxWidth: 140 }} title={r.name}>{r.name}</span>, searchValue: (r) => r.name, filter: { value: (r) => r.name, search: true } },
     { key: 'description', header: 'Description', cell: (r) => <Truncate text={r.description} width={210} />, filter: { value: (r) => r.description, search: true } },
     {
       key: 'severity',

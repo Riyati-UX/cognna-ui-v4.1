@@ -280,10 +280,10 @@ export function AssetsTable({
   const [barTop, setBarTop] = useState<number | null>(null)
   const bulk = selectable && selected.length > 0
   useLayoutEffect(() => {
-    const scroller = wrap.current?.querySelector('table')?.parentElement
-    if (!bulk || !scroller || !wrap.current) return setBarTop(null)
-    setBarTop(scroller.getBoundingClientRect().top - wrap.current.getBoundingClientRect().top - 56)
-  })
+    const table = wrap.current?.querySelector('table')
+    if (!bulk || !table || !wrap.current) return setBarTop(null)
+    setBarTop(table.getBoundingClientRect().top - wrap.current.getBoundingClientRect().top - 56)
+  }, [bulk, selected, status, rows])
 
   return (
     <div ref={wrap} className={cn('relative', bulk && '[&_table]:mt-14')}>
