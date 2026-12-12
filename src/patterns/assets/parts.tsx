@@ -2,6 +2,7 @@ import { useCallback, useLayoutEffect, useRef, useState, type ReactNode } from '
 import { createPortal } from 'react-dom'
 import {
   AppleIcon,
+  Cancel01Icon,
   CancelCircleIcon,
   CheckmarkCircle02Icon,
   CloudIcon,
@@ -264,8 +265,7 @@ export function TagChip({ label, onRemove, busy }: { label: string; onRemove?: (
           }}
           className="grid size-4 place-items-center text-fg-secondary hover:text-fg"
         >
-          <Icon icon={CancelCircleIcon} size={0} className="hidden" />
-          <span aria-hidden className="text-base leading-none">×</span>
+          <Icon icon={Cancel01Icon} size={14} />
         </button>
       )}
     </span>
