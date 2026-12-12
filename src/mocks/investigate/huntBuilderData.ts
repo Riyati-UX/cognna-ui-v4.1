@@ -7,7 +7,7 @@
 import type { Severity } from '../types'
 import { organizations } from '../data/organizations'
 
-export type RuleType = 'Hash' | 'IP' | 'Domain' | 'File Name' | 'Yara' | 'Sigma' | 'URL'
+export type RuleType = 'Hash' | 'File Name' | 'Domain' | 'IP' | 'SIGMA' | 'YARA'
 export type RuleSeverity = Exclude<Severity, 'info'> | 'custom'
 
 export interface HuntRule {
@@ -44,7 +44,7 @@ export interface HuntSchedule {
   repeat: Repeat
   /** Weekly / custom-week: 0 = Sun … 6 = Sat. */
   weekdays: number[]
-  /** Monthly: days of the month 1…31. */
+  /** Monthly: months it runs in (0 = Jan … 11 = Dec), on the start date's day. */
   monthDays: number[]
   /** Custom: every N units. */
   every: number
@@ -97,7 +97,7 @@ export const severityOptions = [
   { value: 'high', label: 'High' },
   { value: 'critical', label: 'Critical' },
 ]
-export const ruleTypes: RuleType[] = ['Hash', 'IP', 'Domain', 'URL', 'File Name', 'Yara', 'Sigma']
+export const ruleTypes: RuleType[] = ['Hash', 'File Name', 'Domain', 'IP', 'SIGMA', 'YARA']
 export const countries = ['China', 'Iran', 'North Korea', 'Russia', 'Saudi Arabia', 'United Arab Emirates', 'United States', 'Vietnam']
 export const sectorOptions = ['Energy', 'Finance', 'Government', 'Healthcare', 'Telecom', 'Education', 'Retail', 'Manufacturing']
 export const cpuOptions = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]
@@ -114,10 +114,9 @@ const valuesByType: Record<RuleType, string[]> = {
   Hash: hashes,
   IP: ['203.0.113.24', '198.51.100.77', '203.0.113.190', '198.51.100.5'],
   Domain: ['update-check.example', 'cdn-sync.test', 'login-portal.example', 'telemetry.test'],
-  URL: ['https://files.example/dl/loader.bin', 'https://cdn-sync.test/p/stage2'],
   'File Name': ['svch0st.exe', 'winupdate.dll', 'invoice_2026.js'],
-  Yara: ['rule EarthLusca_ShadowPad { strings: $a = "ShadowPad" condition: $a }', 'rule Cobalt_Beacon { condition: uint16(0) == 0x5A4D }'],
-  Sigma: ['proc_creation_win_susp_rundll32_activity', 'net_connection_win_susp_dns_tunnel'],
+  YARA: ['rule EarthLusca_ShadowPad { strings: $a = "ShadowPad" condition: $a }', 'rule Cobalt_Beacon { condition: uint16(0) == 0x5A4D }'],
+  SIGMA: ['proc_creation_win_susp_rundll32_activity', 'net_connection_win_susp_dns_tunnel'],
 }
 const sevCycle: RuleSeverity[] = ['low', 'medium', 'high', 'custom', 'low', 'medium', 'high']
 
@@ -205,7 +204,7 @@ export function seedRecord(id: string, over: Partial<HuntRecord> = {}): HuntReco
     createdBy: 'Mohammed Adam',
     createdAt: '2026-08-24T15:56:35Z',
     modifiedAt: '2026-11-02T09:12:10Z',
-    rules: makeRules(26 + (n % 5) * 5, n, ['Hash', 'Hash', 'Domain', 'IP', 'Yara', 'Sigma', 'File Name']),
+    rules: makeRules(26 + (n % 5) * 5, n, ['Hash', 'Hash', 'Domain', 'IP', 'YARA', 'SIGMA', 'File Name']),
     hostIds: hosts.filter((h) => h.status === 'Active').map((h) => h.id).slice(0, 2),
     notifications: makeNotifications(3),
     schedule: n % 2 === 1 ? weeklySchedule() : null,
@@ -231,7 +230,7 @@ export interface HuntHit {
 export function makeHits(seed: number): HuntHit[] {
   return Array.from({ length: 6 }, (_, i) => {
     const h = hosts[(i + seed) % hosts.length]
-    const type = (['Hash', 'Domain', 'IP', 'Hash', 'Yara', 'File Name'] as RuleType[])[i]
+    const type = (['Hash', 'Domain', 'IP', 'Hash', 'YARA', 'File Name'] as RuleType[])[i]
     return {
       id: `hit-${seed}-${i}`,
       time: new Date(Date.now() - i * 7 * 60_000).toISOString(),

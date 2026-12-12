@@ -1,5 +1,6 @@
 import type { HuntSchedule } from '@/mocks/investigate/huntBuilder'
 
+export const monthShort = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 export const weekdayShort = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
 const list = (xs: string[]) => (xs.length <= 1 ? xs.join('') : xs.length === 2 ? xs.join(' and ') : `${xs.slice(0, -1).join(', ')}, and ${xs[xs.length - 1]}`)
@@ -30,8 +31,11 @@ export function describeSchedule(s: HuntSchedule) {
       return `Daily ${at}${until}`
     case 'weekly':
       return `Weekly, on ${list(days)} ${at}${until}`
-    case 'monthly':
-      return `Monthly, on the ${list([...s.monthDays].sort((a, b) => a - b).map(ord))} ${at}${until}`
+    case 'monthly': {
+      const day = ord(Number(s.startDate.slice(8, 10)))
+      const months = [...s.monthDays].sort((a, b) => a - b).map((m) => monthShort[m])
+      return `Monthly, on the ${day}${months.length && months.length < 12 ? ` of ${list(months)}` : ''} ${at}${until}`
+    }
     case 'custom': {
       const unit = s.every === 1 ? s.unit : `${s.every} ${s.unit}s`
       const on = s.unit === 'week' && days.length ? ` on ${list(days)}` : ''

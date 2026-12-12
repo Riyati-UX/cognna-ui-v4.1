@@ -39,13 +39,38 @@ export { cpuOptions, countries, notificationTriggers, ruleTypes, sectorOptions, 
 function record(id: string): HuntRecord {
   const rec = records.get(id) ?? seedRecord(id)
   const listed = hunts.find((h) => h.id === id)
-  if (listed) {
+  if (listed && !synced.has(id)) {
+    synced.add(id)
     rec.name = listed.name
     if (listed.description) rec.description = listed.description
-    rec.createdBy = listed.createdBy || rec.createdBy
+    rec.createdBy = listed.createdBy?.name ?? rec.createdBy
     rec.createdAt = listed.createdAt || rec.createdAt
+    rec.modifiedAt = listed.modifiedAt || rec.modifiedAt
+    rec.status = listed.status || rec.status
+    if (listed.severity && listed.severity !== 'custom') rec.severity = listed.severity
+    rec.type = listed.huntType === 'Threat Intelligence Hunt' ? 'Threat Intelligence' : 'Custom Hunt'
+    if (listed.rules?.length) rec.rules = listed.rules.map((r) => ({ id: r.id, type: r.type, value: r.value, severity: r.severity }))
   }
   return rec
+}
+const synced = new Set<string>()
+
+/** Push builder changes back to the hunting list entry so /investigate/hunting/:id shows them. */
+function syncListed(id: string, rec: HuntRecord, extra: { status?: string; schedule?: string | null } = {}) {
+  const listed = hunts.find((h) => h.id === id)
+  if (!listed) return
+  listed.severity = rec.severity
+  listed.huntType = rec.type === 'Threat Intelligence' ? 'Threat Intelligence Hunt' : 'Custom Hunt'
+  listed.rules = rec.rules.map((r) => ({ ...r }))
+  listed.modifiedAt = new Date().toISOString()
+  if (rec.intel) {
+    listed.category = rec.intel.category
+    listed.observedCountries = rec.intel.observed
+    listed.originCountry = rec.intel.origin
+    listed.sector = rec.intel.sectors
+  }
+  if (extra.status) listed.status = extra.status
+  if (extra.schedule !== undefined) listed.schedule = extra.schedule
 }
 
 export interface HuntDraft {
@@ -107,14 +132,14 @@ export const huntBuilderApi = {
         name: input.name.trim(),
         description: input.description.trim(),
         query: ruleQuery(input.rules),
-        status: 'Draft',
+        status: 'Unpublished',
       })
       seedRecord(id, {
         name: input.name.trim(),
         description: input.description.trim(),
         severity: input.severity as HuntRecord['severity'],
         type: input.type,
-        status: 'Draft',
+        status: 'Unpublished',
         createdBy: 'Ahmed Sami',
         createdAt: new Date().toISOString(),
         modifiedAt: new Date().toISOString(),
@@ -126,6 +151,8 @@ export const huntBuilderApi = {
         published: [],
         intel: input.type === 'Threat Intelligence' ? input.intel : undefined,
       })
+      synced.add(id)
+      syncListed(id, records.get(id)!)
       return { id, rules: input.rules.length }
     }, 'save'),
 
@@ -138,16 +165,13 @@ export const huntBuilderApi = {
       const rec = record(id)
       let huntId = id
       const status = input.schedule ? 'Scheduled' : 'In progress'
-      const listed = hunts.find((h) => h.id === id)
-      if (listed) {
-        listed.status = status
-        listed.schedule = scheduleText
-        if (!input.schedule) listed.lastRun = new Date().toISOString()
-      } else {
-        huntId = insertHunt({ name: rec.name, description: rec.description, query: ruleQuery(input.rules), schedule: scheduleText, status })
+      if (!hunts.some((h) => h.id === id)) {
+        huntId = insertHunt({ name: rec.name, description: rec.description, query: ruleQuery(input.rules), schedule: scheduleText, status: 'Published' })
+        synced.add(huntId)
       }
       const next = { ...rec, ...input, id: huntId, status, modifiedAt: new Date().toISOString() }
       records.set(huntId, next)
+      syncListed(huntId, next, { status: 'Published', schedule: scheduleText })
       return { id: huntId, hosts: input.hostIds.length, status }
     }, 'start'),
 
@@ -157,11 +181,7 @@ export const huntBuilderApi = {
       const rec = record(id)
       rec.schedule = schedule
       rec.modifiedAt = new Date().toISOString()
-      const listed = hunts.find((h) => h.id === id)
-      if (listed) {
-        listed.schedule = scheduleText
-        if (schedule) listed.status = 'Scheduled'
-      }
+      syncListed(id, rec, { schedule: scheduleText })
       return rec
     }, 'schedule'),
 
@@ -180,6 +200,7 @@ export const huntBuilderApi = {
       const add = publishableOrgs.filter((o) => orgIds.includes(o.id) && !rec.published.some((p) => p.id === o.id))
       rec.published = [...rec.published, ...add]
       rec.status = 'Published'
+      syncListed(id, rec, { status: 'Published' })
       return rec
     }, 'publish'),
 
@@ -188,6 +209,7 @@ export const huntBuilderApi = {
       const rec = record(id)
       rec.published = []
       rec.status = 'Unpublished'
+      syncListed(id, rec, { status: 'Unpublished' })
       return rec
     }, 'publish'),
 

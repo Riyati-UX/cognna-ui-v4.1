@@ -102,7 +102,7 @@ const now = Date.now()
 export const cveDetections: CveDetection[] = seeds.map(([cve, summary, description, severity, cvss, packageName], i) => {
   const [assetId, assetName] = assets[i % assets.length]
   const patched = i % 3 === 1 || i % 7 === 6
-  const ts = now - (i < 4 ? i * 0.35 : i * 0.55) * DAY - (i % 5) * 3_600_000
+  const ts = now - (i < 40 ? i * 0.14 : 7 + i * 0.6) * DAY - (i % 5) * 3_600_000
   return {
     id: cve,
     cve,
@@ -116,7 +116,7 @@ export const cveDetections: CveDetection[] = seeds.map(([cve, summary, descripti
     assetName,
     status: patched ? 'Patched' : 'Unpatched',
     lastSeen: new Date(now - (i % 4) * DAY).toISOString(),
-    patchDate: patched ? new Date(ts + (1 + (i % 3)) * DAY).toISOString() : undefined,
+    patchDate: patched ? new Date(Math.min(ts + (1 + (i % 3)) * DAY, now - 3_600_000)).toISOString() : undefined,
     packageName,
     source: 'Cognna Detect',
   }

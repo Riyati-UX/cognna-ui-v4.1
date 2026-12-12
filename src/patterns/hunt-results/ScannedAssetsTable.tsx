@@ -7,7 +7,7 @@ import { AssetStatusBadge, ScanResultBadge } from './huntMeta'
 const scanValue = (a: ScannedAsset) => (a.scan === 'Error' ? 'Error' : a.scan)
 
 const columns: Column<ScannedAsset>[] = [
-  { key: 'n', header: 'ID', width: '100px', cell: (a) => <span className="text-fg">{a.id.replace('ast-', '').replace(/^0+/, '')}</span> },
+  { key: 'n', header: 'ID', width: '110px', cell: (a) => <span className="text-fg">{a.id}</span> },
   {
     key: 'hostname',
     header: 'Hostname',

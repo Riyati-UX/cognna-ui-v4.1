@@ -17,13 +17,12 @@ const patterns: Partial<Record<RuleType, { re: RegExp; msg: string }>> = {
   Hash: { re: /^[a-f0-9]{32}$|^[a-f0-9]{40}$|^[a-f0-9]{64}$/i, msg: 'Enter an MD5, SHA-1 or SHA-256 hash.' },
   IP: { re: /^(\d{1,3}\.){3}\d{1,3}$/, msg: 'Enter a valid IPv4 address, e.g. 203.0.113.24.' },
   Domain: { re: /^[a-z0-9-]+(\.[a-z0-9-]+)+$/i, msg: 'Enter a domain, e.g. update-check.example.' },
-  URL: { re: /^https?:\/\/\S+$/i, msg: 'Enter a full URL starting with http:// or https://.' },
 }
 
 /**
  * Figma: "Investigate / Add rule modal" — opens from "Add New Rule" and the rule row's edit action
  * (Hunting details [2]–[2.7] flow, reused by Add new hunt and Start hunt). Rule type, value, severity;
- * value is checked against the type (hash length, IPv4, domain, URL). Saves locally — the hunt is saved
+ * value is checked against the type (hash length, IPv4, domain). Saves locally — the hunt is saved
  * with Save / Finish.
  */
 export function AddRuleModal({ rule, onClose, onSave, existing = [] }: { rule?: HuntRule | null; onClose: () => void; onSave: (r: Omit<HuntRule, 'id'>) => void; existing?: HuntRule[] }) {
@@ -68,8 +67,8 @@ export function AddRuleModal({ rule, onClose, onSave, existing = [] }: { rule?: 
         <TextAreaField
           label="Value"
           required
-          rows={type === 'Yara' || type === 'Sigma' ? 5 : 2}
-          placeholder={type === 'Hash' ? 'e.g. ec89ec41f0e0a7e60fa3f6267d0197c7…' : type === 'Yara' ? 'rule Name { … }' : 'Value'}
+          rows={type === 'YARA' || type === 'SIGMA' ? 5 : 2}
+          placeholder={type === 'Hash' ? 'e.g. ec89ec41f0e0a7e60fa3f6267d0197c7…' : type === 'YARA' ? 'rule Name { … }' : 'Value'}
           value={value}
           onChange={(e) => setValue(e.target.value)}
           error={tried ? valueError : undefined}
