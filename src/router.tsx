@@ -6,43 +6,46 @@ import { GettingStartedIndex } from '@/pages/auth/GettingStartedIndex'
 import { ResetPasswordPage } from '@/pages/auth/ResetPasswordPage'
 import { PasswordSavedPage, SetPasswordPage } from '@/pages/auth/SetPasswordPage'
 import { SignInPage } from '@/pages/auth/SignInPage'
-import { DashboardBuilderPage } from '@/pages/DashboardBuilderPage'
-import { DashboardPage } from '@/pages/DashboardPage'
-import { DashboardsPage } from '@/pages/DashboardsPage'
 import { HomePage } from '@/pages/HomePage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
-import { NotificationsPage } from '@/pages/NotificationsPage'
 import { PlaceholderPage } from '@/pages/PlaceholderPage'
-import { PatternsPage } from '@/pages/patterns/PatternsPage'
-import { MarketplaceRoutes } from '@/pages/marketplace/routes'
-import { SettingsMarketplacePage } from '@/pages/marketplace/SettingsMarketplacePage'
-import { ApiAccessPage } from '@/pages/settings/api/ApiAccessPage'
-import { BillingRoutes } from '@/pages/settings/billing/routes'
-import { IntegrationsPage } from '@/pages/settings/integrations/IntegrationsPage'
-import { MyOrganizationRoutes } from '@/pages/settings/my-organization/routes'
-import { OrganizationsRoutes } from '@/pages/settings/organizations/routes'
-import { RolesRoutes } from '@/pages/settings/roles/routes'
-import { SensorsPage } from '@/pages/settings/sensors/SensorsPage'
-import { ManageUsersPage } from '@/pages/settings/users/ManageUsersPage'
-import { VulnerabilityPage } from '@/pages/settings/vulnerability/VulnerabilityPage'
 import { SettingsPlaceholder } from '@/pages/settings/SettingsPlaceholder'
 import { SettingsLayout } from '@/pages/settings/SettingsLayout'
-import { AssetsRoutes } from '@/pages/discover/assets/routes'
-import { AttackSurfaceRoutes } from '@/pages/discover/attack-surface/routes'
-import { DataStreamRoutes } from '@/pages/discover/data-stream/routes'
-import { UnmanagedIpsRoutes } from '@/pages/discover/unmanaged-ips/routes'
-import { DiscoverVulnerabilityRoutes } from '@/pages/discover/vulnerability/routes'
-import { DetectOverviewPage } from '@/pages/detect/overview/DetectOverviewPage'
-import { ThreatsRoutes } from '@/pages/detect/threats/routes'
-import { CustomDetectionsRoutes } from '@/pages/detect/custom-detections/routes'
-import { VulnDetectionsRoutes } from '@/pages/detect/vulnerability-detections/routes'
-import { ThreatIntelRoutes } from '@/pages/detect/threat-intelligence/routes'
-import { LogDiscoveryRoutes } from '@/pages/investigate/log-discovery/routes'
-import { HuntResultsRoutes } from '@/pages/investigate/hunt-results/routes'
-import { HuntingRoutes } from '@/pages/investigate/hunting/routes'
-import { ScheduledHuntsRoutes } from '@/pages/investigate/scheduled-hunts/routes'
-import { CasesRoutes } from '@/pages/respond/cases/routes'
 
+import { lazyNamed } from '@/lib/lazy'
+
+/* Route-level code splitting: each module loads on first visit. */
+const DashboardBuilderPage = lazyNamed(() => import('@/pages/DashboardBuilderPage'), 'DashboardBuilderPage')
+const DashboardPage = lazyNamed(() => import('@/pages/DashboardPage'), 'DashboardPage')
+const DashboardsPage = lazyNamed(() => import('@/pages/DashboardsPage'), 'DashboardsPage')
+const NotificationsPage = lazyNamed(() => import('@/pages/NotificationsPage'), 'NotificationsPage')
+const PatternsPage = lazyNamed(() => import('@/pages/patterns/PatternsPage'), 'PatternsPage')
+const MarketplaceRoutes = lazyNamed(() => import('@/pages/marketplace/routes'), 'MarketplaceRoutes')
+const SettingsMarketplacePage = lazyNamed(() => import('@/pages/marketplace/SettingsMarketplacePage'), 'SettingsMarketplacePage')
+const ApiAccessPage = lazyNamed(() => import('@/pages/settings/api/ApiAccessPage'), 'ApiAccessPage')
+const BillingRoutes = lazyNamed(() => import('@/pages/settings/billing/routes'), 'BillingRoutes')
+const IntegrationsPage = lazyNamed(() => import('@/pages/settings/integrations/IntegrationsPage'), 'IntegrationsPage')
+const MyOrganizationRoutes = lazyNamed(() => import('@/pages/settings/my-organization/routes'), 'MyOrganizationRoutes')
+const OrganizationsRoutes = lazyNamed(() => import('@/pages/settings/organizations/routes'), 'OrganizationsRoutes')
+const RolesRoutes = lazyNamed(() => import('@/pages/settings/roles/routes'), 'RolesRoutes')
+const SensorsPage = lazyNamed(() => import('@/pages/settings/sensors/SensorsPage'), 'SensorsPage')
+const ManageUsersPage = lazyNamed(() => import('@/pages/settings/users/ManageUsersPage'), 'ManageUsersPage')
+const VulnerabilityPage = lazyNamed(() => import('@/pages/settings/vulnerability/VulnerabilityPage'), 'VulnerabilityPage')
+const AssetsRoutes = lazyNamed(() => import('@/pages/discover/assets/routes'), 'AssetsRoutes')
+const AttackSurfaceRoutes = lazyNamed(() => import('@/pages/discover/attack-surface/routes'), 'AttackSurfaceRoutes')
+const DataStreamRoutes = lazyNamed(() => import('@/pages/discover/data-stream/routes'), 'DataStreamRoutes')
+const UnmanagedIpsRoutes = lazyNamed(() => import('@/pages/discover/unmanaged-ips/routes'), 'UnmanagedIpsRoutes')
+const DiscoverVulnerabilityRoutes = lazyNamed(() => import('@/pages/discover/vulnerability/routes'), 'DiscoverVulnerabilityRoutes')
+const DetectOverviewPage = lazyNamed(() => import('@/pages/detect/overview/DetectOverviewPage'), 'DetectOverviewPage')
+const ThreatsRoutes = lazyNamed(() => import('@/pages/detect/threats/routes'), 'ThreatsRoutes')
+const CustomDetectionsRoutes = lazyNamed(() => import('@/pages/detect/custom-detections/routes'), 'CustomDetectionsRoutes')
+const VulnDetectionsRoutes = lazyNamed(() => import('@/pages/detect/vulnerability-detections/routes'), 'VulnDetectionsRoutes')
+const ThreatIntelRoutes = lazyNamed(() => import('@/pages/detect/threat-intelligence/routes'), 'ThreatIntelRoutes')
+const LogDiscoveryRoutes = lazyNamed(() => import('@/pages/investigate/log-discovery/routes'), 'LogDiscoveryRoutes')
+const HuntResultsRoutes = lazyNamed(() => import('@/pages/investigate/hunt-results/routes'), 'HuntResultsRoutes')
+const HuntingRoutes = lazyNamed(() => import('@/pages/investigate/hunting/routes'), 'HuntingRoutes')
+const ScheduledHuntsRoutes = lazyNamed(() => import('@/pages/investigate/scheduled-hunts/routes'), 'ScheduledHuntsRoutes')
+const CasesRoutes = lazyNamed(() => import('@/pages/respond/cases/routes'), 'CasesRoutes')
 
 /** Redirect that keeps the review flags (?role=, ?state= …). */
 function KeepFlags({ to }: { to: string }) {
