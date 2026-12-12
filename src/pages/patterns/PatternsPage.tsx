@@ -13,6 +13,12 @@ import {
 import { addedByUsers, organizations, sectors, tags } from '@/mocks/data/organizations'
 import { patternStatus } from './patternStatus'
 import { ApiGallery } from '@/patterns/api/gallery'
+import { AssetsGallery } from '@/patterns/assets/gallery'
+import { CasesGallery } from '@/patterns/cases/gallery'
+import { DiscoverVulnerabilityGallery } from '@/patterns/discover-vulnerability/gallery'
+import { HuntResultsGallery } from '@/patterns/hunt-results/gallery'
+import { LogDiscoveryGallery } from '@/patterns/log-discovery/gallery'
+import { DetectExtrasGallery } from '@/patterns/threat-intel/gallery'
 import { BillingGallery } from '@/patterns/billing/gallery'
 import { IntegrationsGallery } from '@/patterns/integrations/gallery'
 import { MarketplaceGallery } from '@/patterns/marketplace/gallery'
@@ -435,6 +441,30 @@ export function PatternsPage() {
 
       <Section title="Pattern / Marketplace" node="242:191204">
         <MarketplaceGallery />
+      </Section>
+
+      <Section title="Pattern / Assets" node="1:15492 · 1:15493">
+        <AssetsGallery />
+      </Section>
+
+      <Section title="Pattern / Discover / Vulnerability Management" node="1:15496">
+        <DiscoverVulnerabilityGallery />
+      </Section>
+
+      <Section title="Pattern / Detect · Custom detections · CVEs · Threat intelligence" node="1:15502 · 1:15503 · 1:15505">
+        <DetectExtrasGallery />
+      </Section>
+
+      <Section title="Pattern / Investigate / Log Discovery" node="1:15507">
+        <LogDiscoveryGallery />
+      </Section>
+
+      <Section title="Pattern / Investigate / Hunt results" node="1:15508 · 1:15509">
+        <HuntResultsGallery />
+      </Section>
+
+      <Section title="Pattern / Respond / Case management" node="1:15523">
+        <CasesGallery />
       </Section>
 
       <Section title="All patterns" node="41:2">

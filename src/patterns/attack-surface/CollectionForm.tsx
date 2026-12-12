@@ -142,8 +142,8 @@ export function CollectionFormModal({
           </legend>
           {rows.map((r, i) => (
             <div key={r.key} className="flex items-start gap-3">
+              <div className="min-w-0 flex-1">
               <InputField
-                className="flex-1"
                 label="Seed"
                 required
                 value={r.name}
@@ -151,14 +151,16 @@ export function CollectionFormModal({
                 placeholder="www.example.com"
                 error={show(errors.seeds[i])}
               />
+              </div>
+              <div className="w-[148px] shrink-0">
               <SelectField
-                className="w-[148px]"
                 label="Type"
                 required
                 value={r.type}
                 onChange={(e) => update(r.key, { type: e.target.value as SeedType })}
                 options={seedTypes.map((t) => ({ value: t, label: t }))}
               />
+              </div>
               {rows.length > 1 && (
                 <button
                   type="button"

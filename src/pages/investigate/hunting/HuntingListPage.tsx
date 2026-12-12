@@ -290,7 +290,7 @@ export function HuntingListPage() {
         <EmptyBox
           icon={Search01Icon}
           title={query ? `No hunts match “${query}”` : 'No hunts match these filters'}
-          body={query ? 'Try a name, IP, MAC or username.' : 'Clear or change the filters to see more hunts.'}
+          body={query ? 'Try a hunt name, ID or creator.' : 'Clear or change the filters to see more hunts.'}
           action={
             <Button
               variant="secondary"
