@@ -1,6 +1,198 @@
-/** Fake API stub — replace `_ping` with this area's methods (helpers in ../respond). */
-import { respond } from '../respond'
+/**
+ * api.huntBuilder — Investigate › Hunting › Add new / Start / Schedule / Publish.
+ *   reads honour ?state=loading|empty|error and ?delay=
+ *   writes fail on ?save=error (create hunt) · ?start=error (Finish / start hunt) ·
+ *   ?schedule=error (Schedule Hunt modal) · ?publish=error (Publish More / End Publish)
+ */
+import { mutate, respond } from '../respond'
+import { hunts, insertHunt } from './huntingData'
+import {
+  defaultSettings,
+  hosts,
+  makeHits,
+  publishableOrgs,
+  records,
+  seedRecord,
+  type HuntRecord,
+  type HuntRule,
+  type HuntSchedule,
+  type HuntSettings,
+  type HuntNotification,
+} from './huntBuilderData'
+
+export type {
+  HuntRecord,
+  HuntRule,
+  HuntHost,
+  HuntNotification,
+  HuntSchedule,
+  HuntSettings,
+  HuntHit,
+  PublishedOrg,
+  Repeat,
+  RuleSeverity,
+  RuleType,
+} from './huntBuilderData'
+export { cpuOptions, countries, notificationTriggers, ruleTypes, sectorOptions, severityOptions } from './huntBuilderData'
+
+/** Record for a hunt id: the hunting list's name/description win when the id exists there. */
+function record(id: string): HuntRecord {
+  const rec = records.get(id) ?? seedRecord(id)
+  const listed = hunts.find((h) => h.id === id)
+  if (listed) {
+    rec.name = listed.name
+    if (listed.description) rec.description = listed.description
+    rec.createdBy = listed.createdBy || rec.createdBy
+    rec.createdAt = listed.createdAt || rec.createdAt
+  }
+  return rec
+}
+
+export interface HuntDraft {
+  name: string
+  severity: string
+  description: string
+  rules: HuntRule[]
+  intel: { category: string; observed: string; origin: string; sectors: string }
+}
+
+export interface CreateHuntInput extends HuntDraft {
+  type: HuntRecord['type']
+}
+
+export interface StartHuntInput {
+  rules: HuntRule[]
+  hostIds: string[]
+  settings: HuntSettings
+  schedule: HuntSchedule | null
+  notifications: HuntNotification[]
+}
+
+const emptyDraft = (): HuntDraft => ({
+  name: '',
+  severity: '',
+  description: '',
+  rules: [],
+  intel: { category: '', observed: '', origin: '', sectors: '' },
+})
+
+const ruleQuery = (rules: HuntRule[]) => rules.map((r) => `${r.type.toLowerCase().replace(' ', '_')}:"${r.value}"`).join(' OR ')
 
 export const huntBuilderApi = {
-  _ping: () => respond(true, true),
+  /** Add new hunt form. `from` = copy an existing hunt (?from=HNT-101). */
+  draft: (from?: string | null) => {
+    if (!from) return respond(emptyDraft(), emptyDraft())
+    const r = record(from)
+    return respond<HuntDraft>(
+      {
+        name: `${r.name} (copy)`,
+        severity: r.severity,
+        description: r.description,
+        rules: r.rules.slice(0, 5).map((x, i) => ({ ...x, id: `copy-${i}-${x.id}` })),
+        intel: r.intel ?? { category: '', observed: '', origin: '', sectors: '' },
+      },
+      emptyDraft(),
+    )
+  },
+
+  /** One hunt with everything the Start / Review / Publish pages show. */
+  hunt: (id: string) => respond(record(id), { ...record(id), rules: [], notifications: [], published: [], hostIds: [] }),
+
+  hosts: () => respond(hosts, []),
+
+  /** Save on Add new hunt → creates the hunt (status Draft) in the hunting list. */
+  createHunt: (input: CreateHuntInput) =>
+    mutate(() => {
+      const id = insertHunt({
+        name: input.name.trim(),
+        description: input.description.trim(),
+        query: ruleQuery(input.rules),
+        status: 'Draft',
+      })
+      seedRecord(id, {
+        name: input.name.trim(),
+        description: input.description.trim(),
+        severity: input.severity as HuntRecord['severity'],
+        type: input.type,
+        status: 'Draft',
+        createdBy: 'Ahmed Sami',
+        createdAt: new Date().toISOString(),
+        modifiedAt: new Date().toISOString(),
+        rules: input.rules,
+        hostIds: [],
+        notifications: [],
+        schedule: null,
+        settings: defaultSettings(),
+        published: [],
+        intel: input.type === 'Threat Intelligence' ? input.intel : undefined,
+      })
+      return { id, rules: input.rules.length }
+    }, 'save'),
+
+  /**
+   * Finish on Start hunt. With a schedule the hunt is scheduled, otherwise it starts now.
+   * Hunts that are not in the hunting list yet are added there (insertHunt) so /investigate/hunting/:id resolves.
+   */
+  startHunt: (id: string, input: StartHuntInput, scheduleText: string | null) =>
+    mutate(() => {
+      const rec = record(id)
+      let huntId = id
+      const status = input.schedule ? 'Scheduled' : 'In progress'
+      const listed = hunts.find((h) => h.id === id)
+      if (listed) {
+        listed.status = status
+        listed.schedule = scheduleText
+        if (!input.schedule) listed.lastRun = new Date().toISOString()
+      } else {
+        huntId = insertHunt({ name: rec.name, description: rec.description, query: ruleQuery(input.rules), schedule: scheduleText, status })
+      }
+      const next = { ...rec, ...input, id: huntId, status, modifiedAt: new Date().toISOString() }
+      records.set(huntId, next)
+      return { id: huntId, hosts: input.hostIds.length, status }
+    }, 'start'),
+
+  /** Schedule Hunt modal (review page) — saves the schedule on the hunt. */
+  scheduleHunt: (id: string, schedule: HuntSchedule | null, scheduleText: string | null) =>
+    mutate(() => {
+      const rec = record(id)
+      rec.schedule = schedule
+      rec.modifiedAt = new Date().toISOString()
+      const listed = hunts.find((h) => h.id === id)
+      if (listed) {
+        listed.schedule = scheduleText
+        if (schedule) listed.status = 'Scheduled'
+      }
+      return rec
+    }, 'schedule'),
+
+  /** Organizations the hunt can still be published to (Publish More side panel). */
+  publishableOrgs: (id: string) => {
+    const taken = new Set(record(id).published.map((o) => o.id))
+    return respond(
+      publishableOrgs.filter((o) => !taken.has(o.id)),
+      [],
+    )
+  },
+
+  publish: (id: string, orgIds: string[]) =>
+    mutate(() => {
+      const rec = record(id)
+      const add = publishableOrgs.filter((o) => orgIds.includes(o.id) && !rec.published.some((p) => p.id === o.id))
+      rec.published = [...rec.published, ...add]
+      rec.status = 'Published'
+      return rec
+    }, 'publish'),
+
+  endPublish: (id: string) =>
+    mutate(() => {
+      const rec = record(id)
+      rec.published = []
+      rec.status = 'Unpublished'
+      return rec
+    }, 'publish'),
+
+  /** Results preview while a started hunt runs. */
+  hits: (id: string) => respond(makeHits(Number(id.replace(/\D/g, '')) || 1), []),
+
+  sensorUrl: (id: string) => `https://downloads.cognna.example/sensor?hunt=${encodeURIComponent(id)}`,
 }
