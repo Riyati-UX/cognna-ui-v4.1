@@ -74,10 +74,7 @@ export function ViewsMenu({ columns, onColumns, filters, onFilters }: { columns:
               <MultiSelectMenu
                 label={threatColumns.find((c) => c.key === expanded)?.label}
                 width={260}
-                options={(() => {
-                  const c = threatColumns.find((x) => x.key === expanded)!
-                  return c.filter?.options ?? [...new Set((api && []) as string[])].map((v) => ({ value: v, label: v }))
-                })()}
+                options={threatColumns.find((x) => x.key === expanded)?.filter?.options ?? []}
                 value={filters[expanded] ?? []}
                 onChange={(v) => onFilters({ ...filters, [expanded]: v })}
                 onApply={() => setExpanded(null)}
