@@ -15,7 +15,6 @@ import { defaultColumns, type SavedView } from '@/mocks/detect/threatsData'
 import { MultiSelectMenu } from '@/patterns/menus/MultiSelectMenu'
 import { threatColumns, type Filters } from './ThreatsTable'
 
-const listable = threatColumns.filter((c) => c.key !== 'id')
 
 /**
  * Figma: "Saved views (overlays only)" (325:43183) — [6] Default view · Columns, [6.1] Editing,
@@ -24,6 +23,7 @@ const listable = threatColumns.filter((c) => c.key !== 'id')
  */
 export function ViewsMenu({ columns, onColumns, filters, onFilters }: { columns: string[]; onColumns: (c: string[]) => void; filters: Filters; onFilters: (f: Filters) => void }) {
   const toast = useToast()
+  const listable = threatColumns.filter((c) => c.key !== 'id')
   const q = useMockQuery(useCallback(() => api.threats.views(), []))
   const [views, setViews] = useState<SavedView[] | null>(null)
   const list = views ?? q.data ?? []

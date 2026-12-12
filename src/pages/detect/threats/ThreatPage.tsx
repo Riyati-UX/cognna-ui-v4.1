@@ -51,8 +51,6 @@ export function ThreatPage() {
   const go = (t: TabId) => navigate(threatLink(id, t === 'overview' ? undefined : t))
 
   const crumbs = [{ label: home.label, to: withFlags(home.to) }, { label: 'Detect', to: withFlags('/detect') }, { label: 'Threat Detections', to: withFlags('/detect/threats') }, { label: 'Threat details' }]
-  // Figma shows "Home › … › Threat details": Breadcrumb collapses > 4 levels.
-  crumbs.splice(2, 0, { label: id, to: threatLink(id) })
 
   if (q.status === 'error')
     return (

@@ -10,7 +10,6 @@ import { DropListItem, DropListPanel } from '@/components/ui/DropList'
 import { Icon } from '@/components/ui/Icon'
 import { Popover } from '@/components/ui/Popover'
 import { SeverityBadge } from '@/components/ui/SeverityBadge'
-import { Tooltip } from '@/components/ui/Tooltip'
 import { cn } from '@/lib/cn'
 import { formatNumber } from '@/lib/format'
 import { useMockQuery } from '@/hooks/useMockQuery'
@@ -229,13 +228,9 @@ export function AiVerdictReview({ threats, status, selected, onSelect }: { threa
           <Icon icon={SparklesIcon} size={20} /> AI verdict review
         </h2>
         <Switch checked={mine} onChange={setMine} label="Monitors I own" />
-        <Tooltip content="Only count verdicts on threats assigned to you.">
-          {(p) => (
-            <button type="button" aria-label="About Monitors I own" {...p} className="text-fg-secondary">
-              <Icon icon={InformationCircleIcon} size={18} />
-            </button>
-          )}
-        </Tooltip>
+        <span title="Only count verdicts on threats assigned to you." aria-label="Only count verdicts on threats assigned to you." className="text-fg-secondary">
+          <Icon icon={InformationCircleIcon} size={18} />
+        </span>
       </div>
       <div className="grid grid-cols-4 gap-5">
         {kpis.map((k, i) => {

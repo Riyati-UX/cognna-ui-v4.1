@@ -182,7 +182,7 @@ export function HighlightedFields({ threat, panel }: { threat: Threat; panel?: b
 export function MitreSection({ threat }: { threat: Threat }) {
   const url = (id: string) => `https://attack.mitre.org/${id.startsWith('TA') ? 'tactics' : 'techniques'}/${id.replace('.', '/')}/`
   const Chip = ({ label, id }: { label: string; id: string }) => (
-    <a href={url(id)} target="_blank" rel="noreferrer" className="inline-flex h-8 items-center gap-1.5 rounded-md bg-[var(--tone-blue-bg)] px-2 text-sm font-medium hover:brightness-125">
+    <a href={url(id)} target="_blank" rel="noreferrer" className="inline-flex h-8 w-fit items-center gap-1.5 rounded-md bg-[var(--tone-blue-bg)] px-2 text-sm font-medium hover:brightness-125">
       {label} ({id}) <Icon icon={LinkSquare02Icon} size={16} />
     </a>
   )
