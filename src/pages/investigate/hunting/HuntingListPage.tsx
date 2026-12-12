@@ -27,7 +27,7 @@ type Tab = 'all' | 'cognna' | 'mine'
 const filterOptions: Partial<Record<FilterKey, FilterOption[]>> = {
   status: [
     { value: 'Published', label: 'Published' },
-    { value: 'Unpublished', label: 'Not Published' },
+    { value: 'Unpublished', label: 'Unpublished' },
   ],
   severity: severityOptions,
   user: huntUsers.map((u) => ({ value: u.name, label: u.name, description: u.email })),
