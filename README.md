@@ -85,6 +85,21 @@ Every settings page accepts `?role=super|mssp|client`, `?state=loading|empty|err
 | Plan and Billing | `/settings/billing`, `/add-ons`, `/info`, `/compare`, `/emails` | `?sub=trial\|cancelled\|expired`, `?pending=1`, `?viewonly=1`, `?addons=almost\|limit…`, `?modal=trial-expired\|user-limit` |
 | Marketplace | `/marketplace` (header cart), `/settings/marketplace`, `/marketplace/offers/:id`, `/marketplace/offers/vulnerability-assessment/report`, `/marketplace/offers/gap-assessment/report`, `/marketplace/emails` | `?category=…`, `?q=SIEM`, `?request=error`, `?export=error` |
 
+## Discover, Detect, Investigate and Respond
+
+Start at `/` and use the main navigation: every module menu lists its pages, and records link to each other (threat → host asset → case → hunt). Each module's entry file starts with a comment listing every Figma frame, route and URL flag.
+
+| Module | Pages | Entry files |
+| --- | --- | --- |
+| Discover | `/discover/assets` (`/:id`, `/insights`, `/coverage`), `/discover/attack-surface`, `/discover/data-stream`, `/discover/vulnerability-management/…` (vulnerabilities, software, agent / active / WAS scans, scan results, reports), `/discover/unmanaged-ips` | `src/pages/discover/*/routes.tsx` |
+| Detect | `/detect` (overview), `/detect/threats` (`/:id`), `/detect/custom-detections`, `/detect/vulnerability-detections`, `/detect/threat-intelligence` (`/:technique`) | `src/pages/detect/*/routes.tsx` |
+| Investigate | `/investigate/log-discovery`, `/investigate/hunting` (`/:id`, `/new`, `/new/start?hunt=`, `/new/review`, `/new/publish`), `/investigate/scheduled-hunts` (`?date=`), `/investigate/hunt-results` (`?hunt=`) | `src/pages/investigate/*/routes.tsx` |
+| Respond | `/respond/cases` (`/new?threats=`, `/:id`) | `src/pages/respond/cases/routes.tsx` |
+
+Common flags: `?state=loading|empty|error`, `?delay=ms`, `?role=client` (client sees only its own organization), plus write failures such as `?save=error` or `?export=error`.
+
+Navigation keeps only the account-wide review flags (`role`, `delay`, `live`, `plan`, `ai`, `tenant` …) when you move to another page; page state such as filters, search and `?state=` stays on the page it was set on.
+
 ## Getting started flows (sign in, forgot password, activation)
 
 Open `/getting-started` for a list of every screen and state with direct links.
