@@ -3,6 +3,7 @@
  * Every number comes from the Figma frames ([1] Dashboard · Default 226:234).
  */
 import type { Severity } from '@/mocks/types'
+import { threats as detectThreats } from '../detect/threatsData'
 
 export type WidgetId =
   | 'observed-threats'
@@ -54,10 +55,10 @@ export type SectionId = 'threats' | 'cases' | 'assets' | 'telemetry' | 'top'
 
 export const sections: { id: SectionId; title: string; to: string }[] = [
   { id: 'threats', title: 'Threats overview', to: '/detect' },
-  { id: 'cases', title: 'Cases overview', to: '/investigate' },
-  { id: 'assets', title: 'Assets overview', to: '/discover' },
-  { id: 'telemetry', title: 'Telemetry overview', to: '/discover' },
-  { id: 'top', title: 'Top lists', to: '/discover' },
+  { id: 'cases', title: 'Cases overview', to: '/respond/cases' },
+  { id: 'assets', title: 'Assets overview', to: '/discover/assets' },
+  { id: 'telemetry', title: 'Telemetry overview', to: '/discover/data-stream' },
+  { id: 'top', title: 'Top lists', to: '/discover/assets' },
 ]
 
 export const widgetCatalog: Record<WidgetId, WidgetMeta> = {
@@ -358,45 +359,15 @@ export interface ThreatRow {
   host: string
 }
 
-const titles: [string, string, boolean][] = [
-  ['Brute-force SSH logins on SRV-DC-01', 'SRV-DC-01', true],
-  ['Suspicious PowerShell download cradle', 'FIN-WS-042', true],
-  ['Malware beacon to 45.77.89.120', 'WEB-APP-07', false],
-  ['LSASS memory access by rundll32', 'HR-LT-118', false],
-  ['GlobalProtect exploit attempt (CVE-2024-3400)', 'FW-EDGE-02', true],
-  ['Ransomware note dropped on FS-02', 'FS-02', false],
-  ['Kerberoasting from 10.0.4.22', 'SRV-DC-01', true],
-  ['Impossible travel · j.alharbi', 'j.alharbi', false],
-  ['Mass file encryption on SHARE-01', 'SHARE-01', true],
-  ['New admin added outside change window', 'AD-01', false],
-  ['DNS tunnelling to rare domain', 'FIN-WS-042', true],
-  ['Disabled EDR sensor on DB-PROD-03', 'DB-PROD-03', false],
-]
-const levels: Severity[] = ['critical', 'high', 'medium', 'low']
-const counts: Record<string, number> = { critical: 14, high: 23, medium: 41, low: 18 }
-
-export const threats: ThreatRow[] = (() => {
-  const out: ThreatRow[] = []
-  let n = 5202
-  let minutes = 0
-  for (const level of levels) {
-    for (let i = 0; i < counts[level]; i++) {
-      const [title, host, ai] = titles[(out.length * 5) % titles.length]
-      const d = new Date(Date.UTC(2026, 10, 12, 9, 41) - minutes * 60000)
-      out.push({
-        id: `TH-${n}`,
-        title,
-        host,
-        ai,
-        severity: level,
-        detected: `${d.getUTCDate()} Nov 2026  ${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`,
-      })
-      n -= 3 + (out.length % 4)
-      minutes += 89 + ((out.length * 37) % 240)
-    }
-  }
-  return out
-})()
+/** Same records as Detect › Threat detections, so a row opens the real threat page. */
+const fmtDetected = (iso: string) => {
+  const d = new Date(iso)
+  const mon = d.toLocaleString('en-GB', { month: 'short', timeZone: 'UTC' })
+  return `${d.getUTCDate()} ${mon} ${d.getUTCFullYear()}  ${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`
+}
+export const threats: ThreatRow[] = detectThreats
+  .filter((t) => t.severity !== 'info')
+  .map((t) => ({ id: t.id, title: t.title, host: t.host, ai: !!t.ai, severity: t.severity, detected: fmtDetected(t.timestamp) }))
 
 /* ---------- AI Custom Dashboards (1:15489) ---------- */
 

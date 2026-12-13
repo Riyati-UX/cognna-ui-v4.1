@@ -1,4 +1,6 @@
 import { useCallback, useMemo, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { withFlags } from '@/lib/url'
 import { ArrowDown01Icon, FileExportIcon, GridViewIcon, SparklesIcon } from '@hugeicons/core-free-icons'
 import { TableBlock, type Column } from '@/components/blocks/TableBlock'
 import { SidePanel } from '@/components/layout/SidePanel'
@@ -51,6 +53,7 @@ const allColumns: (Column<ThreatRow> & { required?: boolean })[] = [
  */
 export function ThreatsListPanel({ severity, range: initialRange, onClose }: { severity: Severity; range: DateRange; onClose: () => void }) {
   const toast = useToast()
+  const navigate = useNavigate()
   const [range, setRange] = useState(initialRange)
   const [hidden, setHidden] = useState<string[]>([])
   const fetch = useCallback(() => api.getThreats(severity), [severity])
@@ -79,7 +82,7 @@ export function ThreatsListPanel({ severity, range: initialRange, onClose }: { s
         onRetry={q.refetch}
         pageSize={8}
         searchPlaceholder="Search threats by ID, title or host"
-        onRowClick={(r) => toast({ tone: 'info', title: r.id, body: `Opening ${r.title} in Detect…` })}
+        onRowClick={(r) => navigate(withFlags(`/detect/threats/${r.id}`))}
         toolbar={
           <>
             <Popover

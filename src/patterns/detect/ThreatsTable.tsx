@@ -53,16 +53,16 @@ const aiLabel = { awaiting: 'Awaiting review', held: 'Held', monitoring: 'Monito
 
 /** Every column of the Threats list (the view selector shows / hides them). */
 export const threatColumns: ThreatColumn[] = [
-  { key: 'id', label: 'ID', width: '120px', cell: (t) => <span className="text-link">{t.id}</span>, sort: (a, b) => a.id.localeCompare(b.id) },
+  { key: 'id', label: 'ID', width: '120px', cell: (t) => <span className="whitespace-nowrap text-link">{t.id}</span>, sort: (a, b) => a.id.localeCompare(b.id) },
   { key: 'title', label: 'Threat title', width: '260px', cell: (t) => <span className="line-clamp-2 text-fg">{t.title}</span>, filter: { value: (t) => t.title, search: true } },
   { key: 'timestamp', label: 'Timestamp', width: '140px', cell: (t) => <span className="block w-[110px] truncate" title={fmtTime(t.timestamp)}>{fmtTime(t.timestamp)}</span>, sort: (a, b) => a.timestamp.localeCompare(b.timestamp) },
   { key: 'severity', label: 'Severity', width: '150px', cell: (t) => <SeverityBadge level={t.severity} />, filter: { value: (t) => severityLabel[t.severity], options: sevOptions }, sort: (a, b) => sevRank[a.severity] - sevRank[b.severity] },
   {
     key: 'host',
     label: 'Host',
-    width: '130px',
+    width: '170px',
     cell: (t) => (
-      <Link to={assetLink(t.hostId)} onClick={(e) => e.stopPropagation()} className="text-link hover:underline">
+      <Link to={assetLink(t.hostId)} onClick={(e) => e.stopPropagation()} title={t.host} className="block max-w-[150px] truncate whitespace-nowrap text-link hover:underline">
         {t.host}
       </Link>
     ),
@@ -183,11 +183,11 @@ export function ThreatsTable({
 
   const header =
     selected.length > 0 || pickMode ? (
-      <div className="animate-pop flex items-center gap-4 rounded-xl border border-line-strong bg-raised px-4 py-2 text-sm">
+      <div className="animate-pop flex shrink-0 items-center gap-2 rounded-xl border border-line-strong bg-raised px-4 py-2 text-sm">
         <button type="button" aria-label="Clear selection" onClick={() => setSelected([])} className="grid size-5 place-items-center rounded-[var(--checkbox-radius)] bg-primary">
           <span className="h-0.5 w-2.5 bg-fg" />
         </button>
-        <span className="font-medium">{selected.length} selected</span>
+        <span className="font-medium whitespace-nowrap">{selected.length} selected</span>
         {pickMode ? (
           <>
             <span className="text-xs text-fg-secondary">Select the threats to include in the new case</span>
@@ -201,8 +201,8 @@ export function ThreatsTable({
         ) : (
           <>
             {selected.length < filtered.length && (
-              <button type="button" onClick={() => setSelected(filtered.map((t) => t.id))} className="text-xs font-medium text-link hover:underline">
-                Select all {filtered.length} records
+              <button type="button" onClick={() => setSelected(filtered.map((t) => t.id))} className="text-xs font-medium whitespace-nowrap text-link hover:underline">
+                Select all {filtered.length}
               </button>
             )}
             <Popover trigger={({ toggle: tg }) => <BarBtn icon={UserAdd01Icon} label="Assign" onClick={tg} />}>
@@ -228,7 +228,7 @@ export function ThreatsTable({
             <Popover trigger={({ toggle: tg }) => <BarBtn icon={RefreshIcon} label="Change status" onClick={tg} />}>
               {({ close }) => <StatusMenu onPick={(s) => (close(), bulkPatch({ status: s }, `Status set to ${threatStatusMeta[s].label}.`))} />}
             </Popover>
-            {onAddToCase && <BarBtn icon={Briefcase01Icon} label="Add to existing case" onClick={() => onAddToCase(selThreats)} />}
+            {onAddToCase && <BarBtn icon={Briefcase01Icon} label="Add to case" onClick={() => onAddToCase(selThreats)} />}
             <Popover trigger={({ toggle: tg }) => <BarBtn icon={FileExportIcon} label="Export" onClick={tg} />}>
               {({ close }) => <ExportMenu onPick={(f) => (close(), exportAs(f, selected.length))} />}
             </Popover>
@@ -245,8 +245,8 @@ export function ThreatsTable({
     <div className="overflow-hidden rounded-[20px] border border-[var(--table-border)] bg-alpha-50">
       <div className="flex min-h-[80px] items-center gap-4 border-b border-[var(--table-border)] px-5 py-4">
         {header}
-        <div className="ml-auto flex items-center gap-4">
-          <label className="flex h-10 w-72 items-center gap-2 border-l border-line pl-4 text-fg-muted">
+        <div className="ml-auto flex min-w-0 items-center gap-4">
+          <label className="flex h-10 w-72 min-w-40 shrink items-center gap-2 border-l border-line pl-4 text-fg-muted">
             <Icon icon={Search01Icon} size={20} />
             <input value={query} onChange={(e) => onQuery(e.target.value)} placeholder="Search by threat title" aria-label="Search by threat title" disabled={isEmpty || status !== 'success'} className="w-full bg-transparent text-sm text-fg outline-none placeholder:text-fg-muted" />
             {query && (
@@ -258,7 +258,7 @@ export function ThreatsTable({
               </>
             )}
           </label>
-          <div className="flex items-center gap-3 border-l border-line pl-4">
+          <div className="flex shrink-0 items-center gap-3 border-l border-line pl-4">
             <Popover align="end" trigger={({ open, toggle: tg }) => (
               <button type="button" aria-expanded={open} onClick={tg} disabled={status !== 'success'} className="flex h-10 items-center gap-2 rounded-md px-3 text-xs font-medium hover:bg-control-hover disabled:opacity-50">
                 <Icon icon={FileExportIcon} size={20} /> Export <Icon icon={ArrowDown01Icon} size={16} />
@@ -267,7 +267,7 @@ export function ThreatsTable({
               {({ close }) => <ExportMenu onPick={(f) => (close(), exportAs(f, filtered.length))} />}
             </Popover>
             <ViewsMenu columns={columns} onColumns={onColumns} filters={filters} onFilters={onFilters} />
-            <Button size="lg" leftIcon={<Icon icon={PlusSignIcon} size={22} />} onClick={() => (selected.length ? onNewCase(selected) : setPickMode(true))}>
+            <Button size="lg" className="shrink-0 whitespace-nowrap" leftIcon={<Icon icon={PlusSignIcon} size={22} />} onClick={() => (selected.length ? onNewCase(selected) : setPickMode(true))}>
               Open new case
             </Button>
           </div>
@@ -375,7 +375,7 @@ export function ThreatsTable({
 
 function BarBtn({ icon, label, onClick, danger }: { icon: typeof UserAdd01Icon; label: string; onClick: () => void; danger?: boolean }) {
   return (
-    <button type="button" onClick={onClick} className={cn('flex h-8 items-center gap-1.5 rounded-md border-l border-line px-3 text-xs font-medium hover:bg-control-hover', danger && 'text-error')}>
+    <button type="button" onClick={onClick} className={cn('flex h-8 shrink-0 items-center gap-1.5 rounded-md border-l border-line px-3 text-xs font-medium whitespace-nowrap hover:bg-control-hover', danger && 'text-error')}>
       <Icon icon={icon} size={18} /> {label}
     </button>
   )

@@ -221,8 +221,8 @@ export function DashboardPage() {
                 <span className="skeleton h-7 w-28" />
               </>
             )}
-            {counters.status === 'success' && counters.data.newThreats > 0 && <CounterPill tone="red" to="/detect">{`${counters.data.newThreats} new threats`}</CounterPill>}
-            {counters.status === 'success' && counters.data.newCases > 0 && <CounterPill tone="yellow" to="/investigate">{`${counters.data.newCases} new cases`}</CounterPill>}
+            {counters.status === 'success' && counters.data.newThreats > 0 && <CounterPill tone="red" to="/detect/threats?status=new">{`${counters.data.newThreats} new threats`}</CounterPill>}
+            {counters.status === 'success' && counters.data.newCases > 0 && <CounterPill tone="yellow" to="/respond/cases?kpi=open">{`${counters.data.newCases} new cases`}</CounterPill>}
             <DateRangeFilter value={range} onChange={setRange} />
           </div>
         </div>

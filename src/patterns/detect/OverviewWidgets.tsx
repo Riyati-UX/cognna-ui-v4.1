@@ -51,7 +51,7 @@ const st = (status: 'loading' | 'error' | 'success', empty: boolean): ChartStatu
 const emptyCopy = { title: 'No data for this period', body: 'Try a longer time range or clear the filters.' }
 
 /** Threats-list URL that carries the overview's date range (`?range=`), so the list opens on the same period. */
-export function threatsUrl(path: string, range: DetectRange) {
+function threatsUrl(path: string, range: DetectRange) {
   if (range.id === 'custom') return withFlags(path)
   return withFlags(`${path}${path.includes('?') ? '&' : '?'}range=${range.id}`)
 }

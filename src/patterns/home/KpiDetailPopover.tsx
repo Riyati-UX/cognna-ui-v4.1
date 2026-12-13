@@ -10,8 +10,10 @@ import { SeverityBadge } from '@/components/ui/SeverityBadge'
 import { useMockQuery } from '@/hooks/useMockQuery'
 import { cn } from '@/lib/cn'
 import { formatCompact } from '@/lib/motion'
+import { useNavigate } from 'react-router-dom'
+import { withFlags } from '@/lib/url'
 import { api } from '@/mocks/api'
-import { dateRanges, type DateRange, type HomeKpi, type KpiDetail } from '@/mocks/data/home'
+import { dateRanges, kpiTargets, type DateRange, type HomeKpi, type KpiDetail } from '@/mocks/data/home'
 
 /**
  * Figma: "Popover" (418:74301) Width M 360 + "Pattern / Home / KPI detail" (214:26432).
@@ -39,6 +41,11 @@ export function KpiDetailPopover({
   const [pos, setPos] = useState<{ top: number; arrow: number } | null>(null)
   const side = kpi.column === 'left' ? 'right' : 'left'
   const fetcher = useCallback(() => api.getKpiDetail(kpi.id, range), [kpi.id, range])
+  const navigate = useNavigate()
+  const go = () => {
+    onClose()
+    navigate(withFlags(kpiTargets[kpi.id]))
+  }
   const q = useMockQuery(fetcher)
   const period = dateRanges.find((r) => r.id === range)!
 
@@ -142,7 +149,7 @@ export function KpiDetailPopover({
           )}
           {q.status === 'success' &&
             (q.data ? (
-              <DetailBody detail={q.data} period={period.period} animateKey={range} />
+              <DetailBody detail={q.data} period={period.period} animateKey={range} onGo={go} />
             ) : (
               <p className="py-10 text-center text-sm text-fg-muted">No data in the {period.period} yet.</p>
             ))}
@@ -163,7 +170,7 @@ function DetailSkeleton() {
   )
 }
 
-function DetailBody({ detail, period, animateKey }: { detail: KpiDetail; period: string; animateKey: unknown }) {
+function DetailBody({ detail, period, animateKey, onGo: go }: { detail: KpiDetail; period: string; animateKey: unknown; onGo: () => void }) {
   const [active, setActive] = useState<string | null>(null)
   const focused = detail.kind !== 'table' ? detail.segments.find((s) => s.key === active) : undefined
   return (
@@ -240,16 +247,16 @@ function DetailBody({ detail, period, animateKey }: { detail: KpiDetail; period:
             </tbody>
           </table>
           <div className="border-t border-line-brand px-4 py-2.5">
-            <a href="#" onClick={(e) => e.preventDefault()} className="text-xs font-medium text-link hover:underline">
+            <button type="button" onClick={go} className="text-xs font-medium text-link hover:underline">
               {detail.footer}
-            </a>
+            </button>
           </div>
         </div>
       )}
 
       {detail.kind !== 'table' && (
         <div>
-          <button type="button" className="h-10 rounded-md bg-primary px-4 text-sm font-medium transition-colors hover:bg-primary-hover">
+          <button type="button" onClick={go} className="h-10 rounded-md bg-primary px-4 text-sm font-medium transition-colors hover:bg-primary-hover">
             {detail.action}
           </button>
         </div>

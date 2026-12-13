@@ -24,6 +24,18 @@ export type HomeKpiId =
   | 'active-cases'
   | 'top-software'
 
+/** Where each KPI's "View all" / action goes (the real module pages). */
+export const kpiTargets: Record<HomeKpiId, string> = {
+  'raw-telemetry': '/discover/data-stream',
+  'new-threats': '/detect/threats?status=new',
+  'new-cases': '/respond/cases?kpi=open',
+  'new-vulnerabilities': '/discover/vulnerability-management/vulnerabilities',
+  'assets-at-risk': '/discover/assets',
+  'potential-threats': '/detect/threats',
+  'active-cases': '/respond/cases?kpi=in_progress',
+  'top-software': '/discover/vulnerability-management/software',
+}
+
 export interface HomeKpi {
   id: HomeKpiId
   label: string
