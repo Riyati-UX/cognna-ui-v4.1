@@ -26,3 +26,5 @@ public/fonts/*.woff*
 public/fonts/*.otf
 public/fonts/*.ttf
 dist-preview
+scripts/walkthrough/clips/
+scripts/walkthrough/*.wav
