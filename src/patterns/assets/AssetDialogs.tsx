@@ -71,6 +71,7 @@ export function MarkDeletedModal({
     <Modal
       tone="destructive"
       icon={Alert02Icon}
+      layout="centered"
       title={one ? 'Are you sure you want to mark this asset as Deleted?' : `Mark ${assets.length} assets as deleted?`}
       description={
         one

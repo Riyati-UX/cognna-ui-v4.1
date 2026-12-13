@@ -25,6 +25,7 @@ export function Modal({
   children,
   footer,
   busy,
+  layout = 'start',
 }: {
   title: string
   description?: ReactNode
@@ -36,6 +37,8 @@ export function Modal({
   children?: ReactNode
   footer: ReactNode
   busy?: boolean
+  /** Confirm only: 'centered' puts the icon tile above a centred title (Discover › Mark as deleted / Contain). */
+  layout?: 'start' | 'centered'
 }) {
   const titleId = useId()
   const descId = useId()
@@ -82,7 +85,12 @@ export function Modal({
         style={{ width: width ?? (confirm ? 400 : 500) }}
       >
         {confirm ? (
-          <header className="flex items-start gap-4 px-6 pt-6 pb-2">
+          <header
+            className={cn(
+              'flex gap-4 px-6 pt-6 pb-2',
+              layout === 'centered' ? 'relative flex-col items-center text-center' : 'items-start',
+            )}
+          >
             <span
               className="grid size-10 shrink-0 place-items-center rounded-lg border"
               style={{
@@ -93,7 +101,7 @@ export function Modal({
             >
               <Icon icon={icon} size={20} />
             </span>
-            <div className="flex min-w-0 flex-1 flex-col gap-1 text-left">
+            <div className={cn('flex min-w-0 flex-1 flex-col gap-1', layout === 'centered' ? 'text-center' : 'text-left')}>
               <h2 id={titleId} className="text-lg font-medium">
                 {title}
               </h2>
@@ -108,7 +116,10 @@ export function Modal({
               aria-label="Close"
               onClick={onClose}
               disabled={busy}
-              className="-mt-1 -mr-2 grid size-8 shrink-0 place-items-center rounded-md text-fg-secondary hover:bg-control-hover hover:text-fg disabled:opacity-50"
+              className={cn(
+                'grid size-8 shrink-0 place-items-center rounded-md text-fg-secondary hover:bg-control-hover hover:text-fg disabled:opacity-50',
+                layout === 'centered' ? 'absolute top-4 right-4' : '-mt-1 -mr-2',
+              )}
             >
               <Icon icon={Cancel01Icon} size={20} />
             </button>
