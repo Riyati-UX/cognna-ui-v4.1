@@ -65,7 +65,7 @@ const seed: AppNotification[] = [
   },
   {
     id: 'n4', type: 'threat', category: 'alerts', group: 'Today', time: '2h', unread: true,
-    title: 'New threat detected', body: 'TH-5202 · APT32 brute-force SSH logins on SRV-DC-01.',
+    title: 'New threat detected', body: 'THR-1002 · APT32 brute-force SSH logins on SRV-DC-01.',
     avatar: { kind: 'icon', icon: 'shield' }, severity: 'critical', meta: 'Critical · 12 Nov 2026, 09:41 UTC+3', organization: 'Gulf Retail',
     actions: [{ id: 'details', label: 'Check details', primary: true, to: '/detect/threats/THR-1002' }, { id: 'ignore', label: 'Ignore' }],
   },

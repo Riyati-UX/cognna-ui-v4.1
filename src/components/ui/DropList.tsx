@@ -74,6 +74,7 @@ export function DropListItem({
       aria-haspopup={submenu ? 'menu' : undefined}
       aria-expanded={submenu ? !!active : undefined}
       aria-disabled={disabled || undefined}
+      aria-current={active && !submenu ? 'page' : undefined}
       onClick={disabled ? undefined : onSelect}
       className={cn(
         'flex min-h-10 w-full items-center gap-2 rounded-[var(--dropdown-menu-item-radius)] px-[var(--dropdown-menu-item-px)] py-2 text-left text-sm',

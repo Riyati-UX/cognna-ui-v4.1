@@ -4,7 +4,7 @@ import { AiAvatar } from '@/patterns/home/AiAvatar'
 
 /**
  * Figma: "Cognna AI / Launcher" (Dashboard 227:19790) — 56 px AI avatar fixed bottom-right with an
- * unread badge and a nudge pill ("3 new insights on CASE-2041"). Opens the floating chat; the chat
+ * unread badge and a nudge pill ("3 new insights on CASE-311"). Opens the floating chat; the chat
  * can be minimised to a bar or docked as the AI side panel (the workspace then makes room).
  */
 export function AiLauncher({ onDockedChange }: { onDockedChange?: (docked: boolean) => void }) {
@@ -35,13 +35,13 @@ export function AiLauncher({ onDockedChange }: { onDockedChange?: (docked: boole
           type="button"
           onClick={() => {
             setSeen(true)
-            setAsk({ q: 'What are the new insights on CASE-2041?', n: Date.now() })
+            setAsk({ q: 'What are the new insights on CASE-311?', n: Date.now() })
             set('floating')
           }}
           className="animate-enter rounded-lg border border-line-brand bg-raised px-3 py-2 text-sm shadow-overlay transition-colors hover:bg-control-hover"
           style={{ animationDelay: '900ms' }}
         >
-          3 new insights on CASE-2041
+          3 new insights on CASE-311
         </button>
       )}
       <button

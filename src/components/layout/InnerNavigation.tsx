@@ -1,4 +1,5 @@
-import { NavLink, useLocation } from 'react-router-dom'
+import { NavLink } from 'react-router-dom'
+import { navFlags } from '@/lib/url'
 import { Icon, type IconSvgElement } from '@/components/ui/Icon'
 import { cn } from '@/lib/cn'
 
@@ -26,7 +27,6 @@ export function InnerNavigation({
   groups: InnerNavGroup[]
   label?: string
 }) {
-  const { search } = useLocation()
   return (
     <nav
       aria-label={label}
@@ -52,7 +52,7 @@ export function InnerNavigation({
               {g.items.map((it) => (
                 <li key={it.to}>
                   <NavLink
-                    to={{ pathname: it.to, search }}
+                    to={navFlags(it.to)}
                     className={({ isActive }) =>
                       cn(
                         'group flex h-10 items-center gap-2 px-6 text-sm transition-colors',

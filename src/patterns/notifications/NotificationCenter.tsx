@@ -36,7 +36,7 @@ export function NotificationCenter() {
         tone: 'error',
         title: n.title,
         body: n.body,
-        action: { label: 'View', onClick: () => navigate(withFlags('/detect')) },
+        action: { label: 'View', onClick: () => navigate(withFlags('/detect/threats')) },
       }),
     )
   }, [toast, navigate])

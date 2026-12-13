@@ -15,7 +15,7 @@ import { Icon, type IconSvgElement } from '@/components/ui/Icon'
 import { Popover } from '@/components/ui/Popover'
 import { useToast } from '@/components/ui/Toast'
 import { cn } from '@/lib/cn'
-import { withFlags } from '@/lib/url'
+import { navFlags } from '@/lib/url'
 import { currentRole, currentUser, roleLabel } from '@/mocks/session'
 import { asset } from '@/lib/asset'
 import { isPageActive, moduleById, type PlatformModule } from '@/lib/modules'
@@ -68,7 +68,7 @@ function ModuleMenu({ id, icon }: { id: PlatformModule['id']; icon?: IconSvgElem
               active={isPageActive(p.to, pathname, mod)}
               onSelect={() => {
                 close()
-                navigate(withFlags(p.to))
+                navigate(navFlags(p.to))
               }}
             />
           ))}
@@ -152,7 +152,7 @@ function ProfileMenu() {
       {({ close }) => {
         const go = (to: string) => {
           close()
-          navigate(withFlags(to))
+          navigate(navFlags(to))
         }
         return (
           <DropListPanel width={240} label="Account" className="animate-pop origin-top-right">
@@ -180,7 +180,7 @@ function ProfileMenu() {
 export function MainNavigation() {
   return (
     <header className="relative z-40 flex h-[var(--layout-header-height)] shrink-0 items-center justify-between border-b border-line bg-page px-[var(--main-nav-px)]">
-      <Link to={withFlags('/')} aria-label="Cognna - go to home" className="shrink-0">
+      <Link to={navFlags('/')} aria-label="Cognna - go to home" className="shrink-0">
         <img src={asset('brand/cognna-logo.svg')} alt="Cognna" width={131} height={31} />
       </Link>
 
@@ -191,7 +191,7 @@ export function MainNavigation() {
             {module ? (
               <ModuleMenu id={module} icon={icon} />
             ) : (
-              <NavLink to={withFlags(to)} className={({ isActive }) => itemCls(isActive)}>
+              <NavLink to={navFlags(to)} className={({ isActive }) => itemCls(isActive)}>
                 {icon && <Icon icon={icon} size={20} />}
                 <span className="max-w-[200px] truncate">{label}</span>
               </NavLink>
@@ -204,12 +204,12 @@ export function MainNavigation() {
         <div className="flex items-center gap-2">
           <NotificationCenter />
           <HelpMenu />
-          <Link to={withFlags('/settings')} aria-label="Settings" title="Settings" className="grid size-8 place-items-center rounded-md text-fg hover:bg-control-hover">
+          <Link to={navFlags('/settings')} aria-label="Settings" title="Settings" className="grid size-8 place-items-center rounded-md text-fg hover:bg-control-hover">
             <Icon icon={Settings01Icon} size={20} />
           </Link>
           {/* Marketplace (Figma 242:191743): cart icon yellow + selected wash while on /marketplace. */}
           <NavLink
-            to={withFlags('/marketplace')}
+            to={navFlags('/marketplace')}
             aria-label="Marketplace"
             title="Marketplace"
             className={({ isActive }) =>

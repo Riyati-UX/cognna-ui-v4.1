@@ -174,9 +174,9 @@ export const kpiDetails: Record<HomeKpiId, KpiDetail> = {
     goodWhenDown: true,
     columns: ['Threat', 'Severity', 'ID'],
     rows: [
-      { name: 'Brute-force on VPN gateway', severity: 'critical', value: 'TH-5202' },
-      { name: 'Suspicious PowerShell child', severity: 'critical', value: 'TH-5198' },
-      { name: 'Impossible travel sign-in', severity: 'high', value: 'TH-5191' },
+      { name: 'Brute-force on VPN gateway', severity: 'critical', value: 'THR-1001' },
+      { name: 'Suspicious PowerShell child', severity: 'critical', value: 'THR-1003' },
+      { name: 'Impossible travel sign-in', severity: 'high', value: 'THR-1004' },
     ],
     footer: 'View all threat logs',
   },
@@ -275,12 +275,12 @@ export const aiAnswers: { match: RegExp; answer: string }[] = [
   {
     match: /insights on case-2041|case-2041/i,
     answer:
-      'CASE-2041 (Ransomware precursor investigation, 7 linked alerts, Critical, In progress) has 3 new insights: 1) FW-EDGE-02 was probed again from 45.77.89.120 at 09:12. 2) FIN-WS-042 ran an encoded PowerShell download cradle 4 minutes later. 3) j.alharbi signed in from a new country. Recommended: isolate FIN-WS-042 and reset j.alharbi’s credentials.',
+      'CASE-311 (Ransomware precursor investigation, 7 linked alerts, Critical, In progress) has 3 new insights: 1) FW-EDGE-02 was probed again from 45.77.89.120 at 09:12. 2) FIN-WS-042 ran an encoded PowerShell download cradle 4 minutes later. 3) j.alharbi signed in from a new country. Recommended: isolate FIN-WS-042 and reset j.alharbi’s credentials.',
   },
   {
     match: /open a case/i,
     answer:
-      'Case CASE-2041 “CVE-2024-3400 exploitation attempts on FW-EDGE-02” is open with Critical severity and assigned to SOC Tier 2.',
+      'Case CASE-311 “CVE-2024-3400 exploitation attempts on FW-EDGE-02” is open with Critical severity and assigned to SOC Tier 2.',
   },
   {
     match: /risk score|cognna score|explain/i,
@@ -295,7 +295,7 @@ export const aiAnswers: { match: RegExp; answer: string }[] = [
   {
     match: /critical alert|attention/i,
     answer:
-      'The most urgent item is TH-5202: a brute-force burst against the VPN gateway (2,140 failed sign-ins in 20 minutes from 6 IPs). It is linked to CASE-2038 and still Open.',
+      'The most urgent item is THR-1001: a brute-force burst against the VPN gateway (2,140 failed sign-ins in 20 minutes from 6 IPs). It is linked to CASE-310 and still Open.',
   },
 ]
 
